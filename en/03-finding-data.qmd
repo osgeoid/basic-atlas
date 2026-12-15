@@ -1,0 +1,254 @@
+---
+title: "Chapter 3: Finding data for Indonesia"
+glance:
+  build: "a record of where every layer of the atlas comes from, with its date and licence, written into the layers themselves; and a layer of schools fetched by you from OpenStreetMap"
+  needs: "the project `atlas-sleman` of Chapter 2, and a web browser"
+  time: "about 45 minutes"
+  level: "beginner"
+---
+
+# Chapter 3: Finding data for Indonesia
+
+The data of Chapter 2 came ready in `sample-data/`. Sooner or later you will make a map of a place this tutorial
+does not cover, and then you have to find the data yourself. This chapter shows where the data of the atlas comes
+from, how to read what a file tells about itself, and what you may do with it.
+
+Finding a file is the easy part. The hard part is knowing what you found: who made it, for which date, and whether
+you may put it on your map. A map built on data whose source you cannot name cannot be checked, and may not be
+yours to publish.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- ask five questions of every dataset before you use it;
+- read what a layer says about itself on the **Information** page of its properties;
+- write the source, date and licence of a layer on its **Metadata** page;
+- explain in plain words what CC BY 4.0, the ODbL and the terms of BPS allow;
+- explain why two sources give two different numbers for the same thing;
+- fetch OpenStreetMap data for any place in Indonesia with overpass turbo, and open it in QGIS;
+- find the tile of a global raster that covers your area.
+
+**Before running** this chapter, open the project `atlas.qgz` of Chapter 2.
+
+## 1. Five questions for every dataset
+
+Before you put a layer on a map, find the answers to five questions:
+
+| Question | Why it matters | Example: `desa` |
+|---|---|---|
+| **Who** made it? | The maker is responsible for the content, and is the one you credit | Badan Informasi Geospasial (BIG) |
+| **When** is the data from? | Boundaries change, people move, roads are built. The date of the data, not of your download | edition of June 2026 |
+| **Which licence?** | It decides whether you may publish, share or sell what you make | non-commercial use, with credit to BIG |
+| **How detailed?** | A map made for 1:250,000 is too rough for a desa | drawn for 1:10,000 (ledger L26) |
+| **Which coordinate system?** | Chapters 4 and 5 are about it | EPSG:4326 |
+
+If you cannot answer the first three, do not use the data for anything you publish. Find out first, or find
+other data.
+
+## 2. What a file says about itself
+
+Some answers are inside the file. Open them:
+
+1. In the **Layers** panel, double-click `desa`. The window **Layer Properties** opens.
+2. Click **Information** at the top of the list on the left.
+
+![Layer Properties > Information of the layer desa. The file knows its size, format, geometry, extent, number of features and coordinate system, but its Identification section is empty.](images/03-information.png){fig-alt="The Information page of the Layer Properties window. Under General: name desa, the path of sleman_boundaries.gpkg, size 4.82 MB, last modified date, source and provider ogr. Under Information from provider: storage GPKG, encoding UTF-8, geometry type Polygon (MultiPolygon), the extent in degrees, feature count 86. Under Coordinate Reference System: EPSG:4326 - WGS 84, geographic. Under Identification: identifier, title, language and abstract are all empty; type is dataset."}
+
+The page answers two of the five questions: the coordinate system is EPSG:4326, and the layer has 86 features.
+Scroll down to **Identification**: title, abstract and the rest are empty. The file does not say who made it, when,
+or under which licence (ledger L26). This is common. Most files carry their shapes and their table, and leave the
+story of where they come from to a web page or a document next to them.
+
+BIG put some of that story into the table. Close the window, open the attribute table of `desa` (F6), and scroll
+to the right:
+
+- `METADATA` holds the same text in all 86 rows: `TASWIL1000020260612DESAKEL_AR`. The digits `20260612` read as a
+  date, 12 June 2026, which fits the edition of June 2026 (ledger L26).
+- `REMARK` says for each desa how its boundary was agreed, with the number of the letter that confirmed it, for
+  example *Hasil Kesepakatan | Verifikasi Teknis 2025 (Surat Keterangan Nomor 12.3/PBNR/IGD.04.05/2/2025)*.
+- `Status` says whether the boundary is agreed, definitive or only indicative (ledger L13).
+
+Close the attribute table.
+
+## 3. Write it down where it cannot get lost
+
+The answers you found are worth keeping with the layer, so that whoever opens your project later finds them. QGIS
+has a page for this.
+
+1. Double-click `desa` in the **Layers** panel and click **Metadata** in the list on the left.
+2. On the tab **Identification**, type a **Title**: `Desa of Kabupaten Sleman, BIG, June 2026`.
+3. In **Abstract**, write in your own words where the data comes from, for example: *Administrative boundaries of
+   Badan Informasi Geospasial, edition June 2026, cut to Sleman and its neighbours for this atlas.*
+4. Open the tab **Access**.
+5. Next to **Licenses**, click the green plus, and type into the new row: `Non-commercial use only, with credit to BIG`.
+6. Next to **Rights (attribution or copyright)**, click the green plus, and type: `Badan Informasi Geospasial (BIG)`.
+7. Click **OK**, and save the project (Ctrl+S).
+
+![Layer Properties > Metadata, tab Access. Licenses and Rights each have a green plus that adds a row.](images/03-metadata.png){fig-alt="The Metadata page of the Layer Properties window, with the tabs Identification, Categories, Keywords, Access, Extent, Contact, Links, History and Validation. The Access tab is open. It shows a field Fees, and three empty lists, Licenses, Rights (attribution or copyright) and Constraints, each with a green plus and a red minus button on the right."}
+
+Open the **Information** page again: the **Identification** section now shows your title and abstract.
+
+Do the same for the other layers when you have time. The table of section 4 holds everything you need.
+
+## 4. Where the data of this atlas comes from
+
+Every file in `sample-data/` was cut by a script from one of these sources. The script, its download link and the
+exact date are on the [sources page](sources.qmd) and in the repository.
+
+| Data | Made by | Date of the data | Licence | Where to get it |
+|---|---|---|---|---|
+| Boundaries of desa, kecamatan, kabupaten | Badan Informasi Geospasial (BIG) | June 2026 | non-commercial use, credit BIG (ledger L11) | [Ina-Geoportal of BIG](https://geoservices.big.go.id/portal/apps/webappviewer/index.html?id=49bda2cefd3f4b92aa726300bcdb40f7) (ledger L10) |
+| Population per desa | Dinas Pemberdayaan Masyarakat Kalurahan, Kependudukan dan Pencatatan Sipil DIY | 2025 | none stated; credit the maker (ledger L15) | [Geoportal of DIY](https://geoportal.jogjaprov.go.id/) |
+| Roads, waterways, railways, places, facilities | OpenStreetMap contributors | 14 December 2026 | ODbL 1.0 (ledger L29) | Overpass API, section 7 (ledger L21) |
+| Heights | Copernicus DEM GLO-30, European Union and ESA | 2010 to 2018, the years of its notice (ledger L19) | free, with the notice of ledger L19 | [Copernicus DEM](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM), section 8 |
+| Land cover | ESA WorldCover | 2021 | CC BY 4.0 | [ESA WorldCover](https://esa-worldcover.org/en/data-access), section 8 |
+| Population grid | WorldPop, University of Southampton | 2025 (release R2025A, called alpha by its makers) | CC BY 4.0 | [WorldPop](https://hub.worldpop.org/geodata/summary?id=73823) |
+| Old map of Chapter 11 | U.S. Army Map Service | 1944 | public domain (ledger L20) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Map_by_the_US_Army_Map_Service_-_Jogjakarta_-_java_and_madura_-_txu-pclmaps-oclc-6596455-jogjakarta.jpg) |
+
+For statistics, the source in Indonesia is Badan Pusat Statistik: [bps.go.id](https://www.bps.go.id/), with a site
+for every kabupaten, such as [slemankab.bps.go.id](https://slemankab.bps.go.id/). Its tables come per kecamatan or
+desa, as Excel or CSV files. Chapter 7 joins one of them to the map.
+
+## 5. Licences in plain words
+
+A licence answers one question: what may you do with the data, and what must you do in return? These are the ones
+of this atlas (ledger L29):
+
+| Licence | You may | You must |
+|---|---|---|
+| **CC BY 4.0** (WorldCover, WorldPop) | share and change it, for any purpose, even commercially | give credit, link to the licence, say what you changed |
+| **ODbL** (OpenStreetMap) | share, change, and make maps from it | credit "OpenStreetMap contributors", say the data is under the ODbL; if you share a changed *database*, share it under the ODbL too |
+| **Terms of BPS** | use, copy and share BPS data, also commercially, says the website; a printed book of BPS Sleman forbids commercial use without written permission (ledger L32) | credit BPS with the title of the table, the date you accessed it and a direct link |
+| **Public domain** (the map of 1944) | anything | nothing, though a credit is still good practice |
+| **Non-commercial** (BIG boundaries, as used here) | use it for teaching, research, your own maps | not sell it or use it in a paid product; credit BIG |
+| **None stated** (population of DIY) | strictly, nothing without asking | ask the maker before you publish; credit them in any case |
+
+"I found it on the internet" is not a licence. A file without a stated licence is not free to use: it only means
+nobody wrote the rules down. For a map in a report of your office, ask the maker; a short letter or e-mail is
+usually enough.
+
+The credits of this atlas are on the [home page](index.qmd), and every finished map of Chapter 15 carries them.
+
+## 6. The mistake: two numbers for the same thing
+
+How many people live in Sleman? Four numbers from three makers (ledger L32):
+
+| Source | People | What it counts |
+|---|---|---|
+| Civil registry of DIY, 2025 | 1,129,730 | people registered with an address in a desa of Sleman |
+| BPS, 2025 | 1,135,500 | the estimate of BPS for 2025, per kecamatan |
+| BPS, middle of 2026 | 1,190,030 | the projection of BPS from the census of 2020, one year later |
+| WorldPop, 2025 | 1,193,216 | a model that estimates the people in every cell of about 100 m |
+
+The difference between the lowest and the highest is 63,486 people, almost twice the people of the whole
+kecamatan Cangkringan, 32,681 in the registry (ledger L15). None of the four is wrong. They count different things,
+for different years, by different methods. A student who lives in Depok but is registered at home in another
+kabupaten can be counted by a model of where people live, but not by the registry of Sleman.
+
+The two numbers of BPS come from **one book**, *Statistik Daerah Kabupaten Sleman 2026*: 1,135.50 thousand in a
+table on page 16, 1,190.03 thousand in a table on page 40. The same book gives the area of Sleman twice, too: 574.82
+km² on one page and 573.75 km² on another, which is BIG's number (ledger L32). Nobody made a mistake in printing.
+The tables come from different sources and years, and each says which under it, in a line that begins with
+*Sumber*. Read that line before you copy a number.
+
+The mistake is to take a number without its source, or to mix sources in one map: the population of one desa from
+the registry, of its neighbour from WorldPop. **Write the source and date next to every number**, as section 3 did
+for the layer, and use one source for one map. Chapter 7 uses the civil registry, because it is the only one with a
+number for every desa.
+
+## 7. OpenStreetMap for any place: overpass turbo
+
+OpenStreetMap has data for all of Indonesia, made by volunteers. You can download whole islands (the file for Java
+alone is 900 MB, ledger L21), but for one kabupaten there is a faster way: **overpass turbo**, a web page that asks
+the Overpass API for just the features you want, in just your area. You need no account and no plugin.
+
+As an example, fetch the schools of kecamatan Depok:
+
+1. Open [overpass-turbo.eu](https://overpass-turbo.eu/) in your web browser.
+2. Click **Wizard** at the top.
+3. Type `amenity=school in "Depok, Sleman"` and click **build and run query**. Keep the quotes: without them the
+   wizard does not understand a place name with a comma (ledger L30).
+4. Wait until the map shows circles, then click the magnifier on the left of the map (**zoom to data**). The map
+   moves to Depok, north of the city of Yogyakarta.
+
+![overpass turbo after the wizard query for the schools of Depok. Map data and map tiles © OpenStreetMap contributors.](images/03-overpass-turbo.png){fig-alt="The web page overpass turbo. At the top the buttons Run, Share, Export, Wizard, Style, Save, Load, Settings and Help. Below them the query that the wizard wrote, beginning with a comment about the search amenity=school in Depok, Sleman. Below that a street map north of Yogyakarta with many small circles in Depok and around it. In the lower right corner the counts: loaded nodes 18, ways 60."}
+
+The query found 78 schools on 14 December 2026: 18 drawn as points and 60 as outlines of their grounds (ledger L30).
+The count in the lower right corner of your map may differ a little, because volunteers edit OpenStreetMap every
+day.
+
+Now take the data to QGIS:
+
+5. Click **Export**, and under **Data**, click **download** next to **GeoJSON**. Your browser saves a file ending
+   in `.geojson`. Move it into `atlas-sleman/data`.
+6. In QGIS, choose **Layer > Add Layer > Add Vector Layer…**, click the button with three dots next to
+   **Vector Dataset(s)**, choose the file, and click **Add**.
+
+QGIS shows the window **Select Items to Add** (ledger L31). One GeoJSON file can mix points and polygons, but a
+QGIS layer holds only one kind of shape (Chapter 2), so QGIS offers one layer for each kind.
+
+![Select Items to Add: the GeoJSON of overpass turbo holds points and polygons, and becomes two layers.](images/03-add-geojson.png){fig-alt="The window Select Items to Add with a search field and a table of two rows, both selected: Point and Polygon, each with a number in brackets. Below the buttons Select All, Deselect All, a folded section Options, and the buttons Add Layers and Cancel."}
+
+7. Leave both rows selected, and click **Add Layers**. Close the Data Source Manager.
+
+Two layers appear: the schools drawn as points and the schools drawn as areas. Use **Show Feature Count** to check
+that together they hold the number of the overpass turbo map.
+
+**Look before moving on.** Compare with the sample data. Chapter 13 shows how to count points inside areas; for
+now, take our count: `facilities` holds 72 schools inside the kecamatan Depok of BIG (ledger L30), a few less than
+overpass turbo found. The two use different boundaries of Depok (overpass
+turbo takes the boundary drawn in OpenStreetMap, the sample data that of BIG) and different dates. Close, not equal,
+is what two honest sources give.
+
+The data you fetched is © OpenStreetMap contributors, under the ODbL: the same credit as in section 5. The Overpass
+API is a free service run by volunteers. It asks for at most about 10,000 requests a day (ledger L30); a person
+clicking **Run** will never come near that.
+
+To keep the project tidy, remove the two school layers again (right-click, **Remove Layer…**) and delete the
+`.geojson` file from `data`. The atlas continues with `facilities`.
+
+## 8. Rasters for another area: tiles
+
+Global rasters such as the heights and the land cover are too big to download whole. They come in tiles, and the
+name of each tile tells where it is: it names the **south-west corner** of the tile (ledger L28).
+
+| Raster | Tile of Sleman | Covers | Size of the tile |
+|---|---|---|---|
+| Copernicus DEM, 30 m | `Copernicus_DSM_COG_10_S08_00_E110_00_DEM` | 110° to 111° E, 7° to 8° S | 1° by 1° |
+| ESA WorldCover 2021, 10 m | `ESA_WorldCover_10m_2021_v200_S09E108_Map` | 108° to 111° E, 6° to 9° S | 3° by 3° |
+
+`S08 E110` means: the tile begins at 8° south and 110° east, and reaches 1° north and 1° east from there. Sleman, at
+about 7.5° to 7.8° south and 110.2° to 110.5° east, lies inside it.
+
+To find the tile of another kabupaten, read the coordinates of its south-west part from the status bar of QGIS
+(Chapter 1), round **down** to the whole degree towards the south and the west, and look for that name. In the
+south, "down" means further south: 7.3° S becomes S08, not S07.
+
+WorldPop has no tiles: it gives one file per country, 169 MB for Indonesia (ledger L17).
+
+## Checkpoint
+
+You are ready for Chapter 4 when all of these are true:
+
+1. You can answer the five questions of section 1 for `sleman_dem`, from the table of section 4.
+2. The **Information** page of `desa` shows your title in **Identification**, and the **Metadata** page shows a
+   licence under **Access**.
+3. You fetched the schools of Depok from overpass turbo, and QGIS added them as two layers: points and polygons.
+4. You can say in one sentence why the registry, BPS and WorldPop give different numbers for the people of Sleman,
+   and what the line *Sumber* under a BPS table tells you.
+5. You can name the Copernicus DEM tile for a place at 8.2° S and 112.6° E: `S09 E112`.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The wizard says "Sorry, this search cannot be understood" | A place name with a comma or a space without quotes | Put the place in quotes: `amenity=school in "Depok, Sleman"` |
+| The map of overpass turbo shows another place, with no circles | The view did not move, or the wizard may have found another place of that name | Click **zoom to data**; if the circles are in the wrong place, write the kabupaten after the name, as above |
+| overpass turbo shows an error, or nothing for a long time | The Overpass server is busy | Wait a few minutes and click **Run** once; do not click it again and again |
+| The GeoJSON opens as one layer only | It held only one kind of shape | Nothing is wrong |
+| You cannot find who made a file, or its licence | The file was copied without its source | Ask the person who gave it to you; if nobody knows, do not publish with it |
+
+## What comes next
+
+You know where the data comes from and what it may be used for. Part II is about the question the fifth row of
+the table of section 1 left open: in which coordinate system the data is stored, and why it matters for every
+distance and area you measure.

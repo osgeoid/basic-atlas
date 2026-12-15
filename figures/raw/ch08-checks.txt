@@ -1,0 +1,6 @@
+selected by expression: 18
+Show Statistical Summary action found: False
+statistics dock title: 'Statistics'
+statistics: Count=86 | Sum=183627 | Mean=2135.2 | Median=1843.57 | St dev (pop)=1286.73 | St dev (sample)=1294.28 | Minimum=402.319 | Maximum=8278.99 | Range=7876.67 | Minority=402.319 | Majority=402.319 | Variety=86 | Q1=1303.14 | Q3=2639.63 | IQR=1336.49 | Missing (null) values=0 || Selected features only=False | …=False | …=False | …=False
+select by location dialog: 'Dialog'; labels By comparing to the features from | Modify current selection by | Select features from | Where the features (geometric predicate)
+desa with a hospital 28; after invert 58

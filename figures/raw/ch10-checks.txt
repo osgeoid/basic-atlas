@@ -1,0 +1,11 @@
+10-labels: scale 1:159,370
+10-label-page labels: Color | Font | Lorem Ipsum | Opacity | Size | Style | Text | Value
+10-roads-far: scale 1:159,370
+10-roads-near: scale 1:13,868
+10-rules-page labels: 
+browser roots: Favorites | Spatial Bookmarks | GeoPackage | Home | SpatiaLite | PostgreSQL | SAP HANA | STAC | MS SQL Server | Oracle | WMS/WMTS | Cloud | Scenes | SensorThings | Vector Tiles | XYZ Tiles | WCS | WFS / OGC API - Features | ArcGIS REST Servers
+XYZ Tiles children: 
+OpenStreetMap layer: valid True, EPSG:3857
+10-osm: scale 1:13,868
+Rupabumi layer: valid True, ESRI:102100
+10-rbi: scale 1:13,868

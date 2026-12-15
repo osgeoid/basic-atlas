@@ -1,0 +1,333 @@
+---
+title: "Bab 2: Proyek pertama dan data spasial"
+glance:
+  build: "folder proyek untuk atlas, dengan batas wilayah, jalan, fasilitas dan ketinggian Sleman dalam satu peta, disimpan sehingga tetap terbuka setelah foldernya dipindah"
+  needs: "QGIS 4.4 dengan profil dari Bab 1, dan repositori ini yang sudah diunduh"
+  time: "sekitar 45 menit"
+  level: "pemula"
+translated-from: 72c3d514d44b
+---
+
+# Bab 2: Proyek pertama dan data spasial
+
+Di bab ini atlas mulai disusun. Anda menampilkan data pertama Kabupaten Sleman di peta: desa-desanya, jalan-jalannya,
+sekolah dan fasilitas kesehatannya, dan ketinggian lahan dari dataran sampai puncak Merapi. Sambil jalan Anda
+berkenalan dengan dua jenis data geografis, vektor dan raster, dan format file yang menyimpannya.
+
+Kemudian Anda menyimpan pekerjaan sebagai sebuah proyek, dan merusaknya dengan sengaja. Proyek yang tidak dapat
+menemukan datanya adalah alasan paling umum mengapa peta yang kemarin berfungsi hari ini kosong, atau terbuka di
+komputer Anda tetapi tidak di komputer rekan Anda.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- menyimpan proyek dan datanya dalam satu folder, dan menemukan folder itu di panel **Browser**;
+- menambahkan layer vektor dan raster ke peta, dan menyebutkan apa yang disimpan oleh masing-masing jenis;
+- melihat satu fitur dan satu sel dengan **Identify Features**;
+- menyimpan proyek, dan menjelaskan apa yang disimpan oleh file proyek dan apa yang tidak;
+- memindahkan proyek ke tempat lain tanpa kehilangan layer-layernya;
+- menjelaskan mengapa tutorial ini menyimpan datanya dalam file GeoPackage dan bukan dalam shapefile.
+
+**Sebelum menjalankan** bab ini, unduh repositorinya (di GitHub: **Code > Download ZIP**) lalu ekstrak. Anda
+memerlukan tiga file dari folder `sample-data/`:
+
+| File di `sample-data/` | Isinya |
+|---|---|
+| `sleman_boundaries.gpkg` | batas administrasi dari BIG, Juni 2026: 86 desa di Sleman, 17 kecamatannya, dan Sleman beserta sembilan kabupaten dan kota di sekitarnya (ledger L12) |
+| `sleman_osm.gpkg` | jalan, sungai dan saluran air, rel kereta api, nama tempat, dan fasilitas kesehatan dan pendidikan di Sleman, dari OpenStreetMap (ledger L21) |
+| `sleman_dem.tif` | ketinggian permukaan lahan dalam meter, dari Copernicus DEM (ledger L17) |
+
+Di Daerah Istimewa Yogyakarta, desa secara resmi disebut *kalurahan* dan kecamatan disebut *kapanewon*. Data BIG
+memakai istilah nasional, desa dan kecamatan, dan begitu pula tutorial ini.
+
+## 1. Folder untuk atlas
+
+Buat satu folder untuk seluruh atlas, dengan folder untuk data di dalamnya:
+
+1. Di folder Documents Anda, buat folder baru bernama `atlas-sleman`.
+2. Di dalamnya, buat folder bernama `data`.
+3. Salin tiga file dari tabel di atas ke dalam `data`.
+
+```
+atlas-sleman/
+    data/
+        sleman_boundaries.gpkg
+        sleman_osm.gpkg
+        sleman_dem.tif
+```
+
+Salin file-filenya; jangan bekerja langsung di dalam repositori yang sudah diekstrak. Semua yang Anda buat dalam
+tutorial ini masuk ke `atlas-sleman`, dan bagian 6 menunjukkan mengapa penting bahwa proyek dan datanya berada di
+tempat yang sama.
+
+Gunakan nama pendek tanpa spasi untuk folder dan file, seperti di sini. Sebagian alat masih bermasalah dengan spasi dan
+path yang panjang.
+
+## 2. Temukan data di panel Browser
+
+Jalankan QGIS dengan profil `atlas` lalu klik **New Empty Project**.
+
+1. Di panel **Browser**, buka **Home**, lalu telusuri folder-foldernya sampai ke `atlas-sleman`.
+2. Klik kanan `atlas-sleman` dan pilih **Add as a Favorite**. Mulai sekarang folder itu ada di bagian atas panel, di
+   bawah **Favorites**.
+3. Buka **Favorites**, lalu `atlas-sleman`, lalu `data`.
+4. Klik panah kecil di sebelah kiri `sleman_boundaries.gpkg`.
+
+![Folder atlas di panel Browser. GeoPackage-nya terbuka dan menampilkan tiga layernya.](images/02-browser.png){fig-alt="Panel Browser QGIS. Di bawah Favorites ada folder atlas-sleman, di dalamnya folder data, dan di dalamnya lagi file sleman_boundaries.gpkg, terbuka dan menampilkan tiga layer dengan ikon poligon: desa, kabkota dan kecamatan. Di bawahnya ada file sleman_dem.tif dengan ikon raster berpola kotak-kotak."}
+
+File itu terbuka seperti sebuah folder dan menampilkan tiga layer: `desa`, `kabkota` dan `kecamatan`. Inilah hal
+pertama yang perlu diketahui tentang GeoPackage: **satu file menyimpan banyak layer**.
+
+## 3. Data vektor
+
+Tambahkan ketiga layer batas wilayah ke peta. Seret masing-masing dari panel **Browser** ke peta, dengan urutan ini:
+
+1. `kabkota`
+2. `kecamatan`
+3. `desa`
+
+QGIS memberi setiap layer baru warna secara acak, sehingga peta Anda memiliki warna yang berbeda dari gambar di sini.
+Bab 9 membahas warna; biarkan saja untuk sekarang.
+
+Perhatikan panel **Layers**. Layer yang terakhir Anda tambahkan berada di puncak daftar, dan QGIS menggambar daftar
+itu dari bawah ke atas: `kabkota` lebih dulu, lalu `kecamatan` di atasnya, lalu `desa` di atas keduanya. Hapus
+centang `desa`, dan kecamatan di bawahnya akan terlihat. Pasang lagi centangnya. Anda dapat menyeret sebuah layer ke
+atas atau ke bawah dalam daftar untuk mengubah urutannya.
+
+Sekarang buka `sleman_osm.gpkg` di panel **Browser** dengan cara yang sama, lalu seret `roads` dan kemudian
+`facilities` ke peta.
+
+![Lima layer vektor Sleman: poligon (kabkota, kecamatan, desa), garis (roads) dan titik (facilities). Batas wilayah: BIG, Juni 2026. Jalan dan fasilitas: © OpenStreetMap contributors.](images/02-vector.png){fig-alt="Jendela QGIS. Panel Layers berisi lima layer, dari atas: facilities, roads, desa, kecamatan, kabkota. Peta menampilkan Kabupaten Sleman sebagai bentuk yang lebar di selatan dan menyempit menjadi satu titik di utara, terbagi menjadi area-area kecil berwarna kuning dengan garis tepi cokelat. Garis-garis jalan tipis berwarna merah kecokelatan menutupinya, paling rapat di selatan, dan titik-titik biru tersebar di atasnya. Di sekeliling Sleman terdapat wilayah-wilayah tetangga berwarna abu-abu pucat."}
+
+Kelima layer ini adalah **data vektor**. Layer vektor adalah daftar benda, yang disebut **fitur**, dan setiap fitur
+memiliki dua bagian: sebuah bentuk, dan sebuah baris dalam tabel. Ada tiga jenis bentuk, dan satu layer hanya
+menyimpan satu jenis:
+
+| Bentuk | Tersusun dari | Dalam proyek ini |
+|---|---|---|
+| **Titik** (point) | satu posisi | `facilities`: sekolah, klinik, rumah sakit |
+| **Garis** (line) | posisi-posisi yang dihubungkan berurutan | `roads` |
+| **Poligon** (polygon) | garis yang menutup mengelilingi suatu area | `desa`, `kecamatan`, `kabkota` |
+
+### Lihat satu fitur
+
+1. Klik layer `desa` di panel **Layers**, sehingga layer itu tersorot. Banyak alat hanya bekerja pada layer yang
+   tersorot.
+2. Pilih **View > Identify Features** (Ctrl+Shift+I).
+3. Klik pada desa mana saja di peta.
+
+Sebuah panel bernama **Identify Results** terbuka dan menampilkan baris desa itu: namanya di `WADMKD`, kecamatannya di
+`WADMKC`, kodenya di `KDEPUM`, dan lebih dari dua puluh field (kolom) lainnya. Nama-nama field itu adalah nama dari
+BIG; bab-bab berikutnya menjelaskannya saat diperlukan.
+
+Untuk melihat semua baris sekaligus, pilih **Layer > Open Attribute Table** (F6). Judul tabel memberi tahu Anda
+jumlah fiturnya. Tutup lagi tabelnya; Bab 6 membahas tabel ini.
+
+**Lihat dulu sebelum lanjut.** Tabel atribut `desa` memiliki 86 fitur, tabel `kecamatan` 17, dan tabel `kabkota` 10
+(ledger L12). Bila salah satunya menunjukkan angka lain, file di `data` bukan file untuk bab ini.
+
+## 4. Data raster
+
+Seret `sleman_dem.tif` dari panel **Browser** ke peta. QGIS menempatkan layer baru tepat di atas layer yang sedang
+tersorot di panel **Layers** (ledger L22), sehingga data ketinggian sekarang menutupi setiap layer di bawah posisi
+itu. Seret `sleman_dem` ke dasar daftar. Untuk melihatnya menembus batas-batas wilayah, hapus centang `kabkota`,
+`kecamatan`, `roads` dan `facilities`.
+
+Gambar di bawah juga menggambar `desa` sebagai garis tepi tanpa isian. Anda akan mempelajari caranya di Bab 9; untuk
+sekarang cukup matikan dan nyalakan `desa`.
+
+![Ketinggian Sleman sebagai gambar abu-abu, dengan garis tepi desa. Ketinggian: Copernicus DEM. Batas wilayah: BIG, Juni 2026.](images/02-raster.png){fig-alt="Jendela QGIS. Peta menampilkan gambar abu-abu berbentuk persegi: hitam di selatan, abu-abu yang makin terang ke arah utara, dan sebuah area bulat besar berwarna putih di kanan atas, yaitu kerucut Merapi. Garis tepi desa-desa di Sleman berada di atasnya, dengan ujung utara Sleman menjangkau area putih itu. Panel Layers menampilkan layer sleman_dem dengan legenda dari 78.299469, hitam, sampai 634.173035, putih."}
+
+Layer ini adalah **data raster**. Raster adalah kisi (grid) dari sel-sel yang sama besar, seperti piksel sebuah foto,
+dan setiap sel menyimpan satu angka. Di sini angka itu adalah ketinggian permukaan lahan di atas permukaan laut,
+dalam meter. File ini memiliki 1.369 kolom dan 1.297 baris (ledger L17), dan satu sel selebar sekitar 31 meter di
+lapangan (ledger L22).
+
+Perbesar dengan roda mouse sampai gambarnya pecah menjadi kotak-kotak. Perbukitan di sudut tenggara Sleman adalah
+tempat yang baik: lahannya curam di sana, sehingga sel-sel yang bertetangga jelas berbeda.
+
+![Layer yang sama, diperbesar sampai sel-sel tunggal terlihat.](images/02-cells.png){fig-alt="Jendela QGIS, diperbesar jauh ke dalam layer ketinggian. Peta tersusun dari kotak-kotak abu-abu yang terlihat jelas dalam corak yang sedikit berbeda, dengan sebuah pita yang lebih terang membentang dari atas ke bawah dan kotak-kotak yang lebih gelap di sebelah kanan. Dua garis tepi desa melintasi gambar. Kotak Scale menunjukkan sekitar 1 banding 3.600."}
+
+Setiap kotak adalah satu sel. Tanyakan angkanya dengan cara yang sama seperti untuk sebuah fitur:
+
+1. Klik `sleman_dem` di panel **Layers**.
+2. Dengan **Identify Features** aktif, klik pada sebuah sel.
+
+**Identify Results** menampilkan satu baris, **Band 1**, dengan satu angka. Bila angkanya 431,2, lahan di sel itu
+berada 431,2 meter di atas permukaan laut. Raster tidak memiliki tabel nama. Raster mengetahui satu angka untuk setiap
+tempat, dan tidak ada yang lain.
+
+### Arti warna abu-abu
+
+Perhatikan legenda `sleman_dem` di panel **Layers**: hitam sekitar 78, putih sekitar 634. QGIS merentangkan gradasi
+abu-abu di antara kedua ketinggian ini (ledger L22). Tetapi Merapi jauh lebih tinggi dari 634 meter: di dalam Sleman
+ketinggiannya berkisar dari 40 sampai 2.906 meter (ledger L18). Setiap sel di atas 634 meter digambar dengan putih
+yang sama, sehingga seluruh kerucut Merapi tampak seperti cakram putih yang datar.
+
+Tidak ada yang salah dengan datanya. Angka-angka di dalam sel semuanya ada, seperti yang ditunjukkan
+**Identify Features** bila Anda mengklik di dekat puncak. QGIS memilih kedua batas ini saat memuat raster, agar
+gambarnya memiliki kontras yang baik pada ketinggian menengah. Ini contoh pertama dari sebuah aturan yang muncul lagi
+di setiap bab: **peta adalah gambar dari data, bukan data itu sendiri**. Bab 14 kembali ke data ketinggian dan
+menggambar gunungnya dengan benar.
+
+### Vektor dan raster berdampingan
+
+| | Vektor | Raster |
+|---|---|---|
+| Tersusun dari | fitur: titik, garis atau poligon | kisi dari sel-sel yang sama besar |
+| Masing-masing menyimpan | satu baris dengan banyak field | satu angka |
+| Cocok untuk | benda yang memiliki tepi dan nama: desa, jalan, sekolah | hal yang ada di mana-mana: ketinggian, hujan, tutupan lahan |
+| Saat diperbesar | tepinya tetap tajam | Anda melihat kotak-kotaknya |
+| Dalam proyek ini | `desa`, `kecamatan`, `kabkota`, `roads`, `facilities` | `sleman_dem` |
+
+Pasang kembali centang semua layer sebelum Anda lanjut.
+
+## 5. Simpan proyek
+
+1. Pilih **Project > Save As…** (Ctrl+Shift+S).
+2. Masuk ke folder `atlas-sleman`. Jangan masuk ke `data`: proyek diletakkan di sebelahnya.
+3. Ketik nama `atlas` lalu klik **Save**.
+
+QGIS menulis satu file, `atlas.qgz`. Folder Anda sekarang tampak seperti ini:
+
+```
+atlas-sleman/
+    atlas.qgz
+    data/
+        sleman_boundaries.gpkg
+        sleman_osm.gpkg
+        sleman_dem.tif
+```
+
+Lihat ukuran `atlas.qgz` di pengelola file komputer Anda: sekitar 12 KB, sedangkan folder `data` berisi sekitar
+20 MB (ledger L23). **File proyek tidak berisi data Anda.** File itu adalah sebuah daftar: layer apa saja, dari file
+mana, dengan urutan apa, dengan warna apa, pada perbesaran berapa. Datanya tetap berada di file-file di `data`.
+
+Ini berguna, karena banyak proyek dapat memakai data yang sama, dan perubahan pada data akan terlihat di semua proyek
+itu. Ini juga penyebab kesalahan di bagian berikutnya.
+
+## 6. Kesalahan: proyek yang tidak dapat menemukan datanya
+
+Coba apa yang terjadi bila file proyek dipindahkan sendirian:
+
+1. Tutup QGIS.
+2. Salin `atlas.qgz`, dan hanya file ini, ke Desktop Anda.
+3. Buka salinan di Desktop dengan klik dua kali.
+
+![Jendela Handle Unavailable Layers, yang muncul saat proyek tidak dapat menemukan datanya.](images/02-unavailable.png){fig-alt="Sebuah jendela dengan tabel empat baris. Kolom-kolomnya adalah Layer name, Type, Provider, Auth config dan Datasource. Baris-barisnya berisi desa, kabkota dan kecamatan sebagai layer vektor dengan sumber data ./data/sleman_boundaries.gpkg dan sebuah nama layer, dan sleman_dem sebagai layer raster dengan ./data/sleman_dem.tif. Tombol-tombol di bagian bawah: Keep Unavailable Layers, Remove Unavailable Layers, Browse, Auto-Find dan Apply Changes."}
+
+Alih-alih peta, QGIS menampilkan jendela bernama **Handle Unavailable Layers**, berisi keenam layer. Bacalah kolom
+**Datasource**: `./data/sleman_boundaries.gpkg|layername=desa`. Titik di awal berarti "folder tempat file proyek ini
+berada". Proyek tidak mengingat di mana data itu berada di komputer Anda. Proyek mengingat jalan dari dirinya sendiri
+ke data: satu langkah ke bawah, ke dalam `data`. Di Desktop tidak ada folder `data`, sehingga jalan itu tidak menuju
+ke mana-mana.
+
+Klik **Keep Unavailable Layers**. Petanya kosong, dan setiap layer di panel **Layers** menampilkan tanda peringatan. Tutup
+QGIS tanpa menyimpan, dan hapus salinan di Desktop.
+
+Kami mengukur keempat kasus, dengan QGIS 4.4 (ledger L23):
+
+| Yang dipindahkan | Path disimpan sebagai **Relative** (bawaan) | Path disimpan sebagai **Absolute** |
+|---|---|---|
+| Seluruh folder `atlas-sleman`, ke tempat lain atau komputer lain | keenam layer terbuka | 0 dari 6 terbuka |
+| File proyek saja, sementara data tetap di tempatnya | 0 dari 6 terbuka | keenamnya terbuka, hanya di komputer yang sama |
+
+Path **relative** (relatif) adalah jalan dari proyek ke data. Path **absolute** (absolut) adalah alamat lengkap di
+komputer Anda, misalnya `C:\Users\you\Documents\atlas-sleman\data\sleman_dem.tif`. Dengan path absolut, file proyek
+dapat dipindah-pindah di komputer Anda sendiri, tetapi tidak ada orang lain yang dapat membukanya, dan file itu rusak
+begitu Anda mengganti nama sebuah folder atau bekerja dari drive lain.
+
+Pengaturannya ada di **Project > Properties…**, di halaman **General**, pada daftar **Save paths**. Proyek baru memakai
+**Relative**. Biarkan seperti itu.
+
+![Project > Properties, halaman General. Save paths menentukan apakah proyek mengingat jalan ke datanya atau alamat lengkapnya.](images/02-project-properties.png){fig-alt="Bagian atas jendela Project Properties, halaman General. Di bawah General Settings: file proyek yang berakhir dengan atlas-sleman, atlas.qgz, project home dan project title yang kosong, warna seleksi kuning, dan daftar Save paths yang diatur ke Relative."}
+
+Aturan untuk seluruh tutorial ini mengikuti tabel tersebut:
+
+- **Simpan file proyek dan datanya dalam satu folder**, dengan data di sebuah folder di bawah proyek.
+- **Pindahkan, salin atau kirim folder itu secara utuh**, jangan pernah file proyeknya saja. Untuk mengirimnya, buat
+  satu file zip dari folder `atlas-sleman`.
+
+Uji sekarang: ganti nama folder `atlas-sleman` menjadi `atlas-sleman-test`, buka `atlas.qgz` di dalamnya, dan lihat
+keenam layer muncul. Lalu tutup QGIS dan kembalikan nama lama folder itu.
+
+Bila suatu saat Anda mendapat **Handle Unavailable Layers** pada proyek sungguhan, jangan klik
+**Remove Unavailable Layers**: tombol itu membuang layer-layer beserta seluruh pengaturan tampilannya. Tutup QGIS
+tanpa menyimpan, letakkan kembali file proyek di sebelah datanya, lalu buka lagi.
+
+## 7. GeoPackage dan shapefile
+
+Data tutorial ini tersedia dalam file GeoPackage, dengan nama yang berakhir `.gpkg`. GeoPackage adalah standar
+terbuka, dan merupakan format yang dipakai QGIS sendiri untuk data vektor kecuali Anda memilih format lain
+(ledger L24). Anda juga akan bertemu **shapefile**, format lama yang dideskripsikan oleh Esri pada 1998 dan masih
+termasuk yang paling banyak dipakai (ledger L24). Anda akan menerima shapefile dari orang lain selama bertahun-tahun
+ke depan. Lihat apa yang dilakukan format ini terhadap desa:
+
+1. Klik `desa` di panel **Layers**.
+2. Pilih **Layer > Save As…**.
+3. Sebagai **Format**, pilih **ESRI Shapefile**.
+4. Pada **File name**, klik tombol bertitik tiga, masuk ke `atlas-sleman/data`, ketik `desa_test`, lalu klik
+   **Save**.
+5. Klik **OK**.
+
+Lihat isi folder `data` dengan pengelola file. Kami mengukur hasilnya (ledger L25):
+
+- **Satu layer menjadi lima file**: `desa_test.shp`, `.shx`, `.dbf`, `.prj` dan `.cpg`. Kelimanya satu kesatuan. Bila
+  salah satunya hilang saat Anda menyalin atau mengirimnya, layer itu rusak atau kehilangan sistem koordinatnya.
+  `sleman_boundaries.gpkg` adalah satu file dengan tiga layer.
+- **Nama field terpotong**: `SHAPE_Length` menjadi `SHAPE_Leng`. Shapefile hanya mengizinkan sepuluh karakter untuk
+  nama sebuah field. Dengan nama seperti `penduduk_laki_laki` dan `penduduk_perempuan`, dua field bisa berakhir dengan
+  sepuluh huruf pertama yang sama.
+- **Field teks terpotong** menjadi 254 karakter, jumlah terbanyak yang dapat ditampung shapefile. Desa-desa tidak
+  memiliki teks sepanjang itu, jadi kali ini tidak ada yang hilang.
+
+Dokumentasi GDAL, pustaka yang membaca dan menulis file-file ini untuk QGIS, mencantumkan lebih banyak batasan format
+ini (ledger L24): field tanggal menyimpan hari tetapi tidak menyimpan jam, satu layer hanya menyimpan satu jenis
+bentuk, dan file di atas 2 GB tidak dianjurkan.
+
+Jadi aturan tutorial ini adalah: **buka shapefile bila seseorang memberikannya kepada Anda, dan simpan pekerjaan Anda
+sendiri sebagai GeoPackage**. Hapus lagi hasil uji tadi: klik kanan `desa_test` di panel **Layers**, pilih
+**Remove Layer…**, dan hapus kelima file `desa_test` dari `data`.
+
+Simpan proyek dengan **Project > Save** (Ctrl+S).
+
+## Checkpoint
+
+Anda siap untuk Bab 3 bila semua hal ini benar:
+
+1. Folder `atlas-sleman` berisi `atlas.qgz` dan folder `data`, dan `data` berisi tepat tiga file.
+2. Panel **Layers** berisi enam layer: `facilities`, `roads`, `desa`, `kecamatan`, `kabkota` dan `sleman_dem`.
+3. Jumlah fiturnya sebagai berikut (klik kanan sebuah layer dan pilih **Show Feature Count**):
+
+   | Layer | Fitur |
+   |---|---|
+   | `desa` | 86 |
+   | `kecamatan` | 17 |
+   | `kabkota` | 10 |
+   | `roads` | 36.130 (ledger L21) |
+   | `facilities` | 1.156 |
+
+4. **Project > Properties… > General** menunjukkan **Save paths: Relative**.
+5. Anda sudah mengganti nama folder, membuka proyek di dalamnya, dan keenam layer muncul.
+
+Bila sebuah jumlah berbeda, Anda memiliki versi data contoh yang lain: unduh lagi repositorinya. Bila langkah 5
+gagal, file proyek tidak berada di dalam `atlas-sleman`, atau datanya tidak berada di folder `data` di bawahnya. Buka
+**Layer > Layer Properties…** dari salah satu layer dan baca **Source** di halaman **Information**: di situ terlihat
+di mana QGIS mencari file tersebut.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Jendela **Handle Unavailable Layers** muncul saat proyek dibuka | File proyek tidak lagi berada di sebelah folder `data`-nya, atau folder `data` sudah diganti namanya | Tutup QGIS tanpa menyimpan, letakkan kembali `atlas.qgz` di dalam `atlas-sleman` di samping `data`, lalu buka lagi |
+| Peta kosong dan layer-layer menampilkan tanda peringatan | **Keep Unavailable Layers** dipilih di jendela itu | Solusinya sama. Jangan simpan proyek dalam keadaan ini |
+| `atlas-sleman` tidak ada di panel **Browser** | Folder itu dibuat setelah QGIS dijalankan | Klik tombol **Refresh** di bagian atas panel **Browser** |
+| Layer baru menutupi layer lainnya | Layer itu berada di puncak panel **Layers** | Seret ke bawah dalam daftar |
+| **Identify Features** tidak menampilkan apa-apa, atau menampilkan fitur dari layer lain | Layer lain yang tersorot di panel **Layers** | Klik dulu layer yang Anda inginkan, lalu klik pada peta |
+| Peta menjadi putih setelah diperbesar | Anda memperbesar ke tempat yang jauh dari data | Klik kanan sebuah layer dan pilih **Zoom to Layer(s)** |
+| Shapefile dari orang lain tidak dapat dibuka, atau QGIS tidak mengetahui sistem koordinatnya | Salah satu file dari set itu hilang: `.shp`, `.shx` dan `.dbf` wajib ada, dan `.prj` menyimpan sistem koordinatnya (ledger L24) | Mintalah semua file shapefile itu, sebaiknya sebagai satu file zip |
+
+## Selanjutnya
+
+Proyek Anda sudah memiliki enam layer pertamanya, dan tetap utuh setelah dipindahkan. Di Bab 3 Anda mempelajari dari
+mana data ini berasal, cara mendapatkannya untuk kabupaten lain, dan apa yang boleh Anda lakukan menurut lisensi
+masing-masing sumber.

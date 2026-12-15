@@ -1,0 +1,4 @@
+project ellipsoid: EPSG:7030
+filter box found: True
+field calculator, area($geometry): title 'desa — Field Calculator'; label=Preview: | mPreviewLabel=0.0008095667440027752 | type: Integer (32 bit)
+field calculator, $area: title 'desa — Field Calculator'; label=Preview: | mPreviewLabel=9874993.924708422 | type: Integer (32 bit)

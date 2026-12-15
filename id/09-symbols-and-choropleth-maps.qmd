@@ -1,0 +1,149 @@
+---
+title: "Bab 9: Simbol dan peta koroplet"
+glance:
+  build: "peta desa berdasarkan status batasnya, dan peta jiwa per km² dalam lima kelas, dengan legenda yang dapat Anda pertanggungjawabkan"
+  needs: "proyek `atlas-sleman` dari Bab 8, dengan field `kepadatan` pada `desa`"
+  time: "sekitar 45 menit"
+  level: "pemula"
+translated-from: fbc576562b32
+---
+
+# Bab 9: Simbol dan peta koroplet
+
+Sampai sekarang setiap desa memiliki warna yang sama. Bab ini memberi setiap desa warna dari datanya sendiri: pertama
+berdasarkan jenis, yaitu status batasnya, lalu berdasarkan besaran, yaitu jiwa per km². Peta yang mewarnai area
+berdasarkan besaran disebut **peta koroplet**. Peta ini paling umum dalam laporan, dan paling mudah dibuat keliru,
+dengan dua cara yang ditunjukkan bab ini: pilihan kelas, dan pilihan apa yang dipetakan.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- mewarnai layer berdasarkan kategori, dan berdasarkan kelas bergradasi;
+- memilih gradasi warna (color ramp), metode klasifikasi dan jumlah kelas;
+- membaca kelas dan histogram sebelum memercayai sebuah peta;
+- menjelaskan mengapa peta jumlah menyesatkan, dan memetakan rasio sebagai gantinya;
+- membulatkan angka pada legenda.
+
+**Sebelum menjalankan** bab ini, buka proyek `atlas.qgz`. `desa` memerlukan field `kepadatan` (Bab 7). Untuk melihat
+kecamatan di atas desa, beri `kecamatan` isian tanpa warna dan garis tepi gelap, lalu seret ke atas `desa` di panel
+**Layers**.
+
+## 1. Kategori: jenis-jenis objek
+
+Bab 3 menunjukkan bahwa tidak setiap batas dalam data BIG sudah final. Tampilkan hal itu di peta.
+
+1. Buka properti `desa` lalu klik halaman **Symbology**.
+2. Di bagian atas, ubah **Single Symbol** menjadi **Categorized**.
+3. **Value**: `Status`.
+4. Klik **Classify**. Tiga kategori muncul, satu untuk setiap nilai, masing-masing dengan warna yang dipilih secara
+   acak.
+5. Klik dua kali simbol setiap kategori untuk memilih warnanya sendiri: abu-abu pucat untuk Hasil Kesepakatan, oranye
+   untuk Batas Indikatif, biru untuk Batas Definitif.
+6. Klik **OK**.
+
+![Desa berdasarkan status batasnya: 75 hasil kesepakatan (abu-abu), 8 indikatif (oranye), 3 definitif (biru).](images/09-status.png){fig-alt="Peta Sleman dengan kecamatan bergaris tepi abu-abu tua. Sebagian besar desa berwarna abu-abu pucat. Sekelompok desa di tenggara dan dua desa di timur bagian tengah berwarna oranye; tiga desa di timur bagian tengah, berdampingan, berwarna biru."}
+
+75 desa memiliki batas hasil kesepakatan, 8 batas indikatif, 3 batas definitif (ledger L58). Desa dengan batas
+indikatif terletak di tengah-timur dan tenggara. Jika Anda mengukur luas di sana, sebutkan bahwa batasnya masih bisa
+berubah.
+
+Kategori digunakan untuk **jenis**: nilai yang menamai sesuatu, tanpa urutan dan tanpa besaran. Setiap jenis mendapat
+warnanya sendiri, dan warna-warna itu sebaiknya tampak sama kuat, sehingga tidak ada yang terlihat lebih penting dari
+yang lain. Di sini abu-abu sengaja dibuat lebih tenang: peta ini tentang pengecualiannya.
+
+## 2. Kelas bergradasi: besaran
+
+1. Di halaman **Symbology** dari `desa`, ubah **Categorized** menjadi **Graduated**.
+2. **Value**: `kepadatan`.
+3. **Color ramp**: klik panah kecil di sebelah kanannya, lalu pilih **OrRd** (oranye ke merah), salah satu dari 35
+   gradasi warna QGIS (ledger L59). Terang berarti sedikit penduduk, gelap berarti banyak.
+4. **Mode**: **Natural Breaks (Jenks)**. **Classes**: 5.
+5. Klik **Classify**.
+6. **Legend format**: atur **Precision** ke 0, sehingga legenda menampilkan bilangan bulat jiwa per km².
+7. Klik **OK**.
+
+![Halaman Symbology dengan kelas bergradasi: value kepadatan, gradasi OrRd, mode Natural Breaks (Jenks), 5 kelas.](images/09-symbology.png){fig-alt="Halaman Symbology dari desa diatur ke Graduated. Value kepadatan; Legend format %1 - %2 dengan Precision 4; Color ramp dari oranye pucat ke merah tua. Tab Classes mencantumkan lima kelas dari 402.318904 - 1366.187921 sampai 5375.357378 - 8278.987401, masing-masing dengan warnanya. Di bagian bawah: Mode Natural Breaks (Jenks), Classes 5, tombol Classify, plus, minus, Delete All, dan Link class boundaries dicentang."}
+
+Setiap desa sekarang mengambil warna kelasnya. Legenda di panel **Layers** mencantumkan kelima kelas. Tab
+**Histogram** di sebelah **Classes** menunjukkan bagaimana 86 nilai itu tersebar: lihatlah sebelum Anda memilih
+kelas.
+
+## 3. Data yang sama, tiga peta
+
+Kelas adalah rentang nilai yang berbagi satu warna. Di mana rentang itu dimulai dan berakhir adalah sebuah pilihan, dan
+QGIS menawarkan beberapa cara untuk menentukannya (ledger L58). Ubah **Mode**, klik **Classify** dan **Apply**, lalu
+perhatikan petanya.
+
+::: {layout-ncol=1}
+![Equal Interval: lima rentang dengan lebar yang sama. 45 desa masuk ke kelas paling terang, satu ke kelas paling gelap.](images/09-equal.png){fig-alt="Peta kepadatan dengan kelas Equal Interval. Sebagian besar Sleman berwarna pucat; sebuah sabuk di selatan berwarna oranye hingga merah, dengan satu desa kecil berwarna merah tua di dekat tengah-selatan."}
+
+![Quantile (Equal Count): 17 atau 18 desa di setiap kelas. Separuh Sleman tampak padat.](images/09-quantile.png){fig-alt="Peta kepadatan dengan kelas Quantile. Seluruh bagian selatan dan tengah berwarna merah hingga merah tua; hanya bagian utara dan beberapa desa di tepi barat dan timur yang pucat."}
+
+![Natural Breaks (Jenks): batas kelas di tempat nilai-nilai itu sendiri melompat.](images/09-jenks.png){fig-alt="Peta kepadatan dengan kelas Natural Breaks. Bagian utara pucat, bagian tengah oranye muda, sebuah sabuk di selatan oranye hingga merah, dan satu desa kecil di dekat tengah-selatan berwarna merah tua."}
+:::
+
+| Metode | Cara membagi | Desa per kelas, dari terang ke gelap (ledger L58) |
+|---|---|---|
+| Equal Interval | lima rentang dengan lebar sama, 402 sampai 8.279 | 45, 32, 6, 2, 1 |
+| Quantile (Equal Count) | jumlah desa yang sama di setiap kelas | 18, 17, 17, 17, 17 |
+| Natural Breaks (Jenks) | pada celah terbesar di antara nilai-nilai | 25, 36, 18, 6, 1 |
+| Pretty Breaks | pada angka bulat, 2.000, 4.000, … | 45, 34, 6, **0**, 1 |
+
+Bacalah desa yang sama pada ketiga peta. Dengan Equal Interval, satu desa yang sangat padat, Minomartani dengan 8.279
+(Bab 7), meregangkan skala, dan sebagian besar Sleman tampak kosong. Dengan Quantile, setiap kelas memuat seperlima
+desa, sehingga seperlima di antaranya pasti gelap, betapapun dekatnya nilai-nilai itu: kelas paling gelap berkisar
+dari 3.040 sampai 8.279. Pretty Breaks memberikan angka bulat, dan di sini satu kelas kosong, antara 6.000 dan 8.000:
+sebuah warna di legenda yang tidak dimiliki desa mana pun.
+
+Tidak ada metode yang paling benar. Masing-masing menjawab pertanyaan yang berbeda: Equal Interval, "bagaimana
+nilai-nilai ini dibandingkan dengan yang tertinggi?"; Quantile, "di peringkat berapa setiap desa?"; Natural Breaks,
+"desa mana yang membentuk kelompok?". Pilihlah dengan sengaja, dan tuliskan metodenya di legenda atau keterangan
+gambar, agar pembaca tahu arti warna-warnanya. Atlas ini tetap memakai Natural Breaks.
+
+## 4. Kesalahan: peta jumlah
+
+Ubah **Value** menjadi `pop_jml`, yaitu jumlah penduduk, biarkan **Mode** pada **Quantile**, lalu klik **Classify**.
+
+![Desa yang sama diwarnai berdasarkan jumlah penduduk. Desa-desa besar di utara tampak sepadat bagian selatan.](images/09-counts.png){fig-alt="Peta Sleman yang diwarnai berdasarkan jumlah penduduk dalam kelas Quantile. Bagian selatan berwarna merah tua, tetapi demikian pula beberapa desa besar di tengah dan timur; desa-desa panjang dan sempit di utara berwarna oranye, segelap beberapa desa di selatan pada peta kepadatan."}
+
+Sekilas peta ini mirip peta kepadatan. Perhatikan lebih dekat. Maguwoharjo di Depok memiliki penduduk terbanyak
+keempat dari semua desa, 38.121, dan berwarna merah tua; tetapi desa ini luas, 13,20 km², dan hanya di urutan ke-19
+berdasarkan kepadatan. Wedomartani, urutan ke-24 berdasarkan kepadatan, juga berwarna merah tua. Minomartani, desa
+terpadat di Sleman, memiliki penduduk lebih sedikit daripada 32 desa lain dan warnanya setingkat lebih terang daripada
+desa-desa besar itu (ledger L60). Dari 17 desa paling gelap di setiap peta, hanya 11 yang sama.
+
+Penyebabnya: area yang luas menampung lebih banyak penduduk semata karena luasnya. Pada peta jumlah, warna mencampur dua
+hal, seberapa padat suatu tempat dan seberapa besar tempat itu, sedangkan mata hanya membaca warna areanya. Aturan
+untuk peta koroplet: **warnai area berdasarkan rasio, jangan pernah berdasarkan jumlah.** Rasio membagi dengan ukuran
+tempatnya: jiwa per km², kasus per 1.000 penduduk, persentase suatu tutupan lahan. Jumlah juga layak dipetakan, tetapi
+sebagai simbol yang membesar sesuai jumlahnya, bukan sebagai warna area yang ukurannya berbeda-beda.
+
+Kembalikan **Value** ke `kepadatan`, **Mode** ke **Natural Breaks (Jenks)**, klik **Classify** dan **OK**. Simpan
+proyek.
+
+**Lihat dulu sebelum lanjut.** Sebelum Anda mewarnai area, tanyakan: apakah area yang lebih besar akan memiliki nilai
+yang lebih besar semata karena lebih besar? Jika ya, bagi terlebih dahulu.
+
+## Checkpoint
+
+Anda siap untuk Bab 10 jika semua hal berikut benar:
+
+1. Anda dapat mewarnai `desa` berdasarkan `Status`, dan menemukan 8 desa dengan batas indikatif.
+2. `desa` diberi simbol bergradasi pada `kepadatan`, dengan OrRd, Natural Breaks (Jenks) dan 5 kelas, dan legendanya
+   menampilkan bilangan bulat.
+3. Anda dapat menyebutkan berapa desa yang dimuat kelas paling terang dengan Equal Interval, 45, dan alasannya.
+4. Anda dapat menjelaskan, dengan Maguwoharjo atau Minomartani, mengapa peta `pop_jml` menyesatkan.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| **Classify** tidak menghasilkan kelas | Field berupa teks (Bab 6), atau kosong karena join gagal (Bab 7) | Periksa tipenya, dan pastikan field hasil join memiliki nilai |
+| `kepadatan` tidak ada di **Value** | Field virtual atau join tidak ada di proyek ini | Ulangi langkah-langkah Bab 7 |
+| Legenda menampilkan desimal panjang | **Precision** pada legend format | Atur **Precision** ke 0 |
+| Sebuah kelas memiliki warna tetapi tidak ada desa di peta | Pretty Breaks atau batas manual menghasilkan kelas kosong | Pilih mode lain, atau kurangi jumlah kelas |
+| Warna Categorized berubah setiap kali | Warna acak sampai Anda memilihnya | Klik dua kali setiap simbol lalu pilih warna |
+
+## Selanjutnya
+
+Peta ini sudah berwarna; tetapi belum ada nama. Bab 10 menambahkan label yang tidak menutupi data, menggambar fitur
+berdasarkan aturan, dan menaruh peta dasar di bawahnya, beserta atribusi yang diperlukannya.

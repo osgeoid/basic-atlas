@@ -1,0 +1,230 @@
+---
+title: "Bab 6: Tabel atribut"
+glance:
+  build: "tampilan tabel desa yang rapi, tabel penduduk 2025 dengan angka sungguhan, dan sebuah field berisi jumlah laki-laki per 100 perempuan di setiap desa"
+  needs: "proyek `atlas-sleman` dari Bab 5, dan `sleman_population_2025.csv` dari `sample-data/`"
+  time: "sekitar 45 menit"
+  level: "pemula"
+translated-from: cf893c157ba5
+---
+
+# Bab 6: Tabel atribut
+
+Setiap layer vektor memiliki dua bagian: bentuk yang Anda lihat di peta, dan sebuah tabel dengan satu baris untuk
+setiap bentuk. Bagian I dan II membahas bentuknya. Bab ini membuka tabelnya: cara membacanya, mengurutkannya,
+menyaringnya, dan menambahkan isinya. Di sepanjang jalan Anda akan menemui kesalahan paling umum pada tabel di
+perangkat lunak apa pun: angka yang tersimpan sebagai teks.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- membuka tabel atribut sebuah layer, dan memilih kolom mana yang ditampilkannya;
+- membaca tipe setiap field;
+- mengurutkan tabel, dan menyaringnya dengan ekspresi;
+- mengenali angka yang tersimpan sebagai teks, dan mengubah tipenya dengan Refactor fields;
+- mengaktifkan mode edit, menghitung field baru, dan menyimpan hasil edit.
+
+**Sebelum menjalankan** bab ini, buka proyek `atlas.qgz`, dan salin `sleman_population_2025.csv` dari `sample-data/`
+ke `atlas-sleman/data`. Tabel itu berisi jumlah penduduk setiap desa di Sleman pada 2025, dari data kependudukan
+(Dukcapil), sebagaimana dipublikasikan di geoportal Daerah Istimewa Yogyakarta (ledger L15).
+
+## 1. Buka tabelnya
+
+Klik `desa` di panel **Layers** lalu pilih **Layer > Open Attribute Table** (F6).
+
+![Tabel atribut desa: satu baris untuk masing-masing dari 86 desa, satu kolom untuk masing-masing dari 28 field.](images/06-table.png){fig-alt="Jendela Attribute Table. Sebuah toolbar berisi tombol-tombol kecil di bagian atas; di bawahnya sebuah tabel dengan kolom fid, NAMOBJ, FCODE, REMARK, METADATA, dan SRS_ID, serta kolom lain yang terpotong di sebelah kanan. Baris-barisnya diawali Balecatur, Ambarketawang, Banyuraden. Di kiri bawah ada tombol Show All Features."}
+
+Satu baris adalah satu desa; satu kolom adalah satu **field** (kolom). Tabel `desa` memiliki 86 baris dan 28 field
+(ledger L45).
+
+Klik nomor baris mana pun di tepi kiri: baris itu terpilih, dan desanya disorot di peta. Tabel dan peta adalah dua
+tampilan dari fitur yang sama. Untuk menghapus seleksi, klik **Deselect all features from the layer** di toolbar
+tabel, atau tekan Ctrl+Shift+A (ledger L45).
+
+### Pertahankan kolom yang Anda perlukan
+
+28 kolom tidak muat di satu layar. Sebagian besar jarang akan Anda baca. Sembunyikan sisanya:
+
+1. Klik **Organize Columns** di toolbar tabel.
+2. Hapus centang semua field, lalu centang hanya `KDEPUM`, `WADMKD`, `WADMKC`, `LUASWH`, `Status`, dan `TIPADM`.
+3. Seret `KDEPUM` ke bagian atas daftar, lalu `WADMKD` di bawahnya, dan seterusnya, sesuai urutan di atas.
+4. Klik **OK**.
+
+Field-field itu masih ada di file; hanya tampilan tabel ini yang berubah, dan proyek mengingatnya.
+
+| Field | Berisi |
+|---|---|
+| `KDEPUM` | kode desa, dari Kemendagri, misalnya `34.04.07.2001` |
+| `WADMKD` | nama desa |
+| `WADMKC` | nama kecamatannya |
+| `LUASWH` | luasnya pada elipsoid, dalam km² (Bab 5) |
+| `Status` | apakah batasnya sudah disepakati atau masih indikatif (Bab 3) |
+| `TIPADM` | tipe satuan wilayah; 1 untuk ke-86 desa (ledger L45) |
+
+## 2. Tipe sebuah field
+
+Setiap field memiliki satu **tipe**, dan setiap nilai di dalamnya mengikuti tipe itu. Buka **Layer > Layer
+Properties…** lalu klik halaman **Fields**.
+
+![Layer Properties > Fields: tipe setiap field. LUASWH adalah bilangan desimal; kode-kodenya berupa teks.](images/06-fields.png){fig-alt="Halaman Fields dari Layer Properties untuk desa: sebuah tabel dengan kolom Id, Name, Alias, Type, Type name, Length, Precision. fid bertipe Integer (64 bit); NAMOBJ, FCODE, REMARK, METADATA, SRS_ID, dan field kode KDBBPS sampai KDPPUM bertipe Text (string); LUASWH bertipe Decimal (double); TIPADM bertipe Integer (32 bit); WADMKC dan WADMKD bertipe Text (string)."}
+
+Ikon di depan setiap nama menunjukkan tipenya sekilas: `abc` untuk teks, `123` untuk bilangan bulat, `1.2` untuk
+bilangan desimal. Di `desa`, `LUASWH`, `SHAPE_Length`, dan `SHAPE_Area` adalah bilangan desimal, `fid` dan `TIPADM`
+bilangan bulat, dan 23 field lainnya teks (ledger L45).
+
+Kode-kode itu sengaja dibuat sebagai teks. `34.04.07.2001` mengandung titik, dan kode dari sumber lain bisa diawali
+angka nol, yang akan hilang jika disimpan sebagai angka (Bab 7). Kode menamai sebuah tempat; Anda tidak pernah
+menjumlahkan dua kode. **Angka yang Anda pakai untuk berhitung adalah angka; kode adalah teks.**
+
+Tutup jendela itu dengan **Cancel**.
+
+## 3. Urutkan dan saring
+
+**Urutkan.** Klik judul kolom `LUASWH`. Tabel diurutkan dari desa terkecil ke atas: Minomartani di Ngaglik, 1,54 km².
+Klik lagi untuk mengurutkan dari yang terbesar ke bawah: Purwobinangun di Pakem, 15,75 km² (ledger L45).
+
+![Tabel dengan enam kolom, diurutkan menurut LUASWH: Minomartani adalah desa terkecil.](images/06-sorted.png){fig-alt="Tabel atribut yang hanya menampilkan kolom KDEPUM, WADMKD, WADMKC, LUASWH, Status, dan TIPADM, dengan panah kecil di judul kolom LUASWH. Baris-baris pertama adalah Minomartani, Ngaglik, 1.538; Sidomulyo, Godean, 2.734; Sumberrejo, Tempel, 2.972."}
+
+**Saring.** Tampilkan hanya desa dari satu kecamatan:
+
+1. Klik **Show All Features** di kiri bawah tabel, lalu pilih **Advanced Filter (Expression)**.
+2. Di kotak ekspresi, ketik `"WADMKC" = 'Depok'`.
+3. Klik **OK**.
+
+Tersisa tiga baris: Caturtunggal, Condongcatur, dan Maguwoharjo (ledger L45). Peta tetap menampilkan ke-86 desa;
+filter hanya mengubah tabel.
+
+![Tabel yang disaring dengan "WADMKC" = 'Depok': tiga desa.](images/06-filtered.png){fig-alt="Tabel atribut dengan tiga baris: 34.04.07.2003 Condongcatur, Depok, 8.586, Batas Indikatif; 34.04.07.2001 Caturtunggal, Depok, 10.368, Hasil Kesepakatan; 34.04.07.2002 Maguwoharjo, Depok, 13.199, Hasil Kesepakatan."}
+
+Dua aturan ekspresi, keduanya terlihat di sini:
+
+- **Tanda kutip ganda menamai field, tanda kutip tunggal berisi teks.** `"WADMKC"` adalah field-nya; `'Depok'` adalah
+  katanya.
+- **Teks dibandingkan secara persis.** `"WADMKC" = 'depok'`, dengan d kecil, sama sekali tidak menemukan desa
+  (ledger L45). Begitu pula `'Depok '` dengan spasi di akhir.
+
+Untuk melihat semua baris lagi, klik tombol filter dan pilih **Show All Features**.
+
+## 4. Tambahkan tabel penduduk
+
+Seret `sleman_population_2025.csv` dari panel **Browser** (`atlas-sleman/data`) ke panel **Layers**. Tabel itu muncul
+dengan ikon tabel dan tanpa bentuk: tabel itu tidak memiliki geometri. Buka tabel atributnya.
+
+| Field | Berisi |
+|---|---|
+| `kode_wil` | kode desa, kode yang sama dengan `KDEPUM` |
+| `kal_kel` | nama desa (kalurahan atau kelurahan) |
+| `kec_kapn` | nama kecamatan (kapanewon) |
+| `l`, `p` | laki-laki dan perempuan |
+| `jml` | seluruh penduduk (*jumlah*); `l` + `p` |
+
+Secara keseluruhan, ke-86 desa berisi 559.395 laki-laki dan 570.335 perempuan, 1.129.730 jiwa (ledger L46).
+
+## 5. Kesalahan: angka yang tersimpan sebagai teks
+
+Desa mana yang penduduknya paling banyak? Klik judul kolom `jml` dua kali, untuk mengurutkan dari yang terbesar ke
+bawah.
+
+![Tabel penduduk diurutkan menurut jml dari atas: Purwobinangun dengan 9838 muncul pertama. Angka-angkanya berada di sisi kiri selnya, seperti teks.](images/06-text-sorted.png){fig-alt="Tabel atribut sleman_population_2025 diurutkan menurut jml, panahnya menunjuk ke bawah. Baris-baris pertama: Purwobinangun, Pakem, 4879, 4959, 9838; Umbulmartani, Ngemplak, 9833; Sidoagung, Godean, 9802; Bangunkerto, Turi, 9690; Donokerto 9662; Margodadi 9637. Semua angka rata kiri di selnya."}
+
+Tabel itu menyebut Purwobinangun, dengan 9.838 jiwa. Itu salah. Desa dengan penduduk terbanyak, Condongcatur, dengan
+44.649 jiwa, berada di baris 37 dari 86 (ledger L46).
+
+Penyebabnya: QGIS membaca setiap kolom file itu sebagai **teks** (ledger L46). Teks diurutkan seperti kata dalam
+kamus, satu karakter demi satu karakter, dan `9` datang setelah `4`, sehingga `9838` muncul sebelum `44649`. Dua tanda
+membongkarnya:
+
+- angka-angkanya berada di sisi **kiri** selnya, seperti teks; angka sungguhan berada di sisi kanan;
+- halaman Fields di properti layer menyebut Text (string) untuk `l`, `p`, dan `jml`.
+
+Berkas CSV tidak menyimpan tipe, hanya karakter. Saat QGIS membukanya sebagai file biasa, GDAL yang membacanya, dan
+GDAL tidak menebak tipe kecuali diperintahkan (opsi CSV-nya `AUTODETECT_TYPE` bernilai `NO` secara bawaan,
+ledger L46). Bab 7 membuka file CSV dengan cara lain, yang memeriksa nilainya terlebih dahulu.
+
+Pengurutan adalah gejala yang tidak berbahaya. Teks tidak dapat dijumlahkan atau ditempatkan pada sebuah skala,
+padahal jumlah, rata-rata, atau peta dengan warna bergradasi (Bab 9) semuanya membutuhkan angka.
+
+### Perbaiki: Refactor fields
+
+1. Pilih **Processing > Toolbox**. Di kotak pencarian panel **Processing Toolbox** (kotak alat pemrosesan), ketik
+   `refactor`.
+2. Klik dua kali **Refactor fields** (grup **Vector table**).
+3. **Input layer**: `sleman_population_2025`.
+4. Di **Fields mapping**, untuk masing-masing `l`, `p`, dan `jml`, klik sel **Type**-nya dan pilih **Integer (32 bit)**.
+5. Biarkan `kode_wil`, `kal_kel`, dan `kec_kapn` tetap **Text (string)**. Kode adalah teks (bagian 2).
+6. **Refactored**: klik tombol tiga titik, pilih **Save to File…**, buka `atlas-sleman/data`, lalu ketik
+   `population_2025.gpkg`.
+7. Klik **Run**, dan setelah selesai, **Close**.
+
+![Refactor fields: satu baris untuk setiap field. l, p, dan jml diatur ke Integer (32 bit); kode dan nama tetap teks.](images/06-refactor.png){fig-alt="Jendela Refactor fields. Input layer sleman_population_2025. Tabel Fields mapping memiliki enam baris: kode_wil, kal_kel, dan kec_kapn dengan tipe Text (string); l, p, dan jml dengan tipe Integer (32 bit). Di sebelah kanan ada teks bantuan: This algorithm allows editing the structure of the attributes table of a vector layer. Di bagian bawah ada tombol Run dan Close."}
+
+Alat itu tidak mengubah file CSV. Alat itu menulis file baru dan menambahkannya ke proyek sebagai
+`population_2025`, sesuai nama file-nya (sebuah pengaturan Processing, aktif secara bawaan, ledger L47). Buka tabel
+atributnya dan urutkan lagi `jml` dari yang terbesar ke bawah.
+
+![Tabel yang sudah diperbaiki: jml berisi bilangan bulat, rata kanan, dan Condongcatur muncul pertama.](images/06-number-sorted.png){fig-alt="Tabel atribut population_2025 diurutkan menurut jml dari atas: Condongcatur, Depok, 22080, 22569, 44649; Caturtunggal 44573; Purwomartani 38563; Maguwoharjo 38121; Sinduadi 35427. Angka-angkanya rata kanan di selnya."}
+
+Condongcatur 44.649, Caturtunggal 44.573, Purwomartani 38.563, Maguwoharjo 38.121 (ledger L47). Angka-angkanya sekarang
+berada di sisi kanan, dan kode-kodenya tetap mempertahankan titiknya: `34.04.07.2003`.
+
+Hapus `sleman_population_2025` dari proyek (klik kanan, **Remove Layer…**). Biarkan file CSV tetap di `data`: itulah
+aslinya, dan GeoPackage dibuat darinya.
+
+**Lihat dulu sebelum lanjut.** Saat Anda membuka sebuah tabel, periksa tipenya sebelum Anda memercayai pengurutan,
+penjumlahan, atau peta. Angka yang berada di sisi kiri selnya adalah teks.
+
+## 6. Mode edit dan field baru
+
+Jumlah laki-laki per 100 perempuan, *rasio jenis kelamin*, adalah angka yang dilaporkan BPS untuk setiap kabupaten
+(ledger L48). Tambahkan sebagai field sungguhan, yang disimpan di file:
+
+1. Buka tabel atribut `population_2025`.
+2. Klik **Open field calculator** (Ctrl+I).
+3. Biarkan **Create virtual field** tidak dicentang. **Output field name**: `rasio_jk`. **Output field type**:
+   **Decimal number (real)**.
+4. Ekspresi: `"l" * 100 / "p"`. **Preview** menampilkan 99.6166… untuk desa pertama, Balecatur (ledger L48).
+5. Klik **OK**.
+
+QGIS telah mengalihkan layer ke **mode edit**: tombol pensil **Toggle editing mode** di kiri atas tabel dalam keadaan
+tertekan, dan kolom baru sudah terisi. Belum ada yang tersimpan di file.
+
+6. Klik **Save edits** (tombol disket), atau tekan Ctrl+S.
+7. Klik pensil untuk keluar dari mode edit.
+
+Urutkan menurut `rasio_jk`: dari 93,0 di Pakembinangun sampai 102,4 di Wonokerto. Untuk Sleman secara keseluruhan
+rasionya 98,1: 559.395 laki-laki untuk 570.335 perempuan. Buku BPS tentang Sleman menyebut 98,09 untuk 2025, dari
+hitungannya sendiri (ledger L48).
+
+Dua hal yang perlu diketahui tentang kalkulator field:
+
+- `/` membagi dengan desimal: `"l" / "p"` bernilai 0,9962 untuk Balecatur. `//` membagi tanpa sisa dan menghasilkan 0
+  (ledger L48). Gunakan `/`.
+- Tipe field baru sama pentingnya dengan ekspresinya. Field Integer tidak dapat menampung desimal dari 99,6, maupun
+  rasio di bawah 1 (Bab 5).
+
+Selama layer berada dalam mode edit, tidak ada yang ditulis ke file sampai Anda menyimpan hasil edit. Jika Anda
+membuat kesalahan, klik pensil dan jangan simpan perubahannya saat QGIS bertanya. Simpan proyek.
+
+## Checkpoint
+
+Anda siap untuk Bab 7 jika semua hal berikut benar:
+
+1. Tabel atribut `desa` menampilkan enam kolom dari bagian 1.
+2. Anda dapat menemukan desa terkecil dan terbesar menurut luas dengan mengurutkan.
+3. `data/population_2025.gpkg` ada; di dalamnya, `l`, `p`, dan `jml` adalah bilangan bulat, dan `kode_wil` adalah teks.
+4. Jika diurutkan menurut `jml`, desa pertama adalah Condongcatur.
+5. `population_2025` memiliki field `rasio_jk`, dan layer tidak berada dalam mode edit.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Pengurutan menempatkan 9838 di atas 44649 | Angka-angkanya tersimpan sebagai teks | Refactor fields, bagian 5 |
+| Saringan tidak menemukan apa pun | Huruf kecil dan kapital, spasi, atau tanda kutip tunggal di sekitar nama field | Bandingkan teks secara persis; nama field dalam tanda kutip ganda |
+| Field baru kosong setelah QGIS ditutup | Hasil edit tidak disimpan | Klik **Save edits** sebelum keluar dari mode edit |
+| Kode kehilangan nol di depannya atau titiknya | Field kode diatur ke tipe angka | Pertahankan kode sebagai Text (string) |
+| Tabel menampilkan lebih sedikit baris daripada yang dimiliki layer | Ada filter yang aktif | **Show All Features** di kiri bawah |
+
+## Selanjutnya
+
+Data penduduk sekarang berada dalam tabel dengan angka, dan desa-desa ada di peta. Bab 7 menyatukan keduanya: join
+(penggabungan) berdasarkan kode desa, dengan jebakan-jebakan tabel dari BPS di sepanjang jalan.

@@ -1,0 +1,188 @@
+---
+title: "Chapter 14: Rasters and terrain"
+glance:
+  build: "the heights of Sleman in metres, its slope, a shaded relief with contours, the mean height of each desa, and a check of WorldPop against the registry"
+  needs: "the project `atlas-sleman` with `desa` joined to the population (Chapter 7), and `sleman_dem.tif`, `sleman_landcover.tif` and `sleman_population.tif` in `data`"
+  time: "about 60 minutes"
+  level: "beginner"
+---
+
+# Chapter 14: Rasters and terrain
+
+Sleman runs from 40 m above the sea in the south to the top of Merapi on its northern border (ledger L18). Chapter 2
+showed that height as a grey picture. This chapter measures with it: how much of Sleman lies above 1000 m, where it is
+steep, how high each desa lies, and whether a population raster agrees with the registry.
+
+A raster is a grid of cells, each with one value. Most tools that change a raster must decide how to make new cells
+from old ones, and that choice is where this chapter's mistake hides.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- reproject a raster and choose its resampling method;
+- clip a raster to a boundary;
+- calculate with the Raster Calculator;
+- draw slope, hillshade and contours from a height model;
+- summarize a raster by desa with Zonal statistics.
+
+**Before running** this chapter, open the project `atlas.qgz`. The three rasters of Chapter 2 must be in `data`:
+`sleman_dem.tif` (heights, Copernicus DEM), `sleman_landcover.tif` (land cover, ESA WorldCover) and
+`sleman_population.tif` (people, WorldPop), all in EPSG:4326 (ledger L17). Tools are in the **Processing Toolbox**.
+
+## 1. Heights in metres
+
+A slope is a height divided by a distance. In `sleman_dem.tif` heights are in metres but distances are in degrees,
+and the two do not divide well (section 4). So the first step is to put the raster in metres.
+
+1. Open **Warp (reproject)** (group *Raster projections*). **Input layer**: `sleman_dem`.
+2. **Target CRS**: EPSG:9489, SRGI2013 / UTM zone 49S (Chapter 5).
+3. **Resampling method to use**: **Bilinear (2x2 Kernel)**. The default is **Nearest Neighbour** (ledger L78).
+4. **Nodata value for output bands**: `-9999`. **Output file resolution in target georeferenced units**: `30`.
+5. Save as `data/dem_utm.tif` and click **Run**.
+
+![Warp (reproject): the heights to EPSG:9489, Bilinear, cells of 30 m.](images/14-warp.png){fig-alt="The Warp (reproject) dialog. Input layer sleman_dem in EPSG:4326. Source CRS empty. Target CRS EPSG:9489 - SRGI2013 / UTM zone 49S. Resampling method to use: Bilinear (2x2 Kernel). Nodata value for output bands -9999. Output file resolution in target georeferenced units 30."}
+
+The new cells do not sit on the old ones, so each needs a value. **Nearest Neighbour** copies the value of the closest
+old cell. **Bilinear** blends the four nearest. Height changes smoothly from cell to cell, so a blend is a fair guess
+of the height in between. Cells of 30 m match the source, whose cells measure about 30.6 by 30.7 m here (ledger L22).
+
+## 2. Clip to Sleman
+
+1. Select Sleman in `kabkota`: **Select by Expression**, `"WADMKK" = 'Sleman'`.
+2. Open **Clip raster by mask layer** (group *Raster extraction*). **Input layer**: `dem_utm`. **Mask layer**:
+   `kabkota`, with **Selected features only** ticked.
+3. Leave **Match the extent of the clipped raster to the extent of the mask layer** ticked. **Assign a specified
+   NoData value to output bands**: `-9999`.
+4. Save as `data/dem_sleman.tif`.
+
+The mask is in EPSG:4326 and the raster in EPSG:9489; the tool reprojects the mask for you. The result has 1215 x 1088
+cells; 637,009 of them lie inside Sleman, 573.3 km², with heights from 40.0 to 2,904.5 m (ledger L78).
+
+Colour it: **Layer Properties > Symbology**, **Render type** **Singleband pseudocolor**, **Min** 0, **Max** 2900, and a
+ramp from green to brown.
+
+![The heights of Sleman in metres, clipped to the kabupaten.](images/14-heights.png){fig-alt="Sleman as a coloured raster on a white background: dark green in the south and west, lighter green in the middle, yellow and brown in the narrow north, where the kabupaten ends in a point at the summit of Merapi. A patch of lighter green in the south-east marks hills."}
+
+## 3. Calculate with heights
+
+How much of Sleman lies 1000 m or higher?
+
+1. **Raster > Raster Calculator…**.
+2. Double-click `dem_sleman@1` in **Raster Bands**, then click **>=**, then type `1000`. The **Raster Calculator
+   Expression** reads `"dem_sleman@1" >= 1000` and below it **Expression valid**.
+3. **Output layer**: `data/above_1000.tif`. Click **OK**.
+
+![The Raster Calculator: every cell 1000 m or higher becomes 1.](images/14-calc.png){fig-alt="The Raster Calculator. Raster Bands lists dem_sleman@1 and sleman_dem@1. Result Layer: Output layer above_1000.tif, Output format GeoTIFF, Extent current dem_sleman with North, West, East and South in metres. Operators: buttons for +, -, *, /, <, >, <=, >=, brackets, min, max, abs, IF, AND, OR, trigonometry, sqrt, log10 and ln. Raster Calculator Expression: \"dem_sleman@1\" >= 1000. Below: Expression valid."}
+
+A comparison gives 1 where it is true and 0 where it is not. 19,983 cells are 1: 18.0 km², 3.1% of Sleman
+(ledger L78). Each cell is 30 x 30 m = 900 m², so the area is the count times 900.
+
+## 4. Slope
+
+1. Open **Slope** (group *Raster terrain analysis*). **Elevation layer**: `dem_sleman`. Leave **Z factor** at 1.
+2. Save as `data/slope.tif`.
+
+The result is the steepness of each cell in degrees: a mean of 4.0°, a median of 2.4°, a maximum of 56.9°. 4.5% of the
+cells are steeper than 15° (ledger L79).
+
+![Slope in degrees: steep in the north and in the south-east, flat almost everywhere else.](images/14-slope.png){fig-alt="Slope of Sleman from pale yellow (flat) to dark red (steep), with the outlines of neighbouring kabupaten. Almost all of Sleman is pale. Dark red fills the summit in the north, with river valleys running south from it as thin orange lines; the hills in the south-east show a tangle of red valley sides; a few small red spots lie in the west."}
+
+The steepest kecamatan on average is not one on Merapi but Prambanan in the south-east, 9.0°, ahead of Pakem 8.2° and
+Cangkringan 7.4°; Depok and Kalasan are the flattest at 2.1° (ledger L79). Above 1000 m the mean slope is 19.5°;
+below 500 m it is 3.1°.
+
+**Look before moving on.** Run **Slope** once on the original `sleman_dem`, in degrees. Almost every cell comes out at
+90° (ledger L79). The tool divides a rise in metres by a run in degrees: 1 m up over 0.0003 degrees across reads
+as a cliff. QGIS does not warn. A **Z factor** can correct for it, but only near one latitude; reprojecting is
+simpler.
+
+## 5. Hillshade and contours
+
+1. **Hillshade** (group *Raster terrain analysis*): **Elevation layer** `dem_sleman`, **Azimuth (horizontal angle)**
+   315, **Vertical angle** 45. Save as `data/hillshade.tif`. The defaults are 300 and 40 (ledger L80); 315 puts the
+   light in the north-west, where readers expect it.
+2. **Contour** (group *Raster extraction*): **Input layer** `dem_sleman`, **Interval between contour lines** 100
+   (the default is 10), **Attribute name** `ELEV`. Save as `data/contours.gpkg`: 535 lines from 100 to 2,900 m
+   (ledger L80).
+3. Put `hillshade` at the bottom of the **Layers** panel, `dem_sleman` above it with **Opacity** about 55% on the
+   **Transparency** page, and `contours` on top.
+
+![Merapi's south side: shaded relief, coloured heights and contours every 100 m.](images/14-terrain.png){fig-alt="The northern part of Sleman. Grey shading shows ridges and valleys lit from the north-west, under a green to brown colour of height. Brown contour lines every 100 m crowd together near the summit in the north and spread out towards the south. Small hills stand out below the summit. To the east the border of the kabupaten continues as a line."}
+
+The contours crowd where the slope is steep and spread where it is gentle: the slope map and the contours say the same
+thing in two ways.
+
+## 6. Summaries by desa
+
+**Zonal statistics** (group *Raster analysis*) reads the cells inside each polygon and writes numbers into its table.
+
+1. **Input layer**: `desa_utm` (Chapter 13). **Raster layer**: `dem_sleman`.
+2. **Output column prefix**: `h_`. **Statistics to calculate**: Mean, Minimum, Maximum. Click **Run**.
+
+![Zonal statistics: the mean, minimum and maximum height of each desa.](images/14-zonal.png){fig-alt="The Zonal statistics dialog. Input layer desa_utm in EPSG:9489. Raster layer dem_sleman in EPSG:9489. Raster band Band 1 (Gray). Output column prefix h_. Statistics to calculate: Mean, Minimum, Maximum. Output Zonal Statistics as a temporary layer."}
+
+The new layer has `h_mean`, `h_min` and `h_max`. The highest desa on average is Hargobinangun (Pakem), 921 m, then
+Glagaharjo and Kepuharjo (Cangkringan); the lowest is Sumberrahayu (Moyudan), 79 m (ledger L81).
+
+The same tool answers a question of Chapter 7: do two sources of population agree? Run **Zonal statistics** on `desa`
+with `sleman_population.tif`, statistic **Sum**, prefix `wp_`. Both are in EPSG:4326, so nothing needs reprojecting.
+WorldPop gives 1,193,216 people, the registry 1,129,730; per desa the two correlate at 0.962, but the ratio runs from
+0.51 to 1.71 (ledger L81). In Caturtunggal (Depok) WorldPop counts 76,151 and the registry 44,573; in Gayamharjo
+(Prambanan), 2,433 against 4,761. The registry counts people registered in a desa; WorldPop is a model of where people live. Neither file
+says which is nearer the truth.
+
+**Look before moving on.** Open `sleman_population` on its own, without clipping. It covers the whole box of the sample
+data, not only Sleman (ledger L17), and on Merapi's far side its values climb: up to 51 people in a cell at about
+1,580 m, in Kabupaten Boyolali (ledger L83). On Sleman's side the upper slope is empty. Of the 531 cells inside Sleman
+at 1500 m or higher, 529 have no value and the other two hold about one person between them.
+
+![WorldPop in the north of the box. The thick line is Sleman; dashed contours every 500 m from 1000 m.](images/14-population.png){fig-alt="The population raster from pale yellow (few people) to dark red (many) around the summit of Merapi, with the outlines and names of Magelang, Boyolali, Klaten and Sleman, Sleman drawn with a thick line, and dashed contours at 1000, 1500, 2000 and 2500 m. Inside the 1000 m contour on the Sleman side the map is white, without values. Red cells near the mountain lie to the north and north-east, across the border in Boyolali."}
+
+This file is WorldPop's *constrained* product, the only one at 100 m for Indonesia 2025: people are placed only where
+WorldPop's settlement layer says people live (ledger L83). That layer is broad. It is modelled from built-up surfaces
+and building footprints, so 87.8% of the cells in the box hold a value, and 16.2% of those less than one person. Read a
+cell as an estimate from a model, not as a count of a house.
+
+## 7. The mistake: blending classes
+
+Land cover has classes, not quantities: 10 is tree cover, 40 cropland, 50 built-up (ledger L82). Reproject
+`sleman_landcover` with **Warp (reproject)** twice, cells of 10 m: once with **Nearest Neighbour**, once with
+**Bilinear**.
+
+![Land cover reprojected with Nearest Neighbour: only the classes of the source.](images/14-lc-nearest.png){fig-alt="A close view of land cover, about 1.2 km across: blocky patches of dark green (tree cover), red (built-up), pink (cropland) and one yellow patch (grassland)."}
+
+![The same with Bilinear: black rims and thin strips of classes that are not there.](images/14-lc-bilinear.png){fig-alt="The same view after Bilinear resampling. Every border between dark green and red now has a black rim, and along the borders lie single cells of yellow, orange and pink."}
+
+Bilinear blends the codes as if they were numbers. Between tree cover (10) and built-up (50) it makes 20, 30 and 40:
+shrubland, grassland and cropland, strips that exist nowhere on the ground. Codes such as 11 to 16 have no class at
+all, and they show black. 13.0% of the cells get a code outside the legend, and 284 cells become *snow and ice*, near
+the equator (ledger L82). Nothing warns.
+
+The rule: **Nearest Neighbour** (or **Mode**) for classes, **Bilinear** or **Cubic** for quantities that change
+smoothly, such as height.
+
+## Checkpoint
+
+You are ready for Chapter 15 when all of these are true:
+
+1. `dem_sleman` is in EPSG:9489 with heights from 40 to about 2,905 m.
+2. You can say why **Slope** on the raster in degrees gives 90°.
+3. `desa_utm` with zonal statistics has a mean height for each desa.
+4. You can name the resampling method for land cover and the one for height, and say why.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Slope is 90° almost everywhere | The height model is in degrees | **Warp (reproject)** to EPSG:9489 first |
+| Black or odd-coloured rims in land cover | Classes resampled with Bilinear | Reproject again with **Nearest Neighbour** |
+| A population raster sums to 9 times too many people after reprojecting | Cells made smaller; each new cell keeps the count of an old one | Summarize the original raster with **Zonal statistics**; do not resample counts |
+| The clipped raster still shows the whole box | No feature selected, or **Selected features only** not ticked | Select Sleman in `kabkota` and tick it |
+| The Raster Calculator says **Expression invalid** | A layer name without its band, or quotes missing | Double-click the band in **Raster Bands** |
+
+The population row is measured too: reprojecting `sleman_population.tif` to cells of 30 m multiplies its sum by 9.41,
+and even to cells of 100 m the sum changes, to 0.85 times (ledger L82).
+
+## What comes next
+
+Chapter 15 brings it all together: the map page with its title, legend, scale bar and credits, and an atlas that
+draws one page for each kecamatan of Sleman.

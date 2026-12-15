@@ -1,0 +1,215 @@
+---
+title: "Chapter 4: Coordinate reference systems"
+glance:
+  build: "the atlas project switched from degrees to metres, a buffer of 500 metres around Sleman, and the understanding of why the first try of that buffer covered the whole Earth"
+  needs: "the project `atlas-sleman` of Chapters 2 and 3"
+  time: "about 40 minutes"
+  level: "beginner"
+---
+
+# Chapter 4: Coordinate reference systems
+
+Every layer of the atlas stores its shapes as numbers: two numbers for every corner of every desa. This chapter is
+about what those numbers mean. The same corner can be written as degrees of latitude and longitude, or as metres
+east and north of a chosen point. QGIS can draw both side by side, and that is exactly why the difference is easy to
+miss, until a tool works with the wrong unit.
+
+The rules that turn two numbers into a place on Earth are called a **coordinate reference system**, or **CRS**.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- read a position in degrees, and convert degrees and minutes into decimal degrees;
+- say how long one degree is in Sleman;
+- explain why every flat map distorts the Earth, and which projection keeps areas true;
+- tell a geographic CRS (degrees) from a projected one (metres), and name each by its EPSG code;
+- change the CRS of the project, and explain why layers in other systems still line up;
+- spot a tool that works in degrees, and reproject a layer before measuring with it.
+
+**Before running** this chapter, open the project `atlas.qgz` of Chapter 2.
+
+## 1. A place in two numbers
+
+Move the mouse over Sleman and watch the **Coordinate** box in the status bar (Chapter 1). With the project in
+EPSG:4326, it shows two numbers such as `-7.7605°, 110.378°`.
+
+![Sleman with the project in EPSG:4326. The status bar shows the position under the mouse in degrees, latitude first.](images/04-sleman-degrees.png){fig-alt="The QGIS window with the desa of Sleman as yellow areas with brown outlines. In the status bar the Coordinate box shows -7.7605°, 110.378° and the CRS button on the right shows EPSG:4326."}
+
+- The first number is the **latitude**: how far south or north of the equator, from 0° at the equator to 90° at the
+  poles. South is negative: Sleman lies about 7.7° south.
+- The second is the **longitude**: how far east or west of the meridian of Greenwich, from 0° to 180°. East is
+  positive: Sleman lies about 110.4° east.
+
+QGIS writes latitude first in this system (ledger L36). Many other programs and files write longitude first. When
+you copy a coordinate from somewhere, check the order: as longitude and latitude, Sleman is `110.378, -7.7605`; read the other
+way round, `-7.7605, 110.378` is no place at all, because no latitude is larger than 90°.
+
+Old books and maps write degrees with **minutes** and **seconds**: one degree has 60 minutes, one minute 60 seconds.
+The book *Statistik Daerah Kabupaten Sleman 2026* of BPS places Sleman between 7°34' and 7°47' south (ledger L32).
+To turn this into decimal degrees, divide the minutes by 60:
+
+- 7°34' S = 7 + 34/60 = 7.5667° S
+- 7°47' S = 7 + 47/60 = 7.7833° S
+
+Now compare with the data. The northernmost corner of BIG's boundary is at 7°32'28" S, the southernmost at
+7°50'12" S (ledger L33): Sleman reaches about 2 minutes further north and 3 minutes further south than the book
+says. A short text is a rough description; the boundary file is the measurement.
+
+## 2. How long is a degree?
+
+In Sleman, one degree of latitude is 110.6 km and one degree of longitude 110.3 km on the ground (ledger L34). Sleman
+itself measures 32.7 km from north to south, less than a third of a degree.
+
+The two numbers are almost the same here, because Sleman is close to the equator. The lines of longitude meet at the
+poles, so a degree of longitude shrinks the further you go from the equator, down to nothing at the pole. A degree
+is an angle, not a length: it is a fine way to say *where* something is, and a poor way to say *how big* it is.
+
+## 3. One Earth, many flat maps
+
+The Earth is round, and a screen or a sheet of paper is flat. Turning the one into the other is called a
+**projection**, and every projection stretches something. Here is the World Map of Chapter 1 in three of them, with
+Greenland and Indonesia coloured:
+
+::: {layout-ncol=1}
+![EPSG:4326: degrees drawn as if they were equal squares.](images/04-world-4326.png){fig-alt="A world map in which lines of latitude and longitude form equal squares, so the continents look stretched from east to west towards the top and bottom. Greenland is orange, Indonesia blue."}
+
+![EPSG:3857, Web Mercator, the projection of web map tiles such as those of OpenStreetMap. Greenland is drawn 16 times larger than it is.](images/04-world-3857.png){fig-alt="A world map in the Mercator projection. Greenland in orange is very large, about as big as Africa looks, while Indonesia in blue near the equator is long and narrow."}
+
+![EPSG:8857, Equal Earth. Every country covers the area it really has.](images/04-world-8857.png){fig-alt="A world map with curved sides, in which Greenland in orange is clearly smaller than Indonesia in blue."}
+:::
+
+We measured the areas (ledger L35):
+
+| | On the Earth | Drawn in Web Mercator | Drawn in Equal Earth |
+|---|---|---|---|
+| Greenland | 2,153,293 km² | 35,171,895 km² | 2,153,364 km² |
+| Indonesia | 1,878,085 km² | 1,899,800 km² | 1,877,527 km² |
+
+On a Web Mercator map Greenland looks much bigger than Indonesia; in truth Indonesia is not much smaller. Web
+Mercator is the system in which QGIS shows the OpenStreetMap tiles of Chapter 10 (ledger L36). It stretches
+everything far from the equator; near the equator, where Indonesia lies, it draws Indonesia only 1.2% too large,
+which is why it seems harmless when you only look at Indonesia.
+
+There is no flat map without distortion. You choose which kind you can live with, for example true areas or true
+shapes. For a kabupaten the choice is easy, as the next section shows.
+
+## 4. Geographic and projected systems
+
+Every CRS has a number in a public register, the **EPSG code** ([epsg.org](https://epsg.org)). Two are enough for
+this chapter:
+
+| | EPSG:4326 | EPSG:32749 |
+|---|---|---|
+| Name | WGS 84 | WGS 84 / UTM zone 49S |
+| Kind | **geographic**: positions on the round Earth | **projected**: positions on a flat map |
+| Unit | degrees | metres |
+| Covers | the whole Earth | 108° to 114° E, south of the equator (ledger L38) |
+| The corner of a desa | 110.3075, -7.7897 | 423642, 9138887.5 (ledger L37) |
+
+**UTM** (Universal Transverse Mercator) cuts the Earth into 60 narrow zones, each 6° of longitude wide, and
+projects each zone on its own. Inside one narrow zone the stretching is small: the area of Sleman in UTM differs
+from its area on the Earth by 0.07% (ledger L14). Sleman lies in zone 49, which runs from 108° to 114° E; the S
+means the part south of the equator (ledger L38).
+
+The numbers of a UTM zone are metres from two lines:
+
+- **Easting**: the centre line of the zone, 111° E, has the easting 500,000. The corner above has the easting
+  423,642, so it lies about 76 km west of that line.
+- **Northing**: in the southern zones, the equator has the northing 10,000,000. The corner above has 9,138,887, so it
+  lies about 861 km south of the equator.
+
+### Switch the project to metres
+
+1. Click the CRS button at the right end of the status bar, the one that shows `EPSG:4326`. The window **Project
+   Properties** opens on the page **CRS**.
+2. In the box **Filter**, type `32749`.
+3. In the list **Predefined Coordinate Reference Systems**, click **WGS 84 / UTM zone 49S**. The small map below
+   shows the zone as a narrow strip from the equator to the south.
+4. Click **OK**.
+
+![Project Properties > CRS with WGS 84 / UTM zone 49S chosen: units metres, the zone a narrow strip on the small map.](images/04-project-crs.png){fig-alt="The CRS page of the Project Properties window. In the list of predefined systems, WGS 84 / UTM zone 49S with the authority ID EPSG:32749 is selected. Below it the properties say Units: meters, and a small world map shows a narrow red vertical strip running south from the equator through western Australia, with a cross where Sleman is."}
+
+Move the mouse over Sleman again. The **Coordinate** box now shows two large whole numbers such as `431800, 9141800`:
+easting first, then northing, in metres (ledger L36). The CRS button shows `EPSG:32749`.
+
+![The same project in EPSG:32749. The map looks almost the same; the status bar now counts metres.](images/04-sleman-metres.png){fig-alt="The QGIS window with the desa of Sleman, looking almost as before. The status bar Coordinate box shows 431800, 9141800 and the CRS button shows EPSG:32749."}
+
+The map hardly changed. Near the equator the two systems draw Sleman almost alike, which is why you cannot tell
+them apart by looking.
+
+## 5. Layers keep their own system
+
+You changed the CRS of the **project**: the system in which QGIS draws the map. You did not change the layers. Open
+the **Information** page of `desa` (Chapter 3): its CRS is still EPSG:4326. Its corners are still stored in degrees.
+
+QGIS converts every layer to the system of the project each time it draws the map. This is called **on-the-fly reprojection**, and it is why layers from different sources, in different systems, line
+up on one map without any work from you.
+
+It also hides a trap. The picture is in metres, but each layer still holds its own numbers, and many tools work with
+those numbers, not with the picture.
+
+## 6. The mistake: a buffer of 500 degrees
+
+A **buffer** is an area around a shape, at a given distance. For the atlas, try a band of 500 metres around the desa:
+
+1. Choose **Vector > Geoprocessing Tools > Buffer…**.
+2. As **Input layer**, choose `desa`. The list says `desa [EPSG:4326]`.
+3. Look at **Distance**: the box offers `10.000000`, and next to it stands the unit **degrees**, with a yellow
+   warning sign.
+
+![The Buffer tool on a layer in degrees: the unit of Distance is degrees, and a warning sign stands next to it.](images/04-buffer.png){fig-alt="The Buffer window of Processing. Input layer: desa [EPSG:4326]. Distance: 10.000000, followed by the word degrees and a yellow triangle with an exclamation mark. Below: Segments 5, End cap style Round, Join style Round, Miter limit 2, and an unticked Dissolve result. On the right a help text about the algorithm."}
+
+Hold the mouse over the warning sign. It reads: *Distance is in geographic degrees. Consider reprojecting to a
+projected local coordinate system for accurate results* (ledger L37).
+
+The tool takes the unit of the **layer**, not of the map. Type `500`, tick **Dissolve result**, and click **Run**.
+Zoom out (right-click the new layer `Buffered`, **Zoom to Layer(s)**): the buffer reaches from 390° west to 611° east
+(ledger L37). It covers the whole Earth, several times over. On a project in metres, this is the mistake: the map
+says metres, the layer says degrees, and the tool listens to the layer.
+
+Remove the layer `Buffered` and close the Buffer window. Now do it right:
+
+1. Choose **Vector > Data Management Tools > Reproject Layer…**.
+2. **Input layer**: `desa`. **Target CRS**: click the globe button, type `32749` in the filter, and choose **WGS 84
+   / UTM zone 49S**. Click **OK**.
+3. Click **Run**, then **Close**. A new layer `Reprojected` appears. Rename it `desa_utm` (right-click, **Rename
+   Layer**).
+4. Open **Vector > Geoprocessing Tools > Buffer…** again, with `desa_utm` as input. The unit next to **Distance** is
+   now **meters**, without a warning.
+5. Type `500`, tick **Dissolve result**, and click **Run**.
+
+The band around Sleman is now 500 metres wide. Together with Sleman it covers 648.1 km², against 573.4 km² for
+Sleman alone (ledger L37).
+
+The layers `Reprojected` and `Buffered` are **temporary**: they live only in memory, and are lost when you close
+the project. Chapter 13 saves results like these into a GeoPackage. For now, remove both, and keep the project
+in EPSG:32749. Save the project (Ctrl+S).
+
+**Look before moving on.** Before any tool that takes a distance or an area, read the unit next to the box. If it
+says degrees, reproject the layer first.
+
+## Checkpoint
+
+You are ready for Chapter 5 when all of these are true:
+
+1. You can convert 7°47' S into decimal degrees: 7.7833° S.
+2. The status bar shows `EPSG:32749`, and the **Coordinate** box shows metres when the mouse is over Sleman.
+3. The **Information** page of `desa` still shows EPSG:4326, and you can say why the layer lines up anyway.
+4. You can say why Greenland looks bigger than Indonesia on most web maps.
+5. Your buffer of 500 metres around `desa_utm` covered about 648 km², and you know why the first try covered the
+   whole Earth.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The Coordinate box shows numbers like `431800, 9141800` when you expected degrees | The project is in a projected CRS | That is right after section 4; click the CRS button to see which system |
+| A buffer, or a distance, is enormous | The layer is in degrees, and the tool used the unit of the layer | Reproject the layer to EPSG:32749 first (section 6) |
+| A buffer is too thin to see | A distance meant for degrees, such as 0.005, typed on a layer in metres | Read the unit next to Distance before running |
+| The filter finds nothing for `32749` | A space or a letter in the box | Type only the digits |
+| Points of a CSV lie in the ocean | Latitude and longitude were swapped | Check which column holds which; Chapter 7 shows how to choose them |
+| The new layer `Reprojected` is gone after reopening the project | Temporary layers are not saved | Save it as a GeoPackage, as Chapter 13 shows |
+
+## What comes next
+
+WGS 84 is a world system. Indonesia has its own, and older data comes in still others. Chapter 5 shows which systems
+you meet in Indonesian data, and what goes wrong in areas and in UTM zones when you pick the wrong one.

@@ -1,0 +1,55 @@
+user CRS id 100000
+USER:100000 valid True NEI Southern Zone (Batavia)
+custom page: mFormatComboBox=Proj String (Legacy — Not Recommended) | leName=NEI Southern Zone (Batavia) | mSearchLineEdit=
+coordinate dialog title 'Enter Map Coordinates'
+coordinate dialog QgsMapCoordsDialog modal False: QLineEdit leXCoord | QLineEdit leYCoord
+file widgets: mPdfReport= | mPdfMap= | mVectorOutputFile= | mRasterOutputFile=C:\TEMP\qgis-shots-bo06f1oz\work\atlas-sleman\data\jogjakarta_1944_modified.tif
+file widgets: mPdfReport= | mPdfMap= | mVectorOutputFile= | mRasterOutputFile=C:\TEMP\qgis-shots-bo06f1oz\work\atlas-sleman\data\jogjakarta_1944_modified.tif
+nine points, polynomial 1: ['Enabled', 'ID', 'Source X', 'Source Y', 'Dest. X', 'Dest. Y', 'dX (pixels)', 'dY (pixels)', 'Residual (pixels)']
+   [None, 0, '1520.6000', '-618.900000', '590000.00', '434000.00', '-0.625677', '-2.513034', '2.589751']
+   [None, 1, '2340.8000', '-943.700000', '595000.00', '432000.00', '0.394887', '1.571498', '1.620352']
+   [None, 2, '3489.0000', '-786.000000', '602000.00', '433000.00', '0.658823', '0.059679', '0.661520']
+   [None, 3, '701.100000', '-1591.5000', '585000.00', '428000.00', '0.274504', '0.529094', '0.596065']
+   [None, 4, '1851.4000', '-2083.4000', '592000.00', '425000.00', '-0.251188', '1.680605', '1.699273']
+   [None, 5, '2836.0000', '-1761.8000', '598000.00', '427000.00', '-0.827921', '0.452380', '0.943452']
+   [None, 6, '1524.2000', '-2899.8000', '590000.00', '420000.00', '0.360627', '-0.491379', '0.609512']
+   [None, 7, '2508.6000', '-2739.8000', '596000.00', '421000.00', '0.311487', '-0.253771', '0.401776']
+   [None, 8, '3330.1000', '-2906.4000', '601000.00', '420000.00', '-0.295542', '-1.035072', '1.076438']
+   status: ['Rotation', 'Transform: Polynomial 1 Mean error: 1.61217', 'Coordinate: ', 'None']
+point typed as 594000: ['Enabled', 'ID', 'Source X', 'Source Y', 'Dest. X', 'Dest. Y', 'dX (pixels)', 'dY (pixels)', 'Residual (pixels)']
+   [None, 0, '1520.6000', '-618.900000', '590000.00', '434000.00', '43.115805', '-2.389743', '43.181981']
+   [None, 1, '3489.0000', '-786.000000', '602000.00', '433000.00', '42.076764', '0.250604', '42.077511']
+   [None, 2, '701.100000', '-1591.5000', '585000.00', '428000.00', '22.292372', '0.545242', '22.299039']
+   [None, 3, '1851.4000', '-2083.4000', '592000.00', '425000.00', '11.865037', '1.706466', '11.987123']
+   [None, 4, '2836.0000', '-1761.8000', '598000.00', '427000.00', '18.967477', '0.542823', '18.975243']
+   [None, 5, '1524.2000', '-2899.8000', '590000.00', '420000.00', '-5.407176', '-0.540371', '5.434110']
+   [None, 6, '2508.6000', '-2739.8000', '596000.00', '421000.00', '-1.313520', '-0.250487', '1.337190']
+   [None, 7, '3330.1000', '-2906.4000', '601000.00', '420000.00', '-4.951577', '-1.010785', '5.053692']
+   [None, 8, '2340.8000', '-943.700000', '594000.00', '432000.00', '-126.645182', '1.146250', '126.650370']
+   status: ['Rotation', 'Transform: Polynomial 1 Mean error: 58.784', 'Coordinate: ', 'None']
+repaired: ['Enabled', 'ID', 'Source X', 'Source Y', 'Dest. X', 'Dest. Y', 'dX (pixels)', 'dY (pixels)', 'Residual (pixels)']
+   [None, 0, '1520.6000', '-618.900000', '590000.00', '434000.00', '-0.625677', '-2.513034', '2.589751']
+   [None, 1, '3489.0000', '-786.000000', '602000.00', '433000.00', '0.658823', '0.059679', '0.661520']
+   [None, 2, '701.100000', '-1591.5000', '585000.00', '428000.00', '0.274504', '0.529094', '0.596065']
+   [None, 3, '1851.4000', '-2083.4000', '592000.00', '425000.00', '-0.251188', '1.680605', '1.699273']
+   [None, 4, '2836.0000', '-1761.8000', '598000.00', '427000.00', '-0.827921', '0.452380', '0.943452']
+   [None, 5, '1524.2000', '-2899.8000', '590000.00', '420000.00', '0.360627', '-0.491379', '0.609512']
+   [None, 6, '2508.6000', '-2739.8000', '596000.00', '421000.00', '0.311487', '-0.253771', '0.401776']
+   [None, 7, '3330.1000', '-2906.4000', '601000.00', '420000.00', '-0.295542', '-1.035072', '1.076438']
+   [None, 8, '2340.8000', '-943.700000', '595000.00', '432000.00', '0.394887', '1.571498', '1.620352']
+   status: ['Rotation', 'Transform: Polynomial 1 Mean error: 1.61217', 'Coordinate: ', 'None']
+no question after Start Georeferencing
+no question after Start Georeferencing
+rasters in project: jogjakarta_1944_georef USER:100000 NEI Southern Zone (Batavia) 3743x4593
+output exists True
+project CRS EPSG:9489
+11-result: scale 1:142,684, extent 410825,9125487 : 453109,9153561
+11-result-near: scale 1:8,132, extent 436295,9139200 : 438705,9140800
+menu: Georeferencer… in &Layer
+menu: Custom Projections… in &Settings
+menu: Open Raster… in File
+menu: Transformation Settings… in Settings
+menu: Start Georeferencing in File
+menu: Add GCP Point in Edit
+menu: Save GCP Points as… in File
+menu: Configure Georeferencer… in Settings

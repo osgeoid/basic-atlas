@@ -1,0 +1,7 @@
+world in EPSG:4326: WGS 84
+world in EPSG:3857: WGS 84 / Pseudo-Mercator
+world in EPSG:8857: WGS 84 / Equal Earth Greenwich
+status bar in EPSG:4326: -7.7605°, 110.378°
+status bar in EPSG:32749: 431800, 9141800
+buffer dialog labels: Buffered | Distance | End cap style | Input layer | Join style | Miter limit | Segments | degrees
+buffer dialog tooltips with degrees: Distance is in geographic degrees. Consider reprojecting to a projected local coordinate system for accurate results.

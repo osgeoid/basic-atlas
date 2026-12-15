@@ -1,0 +1,213 @@
+---
+title: "Chapter 7: Spreadsheets and joins"
+glance:
+  build: "the population joined to every desa by its code, the people per km² of every desa, and the BPS table of the kecamatan joined by name, with its numbers repaired"
+  needs: "the project `atlas-sleman` of Chapter 6, with `data/population_2025.gpkg`, and `sleman_kecamatan_2025.csv` from `sample-data/`"
+  time: "about 50 minutes"
+  level: "beginner"
+---
+
+# Chapter 7: Spreadsheets and joins
+
+A table on its own is not a map. To colour the desa by their population, the numbers must sit in the table of the
+desa. A **join** does that: it puts the row of one table next to the matching row of another, by a field they share.
+This chapter makes two joins. The first, by code, works at once. The second, by name, with a table copied from a BPS
+book, goes wrong twice before it works.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- recognize a table written with Indonesian number settings;
+- join a table to a layer by a shared code, and check that every row found its match;
+- calculate people per km² from joined fields;
+- load a CSV file with Delimited Text, and choose its separators;
+- spot a dot between thousands and a total row before they spoil a join;
+- turn text into numbers with an expression.
+
+**Before running** this chapter, open the project `atlas.qgz`, and copy `sleman_kecamatan_2025.csv` from
+`sample-data/` into `atlas-sleman/data`. The project needs the layers `desa`, `kecamatan` and `population_2025`; if
+`kecamatan` is missing, drag it from `sleman_boundaries.gpkg` in the **Browser** panel.
+
+## 1. Tables with Indonesian settings
+
+A spreadsheet writes numbers the way the computer is set. With Indonesian settings, Windows uses a comma before the
+decimals, a dot between thousands, and a semicolon to separate the columns of a list (ledger L49). One and a quarter
+thousand is `1.250` in Indonesian and `1,250` in English; one and a quarter is `1,25` in Indonesian and `1.25` in
+English. The same characters, opposite meanings.
+
+BPS publishes in Indonesian. The table of this chapter is Tabel 3.1 of the BPS book *Statistik Daerah Kabupaten
+Sleman 2026*: people, people per km² and sex ratio of the 17 kecamatan in 2025, copied as printed (ledger L50).
+Open `sleman_kecamatan_2025.csv` in a text editor such as Notepad and look:
+
+```
+Kecamatan;Penduduk_ribu;Kepadatan;Sex_ratio
+Moyudan;34,01;1.231;98,8
+Minggir;32,89;1.206;95,94
+...
+Cangkringan;32,78;683;98,23
+Sleman;1.135,50;1.975;98,09
+```
+
+Moyudan has 34.01 thousand people and 1,231 people per km². The last row is not a kecamatan: it is the whole
+kabupaten, which is also called Sleman. Close the editor without saving.
+
+## 2. Join by code: the population of every desa
+
+`population_2025` (Chapter 6) has one row per desa, with the code `kode_wil`. `desa` has the same codes in `KDEPUM`.
+
+1. Open the properties of `desa` (double-click it in the **Layers** panel) and click the page **Joins**.
+2. Click the green plus, **Add new join**. The window **Add Vector Join** opens.
+3. **Join layer**: `population_2025`. **Join field**: `kode_wil`. **Target field**: `KDEPUM`.
+4. Tick **Joined fields**, and tick only `l`, `p` and `jml`.
+5. Tick **Custom field name prefix**, and type `pop_`.
+6. Click **OK**, then **OK** again.
+
+![The Joins page of desa: population_2025 joined on kode_wil = KDEPUM, three fields, prefix pop_.](images/07-joins.png){fig-alt="The Joins page of the Layer Properties of desa. One join is listed, Join layer population_2025, expanded: Join field kode_wil, Target field KDEPUM, Cache join layer in virtual memory ticked, Custom field name prefix pop_, Joined fields 3. Below the list, buttons with a green plus, a red minus and a pencil."}
+
+Open the attribute table of `desa`. At the right end are three new columns, `pop_l`, `pop_p` and `pop_jml`. The join
+lives in the project, like a virtual field: the file `sleman_boundaries.gpkg` is unchanged.
+
+**Check the join.** A row without a match gets empty (NULL) values. In the table, choose **Show All Features >
+Advanced Filter (Expression)** and type `"pop_jml" IS NULL`. No row should remain: all 86 desa found their row
+(ledger L53). Show all features again.
+
+### People per km²
+
+Add a virtual field, as in Chapter 5:
+
+1. Click **Open field calculator** in the table.
+2. Tick **Create virtual field**. Name `kepadatan`, type **Decimal number (real)**.
+3. Expression: `"pop_jml" / "LUASWH"`. Click **OK**.
+
+![The desa with their population and people per km², sorted from the most crowded: Minomartani, 8,279 per km².](images/07-desa-joined.png){fig-alt="The attribute table of desa with the columns KDEPUM, WADMKD, WADMKC, LUASWH, pop_jml and kepadatan, sorted by kepadatan from the top: Minomartani, Ngaglik, 1.54 km2, 12737 people, 8278.99; Nogotirto, Gamping, 18613, 5375.36; Condongcatur, Depok, 44649, 5200.40; Sinduadi, Mlati, 35427, 4827.20."}
+
+The most crowded desa is Minomartani in Ngaglik, with 8,279 people per km²; the emptiest are Kepuharjo and
+Glagaharjo in Cangkringan, with 402 and 471 (ledger L53). For all of Sleman: 1,129,730 people
+on 573.75 km², 1,969 per km². BPS gives 1,975 (ledger L50): a different count of people (Chapter 3), divided by
+another area, 574.82 km² (ledger L32).
+
+### Why the code, and not the name
+
+You could join `kal_kel` to `WADMKD`, the names. 85 of the 86 desa would find their row. The one that does not is in
+Moyudan: BIG writes Sumberrahayu, the population table Sumberahayu (ledger L16). One letter, and one desa without
+people on the map. A code is made to be matched; a name is made to be read.
+
+## 3. A BPS table has no codes
+
+Tabel 3.1 names its kecamatan, but gives no codes. Nor can BIG's layers bridge the gap: their fields for BPS codes are
+empty (ledger L13). For this table, the name is the only key.
+
+Load it with the tool made for text tables:
+
+1. Choose **Layer > Add Layer > Add Delimited Text Layer…**.
+2. **File name**: click the three dots and choose `data/sleman_kecamatan_2025.csv`.
+3. **File Format**: **Custom delimiters**, and tick only **Semicolon**.
+4. **Record and Fields Options**: tick **First record has field names**, **Detect field types** and **Decimal
+   separator is comma**.
+5. **Geometry Definition**: **No geometry (attribute only table)**.
+6. Look at **Sample Data** at the bottom, then click **Add**, and **Close**.
+
+![Delimited Text: semicolons, a decimal comma and detected types. The sample shows the type QGIS chose for each column.](images/07-delimited.png){fig-alt="The Delimited Text page of the Data Source Manager. File name ends in sleman_kecamatan_2025.csv, encoding UTF-8. File Format: Custom delimiters. Record and Fields Options: First record has field names, Detect field types and Decimal separator is comma ticked. Geometry Definition: No geometry (attribute only table). Sample Data: four columns with their types, Kecamatan Text (string), Penduduk_ribu Text (string), Kepadatan Decimal (double), Sex_ratio Decimal (double); rows Moyudan 34,01 1.231 98,8; Minggir 32,89 1.206 95,94; down to Depok 127,92 3.598 96,98."}
+
+The sample already tells the story, in the row of types under the column names.
+
+## 4. The mistake, twice
+
+### A dot between thousands
+
+Open the attribute table of `sleman_kecamatan_2025`.
+
+![The BPS table as QGIS read it: Kepadatan is a decimal number, and 1.231 people per km² became one and a quarter.](images/07-bps-detected.png){fig-alt="The attribute table of sleman_kecamatan_2025: columns Kecamatan, Penduduk_ribu, Kepadatan, Sex_ratio. Moyudan 34,01 1.231 98.8; Minggir 32,89 1.206 95.94; Seyegan 53,61 2.013 99.07; Godean 73,32 2.732 98.81. Penduduk_ribu stands at the left of its cells, the other two at the right."}
+
+Two columns went wrong, in two different ways (ledger L51):
+
+- `Kepadatan` became a decimal number, and QGIS read the dot of `1.231` as a decimal point: Moyudan has 1.231 people
+  per km², and Ngemplak's `1.900` became 1.9. The ticked option handles a decimal comma, not a dot between thousands.
+  Values below 1,000, like Turi's 906, have no dot and came through right, so the column looks plausible at a glance.
+- `Penduduk_ribu` stayed text, at the left of its cells. One value, `1.135,50` in the last row, has both a dot and a
+  comma; it is no number, so the whole column is text.
+
+### A total row with the name of a kecamatan
+
+Join the table to the kecamatan anyway, to see the second mistake:
+
+1. Open the properties of `kecamatan`, page **Joins**, and click **Add new join**.
+2. **Join layer**: `sleman_kecamatan_2025`. **Join field**: `Kecamatan`. **Target field**: `WADMKC`.
+3. Tick **Custom field name prefix** and type `bps_`. Click **OK**, and **OK**.
+
+All 17 kecamatan find a row (ledger L52). But open the attribute table of `kecamatan` and find Sleman:
+
+![After the join: the kecamatan Sleman got the row of the whole kabupaten, 1,135.50 thousand people.](images/07-kec-wrong.png){fig-alt="The attribute table of kecamatan with WADMKC, bps_Penduduk_ribu, bps_Kepadatan and bps_Sex_ratio. Turi 39,03 906 100.04; Tempel 55,77 1.717 97.76; Sleman 1.135,50 1.975 98.09; Seyegan 53,61 2.013 99.07; Ngemplak 67,83 1.9 97.98."}
+
+The kecamatan Sleman has 1,135.50 thousand people: the whole kabupaten. The table has two rows named Sleman, and QGIS
+took one of them, here the last (ledger L52). Nothing warned. A map of population would show one kecamatan with
+fifteen times its real number of people.
+
+**Look before moving on.** Before a join by name, read the key column from top to bottom: every name once, and no
+row for a total. After it, read the joined values of a few places you know.
+
+## 5. Fix the table
+
+Both mistakes come from the table being made for reading, not for joining. Fix them in two steps.
+
+**Remove the total row.** The total is not a kecamatan, and you can always add up the 17 rows yourself.
+
+1. Remove the join: in the properties of `kecamatan`, page **Joins**, click the join and the red minus. Click **OK**.
+2. Remove the layer `sleman_kecamatan_2025` from the project.
+3. Open `sleman_kecamatan_2025.csv` in Notepad, choose **File > Save As…**, and save a copy in `data` named
+   `sleman_kecamatan_2025_kec.csv`.
+4. In the copy, delete the last line, `Sleman;1.135,50;1.975;98,09`, and save.
+
+Keep the original as it came from the book; work on the copy.
+
+**Read every column as text, then convert.** QGIS has no option for a dot between thousands, so do not let it guess.
+
+5. Load the copy with **Add Delimited Text Layer…** as in section 3, but this time **untick Detect field types**.
+   All four columns are now text, exactly as written.
+6. Join it to `kecamatan` again, on `Kecamatan` = `WADMKC`, with the prefix `bps_`.
+7. Open the attribute table of `kecamatan` and the field calculator. Make a virtual field `penduduk_bps`, Decimal
+   number (real), with the expression:
+
+   ```
+   to_real(replace(replace("bps_Penduduk_ribu", '.', ''), ',', '.')) * 1000
+   ```
+
+8. Make a second virtual field `kepadatan_bps`, Decimal number (real):
+
+   ```
+   to_real(replace(replace("bps_Kepadatan", '.', ''), ',', '.'))
+   ```
+
+Read the expression from the inside out: the inner `replace` deletes every dot, the thousands separators; the outer
+one turns the comma into a decimal point; `to_real` makes a number of the text. `1.231` becomes 1231 and `34,01`
+becomes 34.01; times 1000, that is 34,010 people (ledger L51).
+
+![After the fix: Sleman has 73,630 people and 2,351 per km², and every density is a whole number of people.](images/07-kec-fixed.png){fig-alt="The attribute table of kecamatan with the text columns bps_Penduduk_ribu, bps_Kepadatan, bps_Sex_ratio and the new columns penduduk_bps and kepadatan_bps. Turi 39030 906; Tempel 55770 1717; Sleman 73,63 becomes 73630 and 2.351 becomes 2351; Ngemplak 1.900 becomes 1900."}
+
+The kecamatan Sleman now has 73,630 people and 2,351 per km² (ledger L52). The 17 values of `penduduk_bps` add up to
+1,135,500, the total row you deleted (ledger L51). Save the project.
+
+## Checkpoint
+
+You are ready for Chapter 8 when all of these are true:
+
+1. `desa` has the joined fields `pop_l`, `pop_p`, `pop_jml`, and the filter `"pop_jml" IS NULL` keeps no row.
+2. The virtual field `kepadatan` of Minomartani is about 8,279.
+3. `data/sleman_kecamatan_2025_kec.csv` has 17 rows of kecamatan and no total row.
+4. In `kecamatan`, Sleman has `penduduk_bps` 73,630 and `kepadatan_bps` 2,351.
+5. You can say in one sentence why `Kepadatan` became 1.231 for Moyudan when types were detected.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The joined columns are empty in every row | The two key fields hold different things | Check the Join field and the Target field |
+| Some rows are empty after a join | Those keys have no match: a spelling, a space, a capital letter | Filter `"prefix_field" IS NULL` and compare the names by eye |
+| One place got a number far too large | A total row with the same name | Delete total rows from the table before joining |
+| Densities around 1 to 4 | A dot between thousands read as a decimal point | Load without detected types; convert with `to_real(replace(…))` |
+| The columns are cut in the wrong places | The wrong delimiter | Custom delimiters, Semicolon |
+
+## What comes next
+
+The desa now carry their people, and the kecamatan the numbers of BPS. Chapter 8 asks questions of these tables:
+which desa are crowded, how many people live in each kecamatan by the registry and by BPS, and why the average of
+percentages is not the percentage of the whole.

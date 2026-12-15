@@ -1,13 +1,13 @@
 # How to cite this tutorial. GitHub shows a "Cite this repository" button from this file.
-# tools/init_tutorial.py fills in the title, authors and URLs; add a DOI once you have one (e.g. Zenodo).
+# Add a DOI once there is one (e.g. Zenodo).
 cff-version: 1.2.0
 message: "If you use this tutorial, please cite it as below."
 type: software
-title: "Tutorial template"
+title: "QGIS Basics: Mapping a Kabupaten"
 authors:
-  - name: "OSGeo Indonesia"
-repository-code: "https://github.com/osgeoid/tutorial-template"
-url: "https://osgeo.id/tutorial-template/"
+  - name: "Benny Istanto"
+repository-code: "https://github.com/osgeoid/basic-atlas"
+url: "https://osgeo.id/basic-atlas/"
 license:
   - MPL-2.0
   - CC-BY-4.0

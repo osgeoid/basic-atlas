@@ -1,0 +1,219 @@
+---
+title: "Bab 7: Spreadsheet dan join tabel"
+glance:
+  build: "penduduk yang di-join ke setiap desa berdasarkan kodenya, jiwa per km² setiap desa, dan tabel BPS kecamatan yang di-join berdasarkan nama, dengan angka-angkanya diperbaiki"
+  needs: "proyek `atlas-sleman` dari Bab 6, dengan `data/population_2025.gpkg`, dan `sleman_kecamatan_2025.csv` dari `sample-data/`"
+  time: "sekitar 50 menit"
+  level: "pemula"
+translated-from: 5bd644e3ff3f
+---
+
+# Bab 7: Spreadsheet dan join tabel
+
+Sebuah tabel saja belum menjadi peta. Untuk mewarnai desa berdasarkan jumlah penduduknya, angka-angka itu harus berada
+di tabel desa. **Join** (penggabungan) melakukan hal itu: join menempatkan baris dari satu tabel di samping baris yang
+cocok dari tabel lain, berdasarkan field yang dimiliki keduanya. Bab ini membuat dua join. Yang pertama, berdasarkan
+kode, langsung berhasil. Yang kedua, berdasarkan nama, dengan tabel yang disalin dari buku BPS, dua kali salah sebelum
+akhirnya berhasil.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- mengenali tabel yang ditulis dengan pengaturan angka Indonesia;
+- melakukan join tabel ke layer berdasarkan kode yang sama, dan memeriksa bahwa setiap baris menemukan pasangannya;
+- menghitung jiwa per km² dari field hasil join;
+- memuat file CSV dengan Delimited Text, dan memilih pemisahnya;
+- mengenali titik pemisah ribuan dan baris total sebelum keduanya merusak join;
+- mengubah teks menjadi angka dengan ekspresi.
+
+**Sebelum menjalankan** bab ini, buka proyek `atlas.qgz`, lalu salin `sleman_kecamatan_2025.csv` dari `sample-data/`
+ke `atlas-sleman/data`. Proyek ini memerlukan layer `desa`, `kecamatan` dan `population_2025`; jika `kecamatan` belum
+ada, seret dari `sleman_boundaries.gpkg` di panel **Browser**.
+
+## 1. Tabel dengan pengaturan Indonesia
+
+Spreadsheet menulis angka sesuai pengaturan komputer. Dengan pengaturan Indonesia, Windows memakai koma sebelum
+desimal, titik di antara ribuan, dan titik koma untuk memisahkan kolom sebuah daftar (ledger L49). Seribu dua ratus
+lima puluh ditulis `1.250` dalam format Indonesia dan `1,250` dalam format Inggris; satu seperempat ditulis `1,25`
+dalam format Indonesia dan `1.25` dalam format Inggris. Karakter yang sama, makna yang berlawanan.
+
+BPS menerbitkan data dalam format Indonesia. Tabel bab ini adalah Tabel 3.1 dari buku BPS *Statistik Daerah Kabupaten
+Sleman 2026*: jumlah penduduk, jiwa per km² dan rasio jenis kelamin dari 17 kecamatan pada tahun 2025, disalin persis
+seperti tercetak (ledger L50). Buka `sleman_kecamatan_2025.csv` di editor teks seperti Notepad dan perhatikan:
+
+```
+Kecamatan;Penduduk_ribu;Kepadatan;Sex_ratio
+Moyudan;34,01;1.231;98,8
+Minggir;32,89;1.206;95,94
+...
+Cangkringan;32,78;683;98,23
+Sleman;1.135,50;1.975;98,09
+```
+
+Moyudan memiliki 34,01 ribu penduduk dan 1.231 jiwa per km². Baris terakhir bukan kecamatan: baris itu adalah seluruh
+kabupaten, yang juga bernama Sleman. Tutup editor tanpa menyimpan.
+
+## 2. Join berdasarkan kode: penduduk setiap desa
+
+`population_2025` (Bab 6) memiliki satu baris per desa, dengan kode `kode_wil`. `desa` memiliki kode yang sama di
+`KDEPUM`.
+
+1. Buka properti `desa` (klik dua kali di panel **Layers**) lalu klik halaman **Joins**.
+2. Klik tanda plus hijau, **Add new join**. Jendela **Add Vector Join** terbuka.
+3. **Join layer**: `population_2025`. **Join field**: `kode_wil`. **Target field**: `KDEPUM`.
+4. Centang **Joined fields**, lalu centang hanya `l`, `p` dan `jml`.
+5. Centang **Custom field name prefix**, lalu ketik `pop_`.
+6. Klik **OK**, lalu **OK** sekali lagi.
+
+![Halaman Joins dari desa: population_2025 di-join pada kode_wil = KDEPUM, tiga field, prefiks pop_.](images/07-joins.png){fig-alt="Halaman Joins pada Layer Properties dari desa. Satu join tercantum, Join layer population_2025, dalam keadaan terbuka: Join field kode_wil, Target field KDEPUM, Cache join layer in virtual memory dicentang, Custom field name prefix pop_, Joined fields 3. Di bawah daftar, tombol dengan tanda plus hijau, tanda minus merah dan pensil."}
+
+Buka tabel atribut `desa`. Di ujung kanan ada tiga kolom baru, `pop_l`, `pop_p` dan `pop_jml`. Join ini tersimpan di
+proyek, seperti field virtual: file `sleman_boundaries.gpkg` tidak berubah.
+
+**Periksa join.** Baris tanpa pasangan mendapat nilai kosong (NULL). Di tabel, pilih **Show All Features >
+Advanced Filter (Expression)** lalu ketik `"pop_jml" IS NULL`. Seharusnya tidak ada baris yang tersisa: ke-86 desa
+menemukan barisnya (ledger L53). Tampilkan kembali semua fitur.
+
+### Jiwa per km²
+
+Tambahkan field virtual, seperti di Bab 5:
+
+1. Klik **Open field calculator** di tabel.
+2. Centang **Create virtual field**. Nama `kepadatan`, tipe **Decimal number (real)**.
+3. Ekspresi: `"pop_jml" / "LUASWH"`. Klik **OK**.
+
+![Desa dengan jumlah penduduk dan jiwa per km², diurutkan dari yang terpadat: Minomartani, 8.279 per km².](images/07-desa-joined.png){fig-alt="Tabel atribut desa dengan kolom KDEPUM, WADMKD, WADMKC, LUASWH, pop_jml dan kepadatan, diurutkan berdasarkan kepadatan dari atas: Minomartani, Ngaglik, 1.54 km2, 12737 jiwa, 8278.99; Nogotirto, Gamping, 18613, 5375.36; Condongcatur, Depok, 44649, 5200.40; Sinduadi, Mlati, 35427, 4827.20."}
+
+Desa terpadat adalah Minomartani di Ngaglik, dengan 8.279 jiwa per km²; yang paling lengang adalah Kepuharjo dan
+Glagaharjo di Cangkringan, dengan 402 dan 471 (ledger L53). Untuk seluruh Sleman: 1.129.730 jiwa di atas 573,75 km²,
+1.969 per km². BPS memberikan angka 1.975 (ledger L50): hitungan penduduk yang berbeda (Bab 3), dibagi dengan luas
+yang lain, 574,82 km² (ledger L32).
+
+### Mengapa kode, bukan nama
+
+Anda bisa saja melakukan join `kal_kel` ke `WADMKD`, yaitu nama-namanya. 85 dari 86 desa akan menemukan barisnya.
+Satu-satunya yang tidak ada di Moyudan: BIG menulis Sumberrahayu, tabel penduduk menulis Sumberahayu (ledger L16).
+Satu huruf, dan satu desa tanpa penduduk di peta. Kode dibuat untuk dicocokkan; nama dibuat untuk dibaca.
+
+## 3. Tabel BPS tidak memiliki kode
+
+Tabel 3.1 menyebut nama kecamatannya, tetapi tidak memberikan kode. Layer BIG juga tidak bisa menjembatani celah ini:
+field mereka untuk kode BPS kosong (ledger L13). Untuk tabel ini, nama adalah satu-satunya kunci.
+
+Muat tabel itu dengan alat yang dibuat untuk tabel teks:
+
+1. Pilih **Layer > Add Layer > Add Delimited Text Layer…**.
+2. **File name**: klik tiga titik lalu pilih `data/sleman_kecamatan_2025.csv`.
+3. **File Format**: **Custom delimiters**, lalu centang hanya **Semicolon**.
+4. **Record and Fields Options**: centang **First record has field names**, **Detect field types** dan **Decimal
+   separator is comma**.
+5. **Geometry Definition**: **No geometry (attribute only table)**.
+6. Perhatikan **Sample Data** di bagian bawah, lalu klik **Add**, dan **Close**.
+
+![Delimited Text: titik koma, koma desimal dan tipe yang terdeteksi. Contoh data menunjukkan tipe yang dipilih QGIS untuk setiap kolom.](images/07-delimited.png){fig-alt="Halaman Delimited Text pada Data Source Manager. File name berakhiran sleman_kecamatan_2025.csv, encoding UTF-8. File Format: Custom delimiters. Record and Fields Options: First record has field names, Detect field types dan Decimal separator is comma dicentang. Geometry Definition: No geometry (attribute only table). Sample Data: empat kolom dengan tipenya, Kecamatan Text (string), Penduduk_ribu Text (string), Kepadatan Decimal (double), Sex_ratio Decimal (double); baris Moyudan 34,01 1.231 98,8; Minggir 32,89 1.206 95,94; hingga Depok 127,92 3.598 96,98."}
+
+Contoh data itu sudah menceritakan semuanya, pada baris tipe di bawah nama kolom.
+
+## 4. Kesalahan, dua kali
+
+### Titik di antara ribuan
+
+Buka tabel atribut `sleman_kecamatan_2025`.
+
+![Tabel BPS seperti yang dibaca QGIS: Kepadatan menjadi angka desimal, dan 1.231 jiwa per km² menjadi sekitar satu seperempat.](images/07-bps-detected.png){fig-alt="Tabel atribut sleman_kecamatan_2025: kolom Kecamatan, Penduduk_ribu, Kepadatan, Sex_ratio. Moyudan 34,01 1.231 98.8; Minggir 32,89 1.206 95.94; Seyegan 53,61 2.013 99.07; Godean 73,32 2.732 98.81. Penduduk_ribu rata kiri di selnya, dua kolom lainnya rata kanan."}
+
+Dua kolom salah, dengan dua cara yang berbeda (ledger L51):
+
+- `Kepadatan` menjadi angka desimal, dan QGIS membaca titik pada `1.231` sebagai tanda desimal: bagi QGIS, Moyudan memiliki
+  satu koma dua tiga satu (1,231) jiwa per km², dan `1.900` milik Ngemplak menjadi 1,9. Opsi yang dicentang menangani koma desimal, bukan titik di
+  antara ribuan. Nilai di bawah 1.000, seperti 906 milik Turi, tidak memiliki titik dan terbaca benar, sehingga kolom
+  ini tampak masuk akal sekilas.
+- `Penduduk_ribu` tetap berupa teks, rata kiri di selnya. Satu nilai, `1.135,50` di baris terakhir, memiliki titik
+  sekaligus koma; nilai itu bukan angka, sehingga seluruh kolom menjadi teks.
+
+### Baris total dengan nama sebuah kecamatan
+
+Tetap lakukan join tabel ke kecamatan, untuk melihat kesalahan kedua:
+
+1. Buka properti `kecamatan`, halaman **Joins**, lalu klik **Add new join**.
+2. **Join layer**: `sleman_kecamatan_2025`. **Join field**: `Kecamatan`. **Target field**: `WADMKC`.
+3. Centang **Custom field name prefix** lalu ketik `bps_`. Klik **OK**, dan **OK**.
+
+Ke-17 kecamatan menemukan barisnya (ledger L52). Tetapi buka tabel atribut `kecamatan` dan cari Sleman:
+
+![Setelah join: kecamatan Sleman mendapat baris seluruh kabupaten, 1.135,50 ribu jiwa.](images/07-kec-wrong.png){fig-alt="Tabel atribut kecamatan dengan WADMKC, bps_Penduduk_ribu, bps_Kepadatan dan bps_Sex_ratio. Turi 39,03 906 100.04; Tempel 55,77 1.717 97.76; Sleman 1.135,50 1.975 98.09; Seyegan 53,61 2.013 99.07; Ngemplak 67,83 1.9 97.98."}
+
+Kecamatan Sleman memiliki 1.135,50 ribu jiwa: seluruh kabupaten. Tabel itu memiliki dua baris bernama Sleman, dan QGIS
+mengambil salah satunya, di sini yang terakhir (ledger L52). Tidak ada peringatan. Peta penduduk akan menampilkan satu
+kecamatan dengan lima belas kali jumlah penduduk sebenarnya.
+
+**Lihat dulu sebelum lanjut.** Sebelum join berdasarkan nama, baca kolom kunci dari atas ke bawah: setiap nama muncul
+sekali, dan tidak ada baris total. Sesudahnya, baca nilai hasil join dari beberapa tempat yang Anda kenal.
+
+## 5. Perbaiki tabel
+
+Kedua kesalahan berasal dari tabel yang dibuat untuk dibaca, bukan untuk di-join. Perbaiki dalam dua langkah.
+
+**Hapus baris total.** Total bukan kecamatan, dan Anda selalu bisa menjumlahkan 17 baris itu sendiri.
+
+1. Hapus join: di properti `kecamatan`, halaman **Joins**, klik join tersebut lalu tanda minus merah. Klik **OK**.
+2. Hapus layer `sleman_kecamatan_2025` dari proyek.
+3. Buka `sleman_kecamatan_2025.csv` di Notepad, pilih **File > Save As…**, lalu simpan salinannya di `data` dengan
+   nama `sleman_kecamatan_2025_kec.csv`.
+4. Di salinan itu, hapus baris terakhir, `Sleman;1.135,50;1.975;98,09`, lalu simpan.
+
+Simpan file asli seperti saat diambil dari buku; bekerjalah pada salinannya.
+
+**Baca setiap kolom sebagai teks, lalu konversi.** QGIS tidak memiliki opsi untuk titik di antara ribuan, jadi jangan
+biarkan QGIS menebak.
+
+5. Muat salinan itu dengan **Add Delimited Text Layer…** seperti di bagian 3, tetapi kali ini **hapus centang Detect
+   field types**. Keempat kolom sekarang berupa teks, persis seperti tertulis.
+6. Lakukan join ke `kecamatan` lagi, pada `Kecamatan` = `WADMKC`, dengan prefiks `bps_`.
+7. Buka tabel atribut `kecamatan` dan field calculator. Buat field virtual `penduduk_bps`, Decimal number (real),
+   dengan ekspresi:
+
+   ```
+   to_real(replace(replace("bps_Penduduk_ribu", '.', ''), ',', '.')) * 1000
+   ```
+
+8. Buat field virtual kedua `kepadatan_bps`, Decimal number (real):
+
+   ```
+   to_real(replace(replace("bps_Kepadatan", '.', ''), ',', '.'))
+   ```
+
+Baca ekspresi itu dari dalam ke luar: `replace` bagian dalam menghapus setiap titik, yaitu pemisah ribuan; `replace`
+bagian luar mengubah koma menjadi titik desimal; `to_real` mengubah teks menjadi angka. `1.231` menjadi 1231 dan
+`34,01` menjadi angka 34,01; dikali 1000, hasilnya 34.010 jiwa (ledger L51).
+
+![Setelah perbaikan: Sleman memiliki 73.630 jiwa dan 2.351 per km², dan setiap kepadatan berupa bilangan bulat jiwa.](images/07-kec-fixed.png){fig-alt="Tabel atribut kecamatan dengan kolom teks bps_Penduduk_ribu, bps_Kepadatan, bps_Sex_ratio dan kolom baru penduduk_bps dan kepadatan_bps. Turi 39030 906; Tempel 55770 1717; Sleman 73,63 menjadi 73630 dan 2.351 menjadi 2351; Ngemplak 1.900 menjadi 1900."}
+
+Kecamatan Sleman sekarang memiliki 73.630 jiwa dan 2.351 per km² (ledger L52). Ke-17 nilai `penduduk_bps` berjumlah
+1.135.500, sama dengan baris total yang Anda hapus (ledger L51). Simpan proyek.
+
+## Checkpoint
+
+Anda siap untuk Bab 8 jika semua hal berikut benar:
+
+1. `desa` memiliki field hasil join `pop_l`, `pop_p`, `pop_jml`, dan filter `"pop_jml" IS NULL` tidak menyisakan baris
+   apa pun.
+2. Field virtual `kepadatan` untuk Minomartani sekitar 8.279.
+3. `data/sleman_kecamatan_2025_kec.csv` memiliki 17 baris kecamatan dan tidak ada baris total.
+4. Di `kecamatan`, Sleman memiliki `penduduk_bps` 73.630 dan `kepadatan_bps` 2.351.
+5. Anda bisa menjelaskan dalam satu kalimat mengapa `Kepadatan` menjadi angka desimal 1,231 untuk Moyudan saat tipe dideteksi.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Kolom hasil join kosong di setiap baris | Kedua field kunci berisi hal yang berbeda | Periksa Join field dan Target field |
+| Beberapa baris kosong setelah join | Kunci-kunci itu tidak punya pasangan: ejaan, spasi, huruf kapital | Filter `"prefix_field" IS NULL` lalu bandingkan nama-namanya secara visual |
+| Satu tempat mendapat angka yang jauh terlalu besar | Baris total dengan nama yang sama | Hapus baris total dari tabel sebelum join |
+| Kepadatan sekitar 1 sampai 4 | Titik di antara ribuan terbaca sebagai titik desimal | Muat tanpa deteksi tipe; konversi dengan `to_real(replace(…))` |
+| Kolom terpotong di tempat yang salah | Pemisah yang salah | Custom delimiters, Semicolon |
+
+## Selanjutnya
+
+Desa sekarang memuat jumlah penduduknya, dan kecamatan memuat angka-angka BPS. Bab 8 mengajukan pertanyaan kepada
+tabel-tabel ini: desa mana yang padat, berapa banyak penduduk di setiap kecamatan menurut data kependudukan (Dukcapil)
+dan menurut BPS, dan mengapa rata-rata dari persentase bukanlah persentase dari keseluruhan.

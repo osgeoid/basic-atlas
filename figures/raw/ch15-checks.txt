@@ -1,0 +1,24 @@
+project CRS at layout: EPSG:9489
+scale bar as added: units 0, label 'm', 2500.0 per segment
+designer menus: {'Layout': ['Save Project', 'New Layout…', 'Duplicate Layout…', 'Delete Layout…', 'Layout Manager…', 'Layouts', 'Layout Properties…', 'Rename Layout…', 'Page Properties…', 'Add Pages…', 'Add Items from Template…', 'Save as Template…', 'Export as Image…', 'Export as SVG…', 'Export as PDF…', 'Printer Page Setup…', 'Print…', 'Close'], 'Add Item': ['Add Map', 'Add 3D Map', 'Add Picture', 'Add Label', 'Add Dynamic Text', 'Add Legend', 'Add Scale Bar', 'Add North Arrow', 'Add Shape', 'Add Marker', 'Add Arrow', 'Add Node Item', 'Add HTML', 'Add Attribute Table', 'Add Fixed Table', 'Add Elevation Profile', 'Add Chart'], 'Atlas': ['Preview Atlas', 'First Feature', 'Previous Feature', 'Next Feature', 'Last Feature', 'Print Atlas…', 'Export Atlas as Images…', 'Export Atlas as SVG…', 'Export Atlas as PDF…', 'Atlas Settings']}
+preview atlas: True, first page Gamping
+designer docks: ['Atlas', 'Guides', 'Item Properties', 'Items', 'Layout', 'Report Organizer', 'Undo History']
+15-map-props: labels CRS | Map 1 | Map rotation | Scale
+15-map-props: buttons Clipping Settings | Draw map canvas items | Fixed scale | Label Settings | Margin around feature | Move Map Content | Predefined scale (best fit) | Set to Map Canvas Extent | Set to Map Canvas Scale | Update Preview | View Extent in Map Canvas | View Scale in Map Canvas | …
+15-map-props: combos Use Project CRS [Use Project CRS / Project CRS: EPSG:9489 - SRGI2013 / UTM zone 49S / Default CRS: EPSG:4326 - WGS 84]
+15-scalebar-props: labels &Label for units | &Map | Height | Label unit multiplier | Method | Number format | Right segments subdivisions | Scalebar | Scalebar units | Segments | St&yle | Subdivisions height
+15-scalebar-props: buttons Customize | Fi&xed width | Fit segment width | …
+15-scalebar-props: combos Map 1 [Map 1] | Single Box [Single Box / Double Box / Line Ticks Middle / Line Ticks Down / Line Ticks Up / Stepped Line / Hollow / Numeric] | Kilometers [Map Units (meters) / Meters / Kilometers / Feet / Yards / Miles / Nautical Miles / Centimeters / Millimeters / Inches] | Average Top, Middle and Bottom Scales [Average Top, Middle and Bottom Scales / Calculate along Top of Map / Calculate along Middle of Map / Calculate along Bottom of Map / Always Calculate at Equator]
+scale bar units with the map in EPSG:4326: ['Map Units (degrees)']
+15-legend-props: labels &Title | Arrangement | Legend | Map | Maximum length | Wrap text on
+15-legend-props: buttons ... | Only show items inside current atlas feature | Only show items inside linked maps | Reset | Resize to fit contents | …
+15-legend-props: combos Map 1 [Map 1] | Symbols on Left [Symbols on Left / Symbols on Right] | Manual [Synchronize to All Project Layers / Synchronize to Visible Layers / Manual]
+15-atlas-panel: labels Coverage layer | Image export format | Output filename expression | Page name
+15-atlas-panel: buttons Filter with | Generate an atlas | Hidden coverage layer | Only render current feature on coverage layer | Single file export when possible | Sort by | …
+15-atlas-panel: combos  [fid / NAMOBJ / FCODE / REMARK / METADATA / SRS_ID / KDBBPS / KDCBPS / KDCPUM / KDEBPS / KDEPUM / KDPBPS / KDPKAB / KDPPUM] | kecamatan [desa / kecamatan / population_2025 / roads] | WADMKC [fid / NAMOBJ / FCODE / REMARK / METADATA / SRS_ID / KDBBPS / KDCBPS / KDCPUM / KDEBPS / KDEPUM / KDPBPS / KDPKAB / KDPPUM] | png [bmp / cur / icns / ico / jfif / jpeg / jpg / pbm / pgm / png / ppm / tif / tiff / wbmp]
+pages, auto: Gamping 1:67,364, Godean 1:43,175, Moyudan 1:51,480, Minggir 1:42,209, Seyegan 1:49,022, Mlati 1:52,771, Depok 1:50,408, Berbah 1:42,569, Prambanan 1:62,151, Kalasan 1:57,980, Ngemplak 1:59,972, Ngaglik 1:56,446, Sleman 1:47,888, Tempel 1:66,134, Turi 1:75,365, Pakem 1:108,692, Cangkringan 1:100,419
+pages, fixed: Gamping 1:110,000, Godean 1:110,000, Moyudan 1:110,000, Minggir 1:110,000, Seyegan 1:110,000, Mlati 1:110,000, Depok 1:110,000, Berbah 1:110,000, Prambanan 1:110,000, Kalasan 1:110,000, Ngemplak 1:110,000, Ngaglik 1:110,000, Sleman 1:110,000, Tempel 1:110,000, Turi 1:110,000, Pakem 1:110,000, Cangkringan 1:110,000
+atlas PDF: result 0, 16,985,036 bytes, pages 17
+package dialog labels: Destination GeoPackage | Extent [optional] | Input layers
+package dialog checkboxes: Overwrite existing GeoPackage=True | Save layer styles into GeoPackage=True | Save layer metadata into GeoPackage=True | Save only selected features=False | Export related layers following relations defined in the project=False
+package LAYERS type: 5

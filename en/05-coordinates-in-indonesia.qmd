@@ -1,0 +1,199 @@
+---
+title: "Chapter 5: Coordinates in Indonesia"
+glance:
+  build: "the atlas project in SRGI2013 / UTM zone 49S, the official system of Indonesia, a field with the true area of every desa, and a copy of the desa stored in metres"
+  needs: "the project `atlas-sleman` of Chapter 4, in EPSG:32749"
+  time: "about 40 minutes"
+  level: "beginner"
+---
+
+# Chapter 5: Coordinates in Indonesia
+
+Chapter 4 used WGS 84, the system of GPS and of most world data. Indonesia has its own national system, and the
+data you get from Indonesian offices may come in it, or in an older one, or in a system made for land parcels. This
+chapter names the systems you will meet, shows how far apart they are in Sleman, and then measures the area of every
+desa three ways: two wrong, one right.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- name SRGI2013, DGN95, WGS 84, TM-3 and Batavia, and say where you meet each;
+- find the UTM zone of any place in Indonesia;
+- switch the project to SRGI2013 / UTM zone 49S;
+- measure areas on the ellipsoid with `$area`, and say why `area($geometry)` can give square degrees;
+- recognize the wrong UTM zone by its numbers;
+- save a layer in another coordinate system.
+
+**Before running** this chapter, open the project `atlas.qgz`. After Chapter 4 it is in EPSG:32749.
+
+## 1. The systems you meet in Indonesian data
+
+| System | EPSG, geographic | EPSG, UTM zone 49S | Where you meet it |
+|---|---|---|---|
+| **SRGI2013** | 9470 | 9489 | the national reference since 2013; new data of BIG and other agencies |
+| **DGN95** | 4755 | 23879 | older national data, made before SRGI2013 |
+| **WGS 84** | 4326 | 32749 | GPS receivers, phones, OpenStreetMap, global rasters |
+| **DGN95 / TM-3** | (4755) | 23835 for zone 49.1 | maps of land parcels |
+| **Batavia** | 4211 | (none) | Dutch maps before 1950; Chapter 11 |
+
+The codes come from QGIS itself (ledger L39). SRGI2013 is the official system: a regulation of BIG, Peraturan BIG
+No. 13 Tahun 2021, makes it compulsory for geospatial information in Indonesia (ledger L43).
+
+A trap with the numbers: EPSG:23839 looks like a DGN95 / UTM code, but it is DGN95 / Indonesia TM-3 zone 51.1, a
+system for Sulawesi and Flores (ledger L39). DGN95 / UTM zone 49S is 23**879**. Always check the name, not only the
+number.
+
+## 2. How far apart are they in Sleman?
+
+SRGI2013, DGN95 and WGS 84 are three ways of fixing the same Earth, made at different times with different
+measurements. In Sleman they hardly differ: the same pair of numbers read in DGN95 or in WGS 84 lies 0.23 m from the
+place it means in SRGI2013 (ledger L40).
+
+A quarter of a metre does not show on a map of a kabupaten. On a printed map at 1:10,000, it is 0.023 mm. It matters
+for land parcels and for surveying, and it is why such work states its system exactly.
+
+Batavia is a different story. Chapter 11 puts a Dutch map on top of SRGI2013 data and shows what happens. One
+warning already now: for Batavia to SRGI2013, QGIS 4.4 applied no shift at all (ledger L40). That does not mean the
+systems agree; it means QGIS found no recipe to convert between them.
+
+## 3. UTM zones over Indonesia
+
+Indonesia reaches from about 95° E to 141° E and crosses the equator (ledger L41). That is nine UTM zones, from 46 to
+54, each with a north and a south half.
+
+![Project Properties > CRS with the filter SRGI2013: one system for every UTM zone of Indonesia, north and south.](images/05-srgi2013.png){fig-alt="The CRS page of the Project Properties window with SRGI2013 typed into the Filter box. The list of predefined systems shows SRGI2013 / UTM zone 49S with EPSG:9489, then zone 50N with EPSG:9480, 50S with EPSG:9490, and so on down to 53S with EPSG:9493."}
+
+To find the zone of a place:
+
+1. Take its longitude, add 180, divide by 6, and drop the decimals.
+2. Add 1. That is the zone number.
+3. Add **S** if the place is south of the equator, **N** if north.
+
+For Sleman at 110.4° E: (110.4 + 180) / 6 = 48.4, so 48, plus 1 is **49**; south of the equator, so **49S**. For a
+place at 98.7° E and 3.6° N: (98.7 + 180) / 6 = 46.45, so 46, plus 1 is **47N**.
+
+UTM zones are 6° wide. For land parcels, Indonesia's land agency uses narrower zones of 3°, called **TM-3**: each UTM
+zone is split into two halves, `.1` and `.2`. Sleman lies in TM-3 zone 49.1, from 108° to 111° E (EPSG:23835, ledger
+L39, L43). TM-3 counts its northing from 1,500,000 m at the equator, so that the numbers stay positive on both sides.
+
+### Switch the atlas to SRGI2013
+
+1. Click the CRS button in the status bar (`EPSG:32749`).
+2. In **Filter**, type `SRGI2013`.
+3. Click **SRGI2013 / UTM zone 49S** (EPSG:9489), and click **OK**.
+
+The map does not move: in Sleman, SRGI2013 / UTM 49S and WGS 84 / UTM 49S differ by 0.2 m (ledger L40). From now on
+the atlas uses the official system. Save the project.
+
+## 4. Measuring areas: the ellipsoid
+
+Chapter 4 showed that a degree is an angle, not a length. A tool that measures with the numbers of a layer in
+degrees therefore gives square degrees. QGIS can measure in another way too: on the **ellipsoid**, the smooth shape
+that a CRS uses for the Earth. This needs no projection at all, and has no zone to get wrong.
+
+Where QGIS takes the ellipsoid from: **Project > Properties…**, page **General**, section **Measurements**.
+
+![Project Properties > General > Measurements. A new project measures on the WGS 84 ellipsoid, in metres and square metres.](images/05-measurements.png){fig-alt="The Measurements section of the General page of Project Properties: Ellipsoid WGS 84 (EPSG:7030), with its semi-major axis 6378137.000 and semi-minor axis 6356752.314; units for distance measurement Meters; units for area measurement Square Meters; scale calculation method Calculate along Middle of Map."}
+
+A new project uses WGS 84 (EPSG:7030) (ledger L42). SRGI2013 uses the same ellipsoid (ledger L43), so leave it.
+
+Now give every desa its area:
+
+1. Click `desa` in the **Layers** panel, and choose **Layer > Open Attribute Table** (F6).
+2. Click the button **Open field calculator** (the abacus) at the top of the table.
+3. Tick **Create virtual field**. A virtual field lives in the project, not in the file, and is calculated again
+   whenever a shape changes.
+4. **Output field name**: `area_km2`. **Output field type**: **Decimal number (real)**.
+5. In the **Expression** box, type `$area / 1000000`.
+6. Look at **Preview** below the box: for the first desa, Balecatur, it shows about 9.87.
+7. Click **OK**.
+
+`$area` measures each desa on the ellipsoid of the project, in square metres; dividing by 1,000,000 gives km². Scroll
+the attribute table to the right: the new column `area_km2` holds the same numbers as BIG's `LUASWH` (ledger L42).
+Now you know what `LUASWH` is: the area on the ellipsoid, in km². The name of the field does not say so.
+
+![The field calculator with $area: the preview shows 9874993.92 square metres for Balecatur.](images/05-area-metres.png){fig-alt="The Field Calculator window. Create a new field is ticked; output field name area_test, type Integer (32 bit). The expression box contains $area. Below it: Feature Balecatur, Preview: 9874993.924708422. At the bottom a note: You are editing information on this layer but the layer is currently not in edit mode. If you click OK, edit mode will automatically be turned on."}
+
+## 5. The mistake, twice
+
+### Square degrees
+
+Open the field calculator again, and type `area($geometry)` in the expression box. Do not click OK, only read the
+**Preview**: 0.00080957 for Balecatur (ledger L42).
+
+![The field calculator with area($geometry) on a layer in degrees: the preview shows 0.0008, in square degrees.](images/05-area-degrees.png){fig-alt="The same Field Calculator window. The expression box contains area($geometry). Below it: Feature Balecatur, Preview: 0.0008095667440027752. The output field type is Integer (32 bit)."}
+
+`area($geometry)` takes the numbers of the layer as they are, and the numbers of `desa` are degrees: the result is in
+square degrees, a unit that means nothing on the ground. BIG's own field `SHAPE_Area` holds the same numbers, 0.047
+for all of Sleman together (ledger L14).
+
+It gets worse with the default field type. The calculator offers **Integer (32 bit)** (ledger L42), a type without
+decimals. Stored as an integer, 0.0008 becomes 0, and every desa of Sleman gets the area 0. Close the field
+calculator with **Cancel**.
+
+### The wrong zone
+
+Sleman lies close to the edge of zone 49: its west border is at 110.2° E, and zone 48 ends at 108° E, only about 245
+km away. Data meant for a neighbouring region sometimes comes in zone 48S, and it is easy to pick the wrong one from
+a list. We measured the same 86 desa every way of this and the last chapter (ledger L14, L42):
+
+| Measured | Sleman, km² | Difference |
+|---|---|---|
+| on the ellipsoid, `$area` (= `LUASWH`) | 573.75 | |
+| SRGI2013 / UTM zone 49S, the right zone | 573.36 | -0.07% |
+| DGN95 / TM-3 zone 49.1 | 573.77 | 0.00% |
+| WGS 84 / UTM zone 48S, the wrong zone | 578.32 | +0.80% |
+| Web Mercator, EPSG:3857 | 588.08 | +2.50% |
+| square degrees, `area($geometry)` | 0.047 | meaningless |
+
+In the wrong zone Sleman grows by 4.6 km², the size of a small desa: 16 of the 86 desa are smaller (ledger L44).
+Nothing looks wrong on the map. The numbers give it away: in zone 49S the eastings of Sleman run from 413,538 to
+450,022 (ledger L44), while in
+zone 48S the same corner gets an easting of 1,085,991 (ledger L40). At Sleman's latitude, a place inside its own zone
+has an easting between about 169,000 and 831,000 (ledger L38). An easting above a million means the wrong zone.
+
+**Look before moving on.** For areas, use `$area`, or a layer in the right UTM zone. If a number ends in a long row of
+zeros after the decimal point, or an easting has seven digits, stop and check the CRS.
+
+## 6. Save a layer in another system
+
+On-the-fly reprojection (Chapter 4) changes the picture, not the file. To store the desa in metres:
+
+1. Right-click `desa` in the **Layers** panel and choose **Export > Save Features As…**, or choose **Layer > Save
+   As…**.
+2. **Format**: GeoPackage.
+3. **File name**: click the three dots, go to `atlas-sleman/data`, type `sleman_utm`, click **Save**.
+4. **Layer name**: `desa`.
+5. **CRS**: click the globe button, filter `9489`, choose **SRGI2013 / UTM zone 49S**, click **OK**.
+6. Click **OK**.
+
+The new layer `desa` from `sleman_utm.gpkg` appears in the **Layers** panel. Its **Information** page shows
+EPSG:9489. On this layer `area($geometry)` gives square metres in the UTM zone: 9,868,566 m² for Balecatur, 0.07% less
+than on the ellipsoid (ledger L42). Both are right; they answer two slightly different questions.
+
+The atlas continues with the original `desa`: remove the new layer from the project (right-click, **Remove
+Layer…**), and keep `sleman_utm.gpkg` in `data` for later. Save the project.
+
+## Checkpoint
+
+You are ready for Part III when all of these are true:
+
+1. The status bar shows `EPSG:9489`.
+2. The attribute table of `desa` has the column `area_km2`, and its values equal those of `LUASWH`.
+3. You can name the UTM zone of a place at 124.8° E and 1.5° N: zone 51N.
+4. You can say why an easting of 1,085,991 cannot be a place in Sleman in zone 49S.
+5. `data/sleman_utm.gpkg` exists, and its layer `desa` is in EPSG:9489.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The new area field holds only zeros | The type was Integer and the expression gave square degrees, or km² below 1 | Use `$area`, and the type Decimal number (real) |
+| Areas around 0.0008 | `area($geometry)` on a layer in degrees | Use `$area` |
+| Areas 0.8% too large, eastings above 1,000,000 | The wrong UTM zone | Reproject to zone 49S (EPSG:9489) |
+| The field calculator asks to switch on edit mode | A real field is written into the file | Tick **Create virtual field** instead, as in section 4 |
+| No transformation offered for an old map | Batavia data | See Chapter 11 |
+
+## What comes next
+
+The shapes are now in the right place and measured on the right surface. Part III turns to the other half of every
+vector layer: the table. Chapter 6 opens the attribute table of `desa` and its 28 fields.

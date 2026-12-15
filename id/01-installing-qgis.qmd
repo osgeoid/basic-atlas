@@ -1,0 +1,282 @@
+---
+title: "Bab 1: Memasang QGIS dan mengenal jendela QGIS"
+glance:
+  build: "QGIS yang berjalan, peta pertama di layar, dan profil pengguna milik Anda sendiri untuk tutorial ini"
+  needs: "komputer dengan Windows, macOS atau Linux, dan koneksi internet untuk mengunduh"
+  time: "sekitar 30 menit, ditambah waktu unduh"
+  level: "pemula; tidak perlu pengalaman dengan peta atau GIS"
+translated-from: c9a5acb07f4c
+---
+
+# Bab 1: Memasang QGIS dan mengenal jendela QGIS
+
+QGIS adalah program gratis dan open source untuk membuat peta dan mengolah data geografis. Dalam tutorial ini Anda
+memakainya untuk menyusun sebuah atlas Kabupaten Sleman, bab demi bab. Bab pertama ini belum memakai data Sleman.
+Anda memasang QGIS, menampilkan peta pertama di layar, dan mengenal bagian-bagian jendelanya.
+
+Bab ini juga menunjukkan kesalahan pertama hampir setiap pemula: sebuah panel atau toolbar menghilang, dan jendela
+tidak lagi tampak seperti gambar. Anda akan menyembunyikan semuanya dengan sengaja, lalu mengembalikannya.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- memilih antara rilis terbaru dan rilis jangka panjang QGIS, dan menyebutkan mana yang Anda miliki;
+- memasang QGIS di komputer Anda;
+- menyebutkan bagian-bagian jendela QGIS;
+- mengembalikan panel atau toolbar yang menghilang;
+- membuat profil pengguna, dan menjelaskan mengapa QGIS versi ini tidak memiliki menu berbahasa Indonesia.
+
+## 1. Pilih versi
+
+QGIS selalu menawarkan dua versi pada waktu yang sama (ledger L1):
+
+| Versi | Pada 14 Desember 2026 | Untuk siapa |
+|---|---|---|
+| Rilis terbaru (latest release) | QGIS 4.4.0 'Auckland', dirilis pada 20 November 2026 | orang yang menginginkan alat-alat terbaru |
+| Rilis jangka panjang (long term release, LTR) | QGIS 3.44.16 'Solothurn' | orang yang memerlukan program yang sama selama setahun, misalnya sebuah kantor atau sebuah kursus |
+
+Versi baru keluar kira-kira setiap empat bulan, dan setiap versi ketiga menjadi rilis jangka panjang. QGIS 4.4 adalah
+yang berikutnya: paket jangka panjang berganti dari 3.44 ke 4.4 pada 26 Maret 2027 (ledger L2).
+
+**Tutorial ini memakai QGIS 4.4.** Semua langkah dan gambar dibuat dengan QGIS 4.4.0 di Windows 11. Pasang 4.4, atau
+4.4.x yang lebih baru. Bacalah nomor versi sebagai tiga bagian: pada 4.4.0, dua angka pertama (4.4) menunjukkan alat
+dan menu yang Anda miliki, dan angka terakhir menghitung perbaikan.
+
+### Kesalahan: versi yang bercampur
+
+Di sebuah kelas, sebagian orang memasang QGIS 3.44 karena situs webnya menyebutnya pilihan yang stabil, dan yang lain
+memasang 4.4. Akibatnya gambar dalam tutorial cocok untuk separuh ruangan dan tidak cocok untuk separuh lainnya.
+QGIS 4 bukan QGIS 3 dengan nomor baru: QGIS 4 dibangun di atas dasar baru (Qt6), dan plugin yang dibuat untuk QGIS 3
+baru berfungsi di QGIS 4 setelah pembuatnya menyesuaikannya (ledger L4). Kedua versi juga menyimpan pengaturannya di
+folder yang terpisah, sehingga toolbar yang Anda pindahkan di satu versi tidak ikut pindah di versi lainnya
+(ledger L6).
+
+Sebelum sebuah kelas atau tim mulai, sepakati satu versi, dan minta setiap orang memeriksanya di **Help > About**
+(bagian 8).
+
+## 2. Pasang QGIS
+
+Buka [qgis.org/download](https://qgis.org/download/). Halaman itu menawarkan installer berikut (ledger L3):
+
+| Sistem | Yang diunduh | Catatan |
+|---|---|---|
+| Windows | installer mandiri (standalone), sebuah file bernama seperti `QGIS-OSGeo4W-4.4.0-1.msi` | pilihan yang sederhana: satu file, satu versi. Hanya 64-bit |
+| Windows | installer jaringan OSGeo4W | untuk orang yang menginginkan beberapa versi berdampingan, atau pembaruan yang hanya mengunduh bagian yang berubah |
+| macOS | satu file `.dmg`, untuk Intel dan Apple silicon | buka file itu dan ikuti petunjuknya |
+| Linux | paket untuk Debian, Ubuntu, Fedora, openSUSE, Arch dan lainnya, atau Flatpak | ikuti perintah di halaman itu untuk sistem Anda |
+
+Di halaman unduhan, pilih **latest release** (4.4), bukan long term release.
+
+Di Windows dengan installer mandiri:
+
+1. Unduh file `.msi`. Panduan instalasi menyebut ukurannya sekitar 0,5 GiB untuk versi sebelumnya (ledger L3), jadi
+   gunakan koneksi yang baik.
+2. Klik dua kali file itu, setujui lisensinya, biarkan folder yang diusulkannya, lalu klik **Install**.
+3. Setelah selesai, buka menu Start dan cari **QGIS 4.4**. Jalankan **QGIS Desktop**.
+
+Installer juga menyertakan GDAL dan GRASS GIS, dua program open source lain. Anda tidak akan membukanya sendiri: QGIS
+memakai alat-alatnya dari jendelanya sendiri, dan keduanya muncul di bab-bab berikutnya.
+
+Tidak ada QGIS untuk ponsel. Halaman unduhan mengarahkan ke aplikasi terpisah, QField dan Mergin Maps, untuk membawa
+proyek QGIS ke lapangan (ledger L3). Tutorial ini tidak memakainya.
+
+QGIS milik penulis dipasang dengan installer jaringan OSGeo4W. Langkah-langkah untuk installer mandiri di atas
+mengikuti panduan instalasi QGIS dan tidak dijalankan ulang untuk bab ini.
+
+## 3. Saat pertama kali dijalankan
+
+![QGIS 4.4 saat pertama kali dijalankan, dengan profil pengguna baru. Berita dimatikan dalam gambar ini.](images/01-first-start.png){fig-alt="Jendela QGIS. Di bawah menu dan dua baris tombol, sebuah bilah kuning menyatakan bahwa plugin DB Manager tidak lagi terpasang. Bagian tengah jendela menampilkan halaman sambutan berwarna gelap dengan logo QGIS, sebuah kotak yang menanyakan apakah news feed akan diaktifkan, dan dua template di sebelah kanan: New Empty Project dan OpenStreetMap Basemap. Di sebelah kiri ada dua panel, Browser dan Layers."}
+
+Saat pertama kali dijalankan, QGIS menampilkan halaman sambutan di tengah jendela. Ada tiga hal di halaman itu yang
+meminta keputusan Anda:
+
+1. **Bilah kuning tentang DB Manager.** DB Manager dulu merupakan bagian dari QGIS sampai versi 4.4 dan sekarang
+   menjadi plugin terpisah (ledger L4). Tutorial ini tidak memakai plugin, jadi tutup bilah itu dengan **x** di
+   sebelah kanannya. Jangan klik **Install Now**.
+2. **Berita terbaru.** Sisi kiri halaman menampilkan berita proyek QGIS, yang dimuat dari internet. Sakelar
+   **News** di atasnya mematikan berita; halaman lalu tampak seperti gambar, dan menawarkan **Enable news feed** untuk
+   menyalakannya lagi. Ini pilihan Anda; tutorial ini tidak memerlukannya.
+3. **Template.** Klik **New Empty Project**. Halaman sambutan menghilang dan menyisakan area putih yang kosong: peta,
+   yang belum berisi apa-apa.
+
+## 4. Tampilkan peta pertama di layar
+
+Jendela yang kosong sulit dijelajahi. QGIS menyertakan sebuah peta dunia kecil di dalam instalasinya, dan sebuah jalan
+pintas tersembunyi untuk membukanya:
+
+1. Cari kotak berlabel **Coordinate** di bagian bawah jendela.
+2. Klik di kotak itu, ketik `world`, lalu tekan Enter.
+
+Sebuah layer bernama **World Map** muncul di panel **Layers** di sebelah kiri, dan negara-negara di dunia tergambar di
+tengah (ledger L9). Sekarang coba gunakan mouse pada peta:
+
+- **Putar roda mouse** untuk memperbesar dan memperkecil. QGIS memperbesar ke arah tempat di bawah penunjuk mouse.
+- **Tahan tombol kiri dan seret** untuk menggeser peta. Ini berlaku selama tombol bergambar tangan (**Pan Map**)
+  menjadi alat yang aktif di toolbar, dan saat awal memang begitu.
+- **Tekan dan tahan roda mouse lalu seret** untuk menggeser peta dengan alat apa pun yang aktif.
+- Untuk melihat seluruh dunia lagi, pilih **View > Zoom Full**.
+
+Perbesar ke Indonesia, sehingga jendela Anda tampak seperti gambar di bagian berikutnya.
+
+## 5. Bagian-bagian jendela
+
+![Jendela QGIS dengan layer World Map, diperbesar ke Indonesia. Angka-angkanya dijelaskan di bawah. Data peta: Natural Earth, sebagaimana disertakan dalam QGIS.](images/01-window.png){fig-alt="Jendela QGIS dengan delapan tanda bernomor. 1 pada baris menu di bagian atas. 2 pada dua baris tombol di bawahnya. 3 pada panel Browser di kiri atas. 4 pada panel Layers di kiri bawah, yang berisi satu layer, World Map. 5 pada peta di tengah, yang menampilkan Indonesia dan negara-negara tetangganya dalam warna abu-abu pucat. 6 pada panel Processing Toolbox di sebelah kanan, sebuah daftar kelompok alat. 7 di samping kotak pencarian di kiri bawah. 8 pada bilah di sepanjang bagian bawah."}
+
+| | Bagian | Kegunaannya |
+|---|---|---|
+| 1 | **Menu bar** (bilah menu) | semua perintah QGIS, tersusun dalam menu. Bila tutorial ini menulis **View > Zoom Full**, artinya: buka menu **View** lalu pilih **Zoom Full** |
+| 2 | **Toolbars** (bilah alat) | tombol untuk perintah yang paling sering Anda pakai. Diamkan mouse di atas sebuah tombol, dan namanya akan muncul |
+| 3 | Panel **Browser** | file dan folder di komputer Anda, dan koneksi ke data di internet. Dari sini Anda menyeret data ke peta |
+| 4 | Panel **Layers** | layer-layer peta Anda. Layer yang lebih tinggi dalam daftar digambar di atas layer di bawahnya. Kotak centang menampilkan atau menyembunyikan sebuah layer |
+| 5 | **Map** (peta) | peta itu sendiri. Manual menyebutnya map view; banyak orang menyebutnya map canvas (jendela peta) |
+| 6 | Panel **Processing Toolbox** (kotak alat pemrosesan) | alat-alat yang menghitung sesuatu: ada beberapa ratus, dengan kotak pencarian di bagian atas. Panel ini tertutup saat pertama kali dijalankan; buka dengan **Processing > Toolbox** |
+| 7 | **Locator** (pencari) | kotak pencarian untuk segala hal: ketik sebagian nama alat, layer atau pengaturan. Pintasannya Ctrl+K |
+| 8 | **Bilah status** (bilah status) | posisi Anda di peta, dan pada skala berapa |
+
+Manual QGIS memakai nama-nama yang sama (ledger L7). Pelajari sekarang: saat Anda mencari bantuan, inilah kata-kata
+yang perlu dipakai.
+
+### Bilah status
+
+![Separuh kanan bilah status. Huruf-hurufnya dijelaskan di bawah.](images/01-status-bar.png){fig-alt="Sepotong bagian bawah jendela QGIS dengan tujuh tanda berhuruf di atasnya: a pada kotak Coordinate, b pada kotak Scale, yang menunjukkan 1 banding 25 juta, c pada kotak Magnifier di 100 persen, d pada kotak Rotation di 0 derajat, e pada kotak bercentang bernama Render, f pada tombol bertuliskan EPSG 4326, dan g pada tombol berbentuk balon percakapan."}
+
+| | Bagian | Yang ditampilkannya |
+|---|---|---|
+| a | **Coordinate** | posisi penunjuk mouse di peta. Gerakkan mouse di atas peta dan perhatikan kedua angka berubah |
+| b | **Scale** | seberapa kecil peta di layar dibandingkan dunia nyata. 1:25.000.000 berarti 1 cm di layar sama dengan 250 km di lapangan |
+| c | **Magnifier** | memperbesar segala sesuatu tanpa mengubah skala. Biarkan di 100% |
+| d | **Rotation** | memutar peta. Biarkan di 0, agar utara tetap di atas |
+| e | **Render** | bila centangnya Anda hapus, QGIS berhenti menggambar peta. Biarkan tercentang |
+| f | **EPSG:4326** | sistem referensi koordinat (CRS) proyek, dalam bentuk kode. Bab 4 menjelaskan artinya; untuk sekarang, ingat saja letak tombolnya |
+| g | **Messages** | membuka log pesan. Bila sesuatu gagal, alasannya sering tertulis di sini |
+
+**Lihat dulu sebelum lanjut.** Gerakkan mouse ke atas Yogyakarta, di pantai selatan bagian tengah Pulau Jawa. Kotak
+**Coordinate** menampilkan dua angka yang mendekati `110.4` dan `-7.8`. Angka pertama adalah bujur, dalam derajat di
+sebelah timur Greenwich. Angka kedua adalah lintang: nilainya negatif karena Yogyakarta terletak di selatan
+khatulistiwa. Bila angka Anda jauh dari nilai-nilai ini, penunjuk mouse berada di atas pulau lain.
+
+## 6. Panel dan toolbar
+
+**Panel** adalah jendela kecil di dalam jendela QGIS, misalnya **Layers**. **Toolbar** adalah sebaris tombol. QGIS 4.4
+memiliki 18 panel dan 20 toolbar, dan hanya menampilkan sebagian di antaranya saat awal (ledger L8).
+
+- **Untuk membuka atau menutup panel:** pilih **View > Panels**, lalu klik namanya. Tanda centang menandai panel yang
+  terbuka.
+- **Untuk menampilkan atau menyembunyikan toolbar:** pilih **View > Toolbars**, lalu klik namanya.
+- **Cara yang lebih cepat ke kedua daftar itu:** klik kanan pada tempat kosong di sebuah toolbar.
+- **Untuk memindahkan panel:** seret pada judulnya. Panel itu menjadi jendela lepas; seret ke tepi jendela QGIS dan
+  panel itu akan menempel kembali. Dua panel yang dijatuhkan di tempat yang sama menjadi dua tab.
+- **Untuk menutup panel:** klik **x** di sebelah kanan judulnya.
+
+Cobalah: tutup panel **Browser** dengan **x**-nya, lalu kembalikan dengan **View > Panels > Browser**.
+
+### Kesalahan: semuanya menghilang
+
+Tekan **Ctrl+Shift+Tab**.
+
+![Jendela yang sama setelah Ctrl+Shift+Tab: hanya peta yang tersisa.](images/01-map-only.png){fig-alt="Jendela QGIS yang hanya berisi peta Indonesia dan negara-negara tetangganya. Tidak ada menu, tidak ada tombol, tidak ada panel dan tidak ada bilah status."}
+
+Menu, toolbar, panel dan bilah status semuanya hilang. Ini terjadi tanpa sengaja, karena tombol-tombolnya dekat
+dengan Alt+Tab dan Ctrl+Tab, yang dipakai orang sepanjang hari. Kelihatannya QGIS rusak, dan karena menunya juga
+hilang, seolah-olah tidak ada jalan kembali.
+
+Tidak ada yang rusak. Anda menyalakan tampilan bernama **Toggle Map Only**. Tekan **Ctrl+Shift+Tab** sekali lagi, dan
+semuanya kembali. Ada tiga pintasan yang melakukan hal semacam ini, dan masing-masing dibatalkan dengan menekannya
+sekali lagi (ledger L8):
+
+| Pintasan | Nama di menu **View** | Yang disembunyikannya |
+|---|---|---|
+| Ctrl+Tab | **Toggle Panel Visibility** | semua panel |
+| Ctrl+Shift+Tab | **Toggle Map Only** | panel, toolbar, menu dan bilah status |
+| F11 | **Toggle Full Screen Mode** | bilah judul jendela dan taskbar Windows |
+
+Bila ada bagian jendela yang hilang, carilah dengan urutan berikut:
+
+1. Tekan Ctrl+Shift+Tab, dan Ctrl+Tab, masing-masing sekali. Bila jendela malah makin buruk, tekan tombol yang sama
+   lagi.
+2. Satu panel hilang: **View > Panels**. Satu toolbar hilang: **View > Toolbars**.
+3. Sebuah panel terbuka tetapi tidak terlihat: mungkin panel itu berupa jendela lepas di luar layar, atau sebuah tab
+   di belakang panel lain. Tutup panel itu di **View > Panels** lalu buka lagi.
+4. Bila jendela masih belum benar, buat profil pengguna baru (bagian berikutnya). Profil baru dimulai dengan jendela
+   seperti saat pertama kali dijalankan.
+
+Manual juga menjelaskan cara mengatur ulang seluruh pengaturan, dengan tombol **Reset** di tab **System** pada
+**Settings > Options** (ledger L7). Kami tidak mencobanya di QGIS 4.4 untuk tutorial ini, dan profil baru adalah cara
+yang lebih lembut: pengaturan lama Anda tetap di tempatnya.
+
+## 7. Profil pengguna untuk tutorial ini
+
+QGIS mengingat cara Anda menata jendela, pengaturan Anda dan plugin Anda dalam sebuah **user profile** (profil
+pengguna). Instalasi baru memiliki satu profil, bernama `default` (ledger L6). Anda bisa memiliki beberapa profil, dan
+dalam hal pengaturan, masing-masing merupakan QGIS yang terpisah.
+
+Buat satu profil untuk tutorial ini. Dengan begitu jendela Anda tampak seperti gambar di setiap bab, dan apa pun yang
+Anda ubah di sini tidak menyentuh profil yang mungkin Anda pakai untuk pekerjaan lain.
+
+1. Pilih **Settings > User Profiles > New Profile…**.
+2. Ketik nama `atlas` lalu klik **OK**.
+3. Jendela QGIS kedua terbuka dengan profil baru. Jendela itu kembali menampilkan halaman sambutan seperti saat
+   pertama kali dijalankan. Tutup jendela yang pertama.
+4. Di jendela baru, tutup bilah kuning, klik **New Empty Project**, dan ketik `world` di kotak **Coordinate** seperti
+   sebelumnya.
+
+Nama profil yang aktif ditampilkan di **Settings > User Profiles**. Menu yang sama memiliki
+**Open Active Profile Folder**, yang membuka folder tempat profil disimpan. Di Windows folder itu adalah
+`AppData\Roaming\QGIS\QGIS4\profiles\atlas` di dalam folder home Anda (ledger L6). Lihatlah sekali, agar Anda tahu
+bahwa sebuah profil tidak lebih dari sebuah folder. Jangan mengubah file di dalamnya secara manual.
+
+### Bahasa menu
+
+QGIS dapat menampilkan menunya dalam banyak bahasa. Pengaturannya ada di **Settings > Options**, di halaman
+**General**, dalam grup **Override System Locale**.
+
+![Halaman General pada Settings > Options. Grup pertama, Override System Locale, mengatur bahasa menu dan format angka.](images/01-options-general.png){fig-alt="Jendela Options QGIS. Daftar halaman di sebelah kiri, dengan General terpilih. Di sebelah kanan, sebuah grup bercentang bernama Override System Locale dengan dua daftar: User interface translation, diatur ke American English, dan Locale for numbers, date and currency formats, diatur ke English United States. Di bawahnya ada baris contoh berisi sebuah tanggal, sejumlah uang dan dua angka."}
+
+QGIS 4.4.0 yang kami pasang menawarkan 39 bahasa, dan **Bahasa Indonesia tidak termasuk di dalamnya** (ledger L5).
+Proyek terjemahan QGIS menunjukkan bahasa Indonesia pada 23% saat kami melihatnya. Karena itu tutorial ini, juga
+dalam edisi bahasa Indonesianya, menulis setiap nama menu, tombol dan alat dalam bahasa Inggris, persis seperti yang
+Anda lihat di layar.
+
+Perhatikan daftar kedua dalam grup itu, **Locale (numbers, date and currency formats)**. Daftar ini menentukan apakah
+QGIS menulis satu setengah sebagai `1.5` atau sebagai `1,5`. Biarkan seperti apa adanya untuk sekarang. Hal ini
+penting di Bab 7, saat Anda membuka tabel dari BPS yang memakai koma desimal.
+
+## 8. Periksa versi Anda
+
+Pilih **Help > About**. Baris-baris pertama memberikan versi QGIS, misalnya `4.4.0-Auckland`, dan versi
+pustaka-pustaka di dalamnya. Saat Anda meminta bantuan di forum atau melaporkan masalah, salin baris-baris ini ke
+dalam pesan Anda: itulah hal pertama yang akan ditanyakan orang.
+
+## Checkpoint
+
+Anda siap untuk Bab 2 bila keempat hal ini benar:
+
+1. **Help > About** menunjukkan versi QGIS yang diawali dengan `4.4`.
+2. **Settings > User Profiles** menunjukkan tanda centang pada `atlas`.
+3. Di panel **Layers**, klik kanan **World Map** dan pilih **Show Feature Count**. Namanya berubah menjadi
+   **World Map [240]**: layer itu memiliki 240 negara dan wilayah (ledger L9).
+4. Anda sudah menekan Ctrl+Shift+Tab, melihat jendela menjadi kosong, dan mengembalikan semuanya.
+
+Bila jumlah pada langkah 3 bukan 240, Anda memiliki versi QGIS yang lain, dengan versi peta ini yang lain pula. Itu
+tidak masalah untuk bab ini. Periksa lagi versi pada langkah 1 sebelum Anda lanjut, karena bab-bab berikutnya
+menyebutkan menu dan alat sebagaimana adanya di 4.4.
+
+Anda tidak perlu menyimpan apa pun. Tutup QGIS, dan pilih untuk tidak menyimpan saat ditanya tentang proyek yang
+belum disimpan.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Menu, toolbar dan panel semuanya hilang | **Toggle Map Only** dinyalakan oleh Ctrl+Shift+Tab | Tekan Ctrl+Shift+Tab sekali lagi |
+| Panel hilang, menu masih ada | **Toggle Panel Visibility** dinyalakan oleh Ctrl+Tab | Tekan Ctrl+Tab sekali lagi, atau pilih **View > Toggle Panel Visibility** |
+| Satu panel hilang, misalnya **Layers** | Panel itu ditutup dengan **x**-nya | **View > Panels**, lalu klik namanya |
+| Mengetik `world` tidak menghasilkan apa-apa | Teks diketik di kotak **Locator** di kiri bawah, bukan di kotak **Coordinate** | Klik di kotak di sebelah kanan kata **Coordinate**, ketik `world`, tekan Enter |
+| Peta menjadi putih setelah diperbesar | Anda memperbesar ke laut, atau jauh dari data | **View > Zoom Full** |
+| Jendela berwarna gelap dengan teks terang | Komputer Anda diatur ke tema gelap, dan QGIS mengikutinya | Tidak ada yang salah; tombol-tombolnya berada di tempat yang sama seperti di gambar |
+| Menu tampil dalam bahasa lain selain bahasa Inggris | QGIS mengikuti bahasa komputer Anda bila terjemahannya tersedia | **Settings > Options > General > Override System Locale**: centang grup itu, pilih **American English**, jalankan ulang QGIS |
+| Gambar tidak cocok dan **Help > About** menunjukkan 3.44 | Yang terpasang adalah rilis jangka panjang | Pasang 4.4 dari halaman unduhan; kedua versi boleh tetap ada di komputer |
+
+## Selanjutnya
+
+QGIS sudah terpasang, dan Anda sudah mengenal jendelanya. Di Bab 2 Anda membuka data pertama Sleman, mempelajari
+perbedaan antara data vektor dan raster, dan menyimpan proyek yang tetap terbuka setelah foldernya Anda pindahkan.

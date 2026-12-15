@@ -1,0 +1,27 @@
+new gpkg dialog widgets: QToolButton mRemoveAttributeButton | QTreeWidget mAttributeView | QPushButton mButtonUp | QPushButton mButtonDown | QLineEdit mFieldNameEdit | QComboBox mFieldTypeBox | QLabel mFieldLengthLabel | QLabel mFieldNameLabel | QToolButton mAddAttributeButton | QLabel mFieldTypeLabel | QLineEdit mFieldLengthEdit | QgsFileWidget mFileName | QLabel mGeometryTypeLabel | QLineEdit mTableNameEdit | QLabel mFileNameLabel | QLabel mTableNameLabel | QComboBox mGeometryTypeBox | QCheckBox mGeometryWithZCheckBox | QCheckBox mGeometryWithMCheckBox | QgsProjectionSelectionWidget mCrsSelector
+geometry types: No Geometry | Point | LineString | Polygon | MultiPoint | MultiLine | MultiPolygon | CompoundCurve | CurvePolygon | MultiCurve | MultiSurface | PolyhedralSurface | TIN
+field types: Text (string) | Integer (32 bit) | Integer (64 bit) | Decimal (double) | Date | Date & Time | Boolean | Binary Object (BLOB) | JSON
+write places_1941: 0 
+write decauville: 0 
+form page views: QgsAttributesAvailableWidgetsView  | QHeaderView  | QListWidget mOptionsListWidget
+selected kind in 
+form page labels: Add "NULL" value | Apply | Cancel | Help | Load Data from CSV File | Load Data from Layer | OK | Preview Attributes Form | Remove Selected | Style
+12-form-empty: defaults desa=Maguwoharjo source=AMS 1944, sheet 47/XLII-B added set=True
+12-form-filled: defaults desa=Maguwoharjo source=AMS 1944, sheet 47/XLII-B added set=True
+place Kembang: desa Maguwoharjo, source AMS 1944, sheet 47/XLII-B
+place Nanggoelan: desa Maguwoharjo, source AMS 1944, sheet 47/XLII-B
+place Tandjoengtirto: desa Purwomartani, source AMS 1944, sheet 47/XLII-B
+decauville: length_m 1055, estate unknown
+snapping toolbars: mSnappingToolBar
+tracing actions: EnableTracingAction=Enable Tracing checked True | tracingWidgetAction= checked False | EnableTracingAction=Enable Tracing checked False | tracingWidgetAction= checked False | mAddTrackVertexAction=Add Track Vertex checked False
+snapping toolbar buttons: Toggle Snapping | Topological Editing | Snapping on Intersection | Enable Tracing | Self-snapping
+12-drawn: scale 1:13,961
+typed kinds: 4 categories ['Kampung', 'kampung', 'kampung ', 'plantation']
+menu: mActionNewGeoPackageLayer 'New GeoPackage Layer…' shortcut Ctrl+Shift+N in ['&Layer > Create Layer']
+menu: mActionToggleEditing 'Toggle &Editing' shortcut  in [' > &Layer']
+menu: mActionAddFeature 'Add Point Feature' shortcut Ctrl+. in [' > &Edit']
+menu: mActionSaveLayerEdits 'Save Layer Edits' shortcut  in [' > &Layer']
+menu: mActionSnappingOptions '&Snapping Options…' shortcut  in [' > Pro&ject']
+menu: mActionVertexTool '&Vertex Tool (All Layers)' shortcut  in ['&Edit > Edit Geometry']
+add feature on a line layer: 'Add Line Feature'
+add feature on a point layer: 'Add Point Feature'

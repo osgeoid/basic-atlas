@@ -1,0 +1,208 @@
+---
+title: "Bab 13: Analisis vektor"
+glance:
+  build: "wilayah Sleman yang berada dalam 2 km dari rumah sakit, jumlah rumah sakit per desa, dan tiga jawaban jujur atas pertanyaan berapa banyak penduduk yang tinggal di dekatnya"
+  needs: "proyek `atlas-sleman` dengan `desa` yang sudah di-join ke data penduduk (Bab 7) dan `facilities` dari `sleman_osm.gpkg`"
+  time: "sekitar 60 menit"
+  level: "pemula"
+translated-from: 33f427b6b642
+---
+
+# Bab 13: Analisis vektor
+
+Bab 8 menanyakan desa mana yang memiliki rumah sakit. Bab ini mengajukan pertanyaan yang lebih baik: **berapa luas
+Sleman yang berada dalam jarak 2 km dari rumah sakit, dan berapa banyak penduduk yang tinggal di sana?** Untuk
+menjawabnya diperlukan alat-alat dasar analisis vektor: memeriksa geometri, mengukur dalam meter, membuat buffer,
+melakukan dissolve, clip, menghitung, dan join.
+
+Setiap alat itu sederhana. Jebakannya ada di antara alat-alat itu: jarak yang dibaca dalam derajat, rumah sakit yang
+terhitung dua kali, orang yang terhitung lima kali. Bab ini sengaja masuk ke setiap jebakan tersebut.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- memeriksa geometri sebelum memperbaikinya, dan mengetahui kapan sebuah pemeriksaan keliru;
+- memproyeksikan ulang layer ke meter sebelum mengukur;
+- menemukan fitur yang dipetakan dua kali;
+- membuat buffer, melakukan dissolve dan clip, serta menghitung titik dalam poligon;
+- melakukan join berdasarkan lokasi tanpa menghitung orang yang sama lebih dari sekali.
+
+**Sebelum menjalankan** bab ini, buka proyek `atlas.qgz`. `desa` harus memuat field (kolom) penduduk `pop_jml` dari
+join (penggabungan) di Bab 7. Tambahkan `facilities` dari `data/sleman_osm.gpkg` jika belum ada di proyek. Semua alat
+ada di **Processing Toolbox** (kotak alat pemrosesan) (**Processing > Toolbox**); ketik nama alat di kotak
+pencariannya.
+
+## 1. Periksa sebelum memperbaiki
+
+Banyak alat berhenti ketika sebuah geometri tidak valid: secara bawaan, Processing menghentikan algoritme (ledger L73).
+Jadi periksa dulu.
+
+1. Buka **Check validity** (grup *Vector geometry*). **Input layer**: `desa`.
+2. Biarkan **Method** pada **GEOS**, lalu klik **Run**.
+
+![Check validity pada desa: GEOS adalah metode bawaan.](images/13-validity.png){fig-alt="Dialog Check validity. Input layer desa dalam EPSG:4326. Method: tombol radio untuk The one selected in digitizing settings, QGIS, GEOS (terpilih) dan SFCGAL. Kotak Ignore ring self intersections tidak dicentang. Keluaran untuk fitur valid, tidak valid, dan galat sebagai layer sementara. Di sebelah kanan, teks bantuan alat tersebut."}
+
+GEOS mendapati ke-86 desa valid, demikian juga ke-17 kecamatan (ledger L73). **Fix geometries** pada `desa` tidak
+mengubah satu pun di antaranya.
+
+Sekarang jalankan pemeriksaan sekali lagi dengan metode **QGIS**. Metode ini melaporkan ke-86 desa tidak valid, dengan
+103.685 galat, yang masing-masing menyatakan bahwa dua segmen batas saling berpotongan. Proyeksikan ulang `desa` ke
+meter (bagian 2) dan periksa lagi dengan **QGIS**: nol galat (ledger L73). Segmen-segmen itu tidak bersilangan. Dalam
+derajat, di mana satu satuan kira-kira 110 km, pemeriksaan metode QGIS melihat persilangan yang sebenarnya tidak ada.
+
+Pelajarannya bukan bahwa satu metode selalu benar. Pelajarannya adalah bahwa pemeriksaan juga merupakan pengukuran:
+ketika pemeriksaan melaporkan ribuan galat pada batas wilayah dari sebuah lembaga nasional, lihat salah satunya dulu
+sebelum Anda "memperbaiki" apa pun.
+
+## 2. Meter terlebih dahulu
+
+Buffer 2 km harus diukur dalam meter. `desa` dan `facilities` berada dalam EPSG:4326, dalam derajat (Bab 4).
+
+1. Pilih rumah sakit: **Select by Expression** pada `facilities`, `"amenity" = 'hospital'` (Bab 8): 55 fitur.
+2. Buka **Reproject layer** (grup *Vector general*). **Input layer**: `facilities`, centang **Selected features
+   only**. **Target CRS**: EPSG:9489. Simpan sebagai `data/hospitals_utm.gpkg`.
+3. Proyeksikan ulang `desa` dengan cara yang sama, semua fitur, ke `data/desa_utm.gpkg`.
+
+`desa_utm` tetap memuat `pop_jml`: layer hasil proyeksi ulang adalah file baru, dan field hasil join ikut terbawa
+sebagai field biasa.
+
+## 3. Satu rumah sakit dihitung sekali
+
+55 titik tidak berarti 55 rumah sakit. Rumah sakit yang sama bisa dipetakan dua kali di OpenStreetMap, misalnya
+sekali sebagai titik dan sekali sebagai garis luar (outline). Cari titik-titik yang letaknya sangat berdekatan.
+
+1. **Buffer** (grup *Vector geometry*) `hospitals_utm` sejauh 50 m, dengan **Dissolve result** dicentang.
+2. **Multipart to singleparts** pada hasilnya: satu poligon untuk setiap kelompok titik yang berjarak kurang dari
+   100 m.
+3. **Count points in polygon** (grup *Vector analysis*), kelompok-kelompok tersebut terhadap `hospitals_utm`.
+
+Ada 51 kelompok, dan 4 di antaranya berisi dua titik (ledger L74):
+
+| Nama salah satu titik | Nama titik lainnya | Jarak |
+|---|---|---|
+| Rumah Sakit Khusus Bedah (RSKB) Sinduadi | RSKB SINDUADI | 1 m |
+| RSUD Sleman | RSUD Sleman | 6 m |
+| RS Muhammadiyah Gamping | Rumah Sakit PKU Muhammadiyah Gamping | 18 m |
+| RS PARU PARU | RS PARU PARU | 29 m |
+
+![Dua titik bernama RS PARU PARU, berjarak 29 m, di dalam satu kelompok 50 m.](images/13-duplicates.png){fig-alt="Tampilan dekat pada skala sekitar 1:1.000: dua titik merah, keduanya berlabel RS PARU PARU, berjarak sekitar 29 m, di dalam satu poligon oranye yang terbentuk dari dua buffer 50 m yang saling tumpang tindih."}
+
+Nama yang sama atau hampir sama, berjarak beberapa meter: masing-masing pasangan ini adalah satu rumah sakit. Buka
+`hospitals_utm` untuk diedit dan hapus satu titik dari setiap pasangan, yaitu yang memiliki `osm_id` 591454189,
+13797621007, 13800401439, dan 364888110. Simpan. Tersisa 51 rumah sakit (ledger L74).
+
+Aturan *berjarak kurang dari 100 m* adalah sebuah pilihan: dua rumah sakit yang berbeda bisa saja berdiri
+bersebelahan. Di sini nama yang menentukan, bukan jarak.
+
+## 4. Buffer 2 km
+
+1. Buka **Buffer**. **Input layer**: `hospitals_utm`.
+2. **Distance**: `2000`. Satuan di sebelahnya tertulis **meters**: satuan dari CRS layer tersebut.
+3. Biarkan **Segments** pada 5 dan **Dissolve result** tidak dicentang. Simpan sebagai `data/buffer_2km.gpkg`.
+
+![Dialog Buffer: 2000 meter di sekeliling setiap rumah sakit.](images/13-buffer.png){fig-alt="Dialog Buffer. Input layer hospitals_utm dalam EPSG:9489. Distance 2000.000000 dengan satuan meters. Segments 5. End cap style Round, Join style Round, Miter limit 2. Dissolve result tidak dicentang."}
+
+Setiap buffer adalah poligon bersisi 20, 5 untuk setiap seperempat lingkaran, sehingga luasnya 12,36 km², bukan
+12,57 km² seperti lingkaran sejati (ledger L75). Lebih banyak segmen akan lebih mendekati; untuk 2 km di sekeliling
+rumah sakit, perbedaannya tidak berarti.
+
+**Lihat dulu sebelum lanjut.** Jalankan **Buffer** sekali pada rumah sakit yang masih dalam EPSG:4326. Satuan di
+sebelah **Distance** kini tertulis **degrees**, dan tidak ada pilihan lain (ledger L75). Ketik `2`, seperti pada
+"2 km", maka setiap buffer selebar 2 derajat di setiap sisi: lebih dari 400 km lebarnya, dari 108,2° sampai 112,5° BT
+(ledger L75).
+
+![Kesalahan: buffer 2 dalam derajat. Lingkaran-lingkarannya menutupi Jawa Tengah dan Yogyakarta dari pantai ke pantai.](images/13-degrees.png){fig-alt="Peta Jawa dan Bali dari World Map bawaan QGIS, pada skala sekitar 1:2,7 juta. Sebuah cakram merah yang terbentuk dari banyak lingkaran yang saling tumpang tindih menutupi bagian tengah Jawa dari pantai utara sampai pantai selatan dan lebih jauh lagi."}
+
+Hapus layer tersebut.
+
+## 5. Dissolve dan clip
+
+Secara keseluruhan, 51 buffer itu mencakup 630,4 km², lebih luas daripada seluruh Sleman (573,4 km²): buffer-buffer
+itu saling tumpang tindih, dan bagian yang tumpang tindih dihitung lagi untuk setiap buffer (ledger L75).
+
+![51 buffer 2 km: di bagian yang tumpang tindih, warnanya makin pekat.](images/13-buffers.png){fig-alt="Desa-desa di Sleman dengan garis batas abu-abu tipis dan 51 titik rumah sakit berwarna merah, masing-masing di dalam lingkaran biru muda. Di selatan, lingkaran-lingkaran itu bertumpang tindih berkali-kali dan birunya menjadi gelap; di utara dan barat beberapa lingkaran berdiri sendiri."}
+
+1. **Dissolve** (grup *Vector geometry*) `buffer_2km`, tanpa field: satu fitur, 316,8 km², dalam 5 bagian terpisah.
+2. **Dissolve** `desa_utm` dengan cara yang sama: garis batas Sleman.
+3. **Clip** (grup *Vector overlay*): **Input layer** buffer hasil dissolve, **Overlay layer** garis batas Sleman.
+   Simpan sebagai `data/within_2km.gpkg`.
+
+![Wilayah dalam 2 km dari rumah sakit: 285,0 km², separuh Sleman.](images/13-coverage.png){fig-alt="Desa-desa di Sleman dengan satu area biru, terpotong di batas kabupaten, menutupi bagian selatan dan tengah serta menjulur ke utara dalam beberapa cuping terpisah; satu lingkaran tersendiri di barat, dua bagian di timur laut. Bagian utara dan tepi-tepinya tetap putih. Titik-titik rumah sakit berwarna merah terletak di dalam area biru."}
+
+285,0 km² dari 573,4 km² wilayah Sleman berada dalam jarak 2 km dari rumah sakit: 49,7% (ledger L75). Separuh yang
+kosong adalah bagian utara, ke arah Merapi, serta ujung barat dan ujung timur.
+
+## 6. Rumah sakit per desa
+
+**Count points in polygon**: **Polygons** `desa_utm`, **Points** `hospitals_utm`, **Count field name** `hospitals`.
+
+| Rumah sakit di desa | Desa |
+|---|---|
+| 0 | 58 |
+| 1 | 15 |
+| 2 | 6 |
+| 3 | 6 |
+| 6 | 1, Sinduadi (Mlati) |
+
+Jumlahnya total 51 (ledger L76). Sebelum duplikat dihapus, Sinduadi memiliki 7: satu rumah sakit yang terhitung dua
+kali sudah cukup untuk mengubah desa mana yang tampak paling terlayani.
+
+## 7. Berapa banyak penduduk yang tinggal di dekat rumah sakit?
+
+Ini terdengar seperti satu pertanyaan dengan satu jawaban. Padahal setidaknya ada tiga jawaban, karena jumlah
+penduduk diketahui per desa, bukan per rumah (ledger L77):
+
+| Metode | Alat | Penduduk | Persentase |
+|---|---|---|---|
+| Setiap desa yang menyentuh area | **Select by location**, `desa_utm` *intersect* `within_2km` | 996.276 | 88,2% |
+| Setiap desa yang titik pusatnya berada di dalam area | **Centroids**, lalu **Extract by location** *are within* | 777.234 | 68,8% |
+| Setiap desa menurut proporsi luasnya yang berada di dalam area | **Intersection**, lalu `pop_jml` dikali proporsi luas | 717.645 | 63,5% |
+
+Setiap jawaban bertumpu pada sebuah asumsi. Yang pertama menghitung seluruh penduduk suatu desa jika satu sudutnya
+saja menyentuh area. Yang kedua menghitung semua atau tidak sama sekali. Yang ketiga mengasumsikan penduduk suatu desa
+tersebar merata di seluruh wilayahnya, termasuk sawah-sawahnya. Tidak ada yang salah; masing-masing menjadi salah jika
+Anda tidak menyebutkan mana yang Anda gunakan.
+
+Untuk cara ketiga: sebelum **Intersection**, tambahkan field `area_full` = `$area` ke `desa_utm`. Sesudahnya, field
+`"pop_jml" * $area / "area_full"` memberikan jumlah penduduk setiap potongan; **Statistics** (Bab 8) menjumlahkannya.
+
+## 8. Kesalahan: menghitung orang lima kali
+
+**Join attributes by location** (grup *Vector general*) menyalin atribut dari satu layer ke layer lain di tempat
+keduanya bertemu. Lakukan join `desa_utm` ke 51 buffer yang belum di-dissolve, predikat **intersect**, **Join type**
+**Create separate feature for each matching feature (one-to-many)**, dan centang **Discard records which could not be
+joined**.
+
+![Join attributes by location, one-to-many, desa terhadap 51 buffer.](images/13-join.png){fig-alt="Dialog Join attributes by location. Join to features in desa_utm. Features they (geometric predicate): intersect dicentang; overlap, contain, are within, equal, cross dan touch tidak dicentang. By comparing to buffer_2km. Fields to add: 0 fields selected. Join type: Create separate feature for each matching feature (one-to-many)."}
+
+Hasilnya berisi 304 baris untuk 67 desa: desa yang bertemu enam buffer muncul enam kali. Jumlahkan `pop_jml` di
+dalamnya, dan Sleman berpenduduk 6.146.626 jiwa, 5,4 kali dari 1.129.730 jiwa yang sebenarnya (ledger L77). Tidak ada
+peringatan yang muncul. Tabelnya terlihat baik-baik saja baris demi baris; hanya totalnya yang tidak masuk akal, dan
+itu pun hanya jika Anda tahu angka yang sebenarnya.
+
+Solusinya adalah mengajukan pertanyaan pada layer yang tepat: lakukan join atau seleksi terhadap area yang **sudah
+di-dissolve**, di mana setiap desa hanya bisa cocok sekali, atau pilih **Join type** one-to-one.
+
+## Checkpoint
+
+Anda siap untuk Bab 14 jika semua hal berikut terpenuhi:
+
+1. Anda dapat menjelaskan mengapa metode QGIS melaporkan 103.685 galat yang sebenarnya tidak ada.
+2. `hospitals_utm` berisi 51 rumah sakit, dalam EPSG:9489.
+3. `within_2km` mencakup 285 km² wilayah Sleman.
+4. Anda dapat menyebutkan jumlah penduduk yang tinggal di dekat rumah sakit, beserta asumsi di baliknya.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Sebuah alat berhenti pada geometri yang tidak valid | Ada geometri tidak valid pada masukan | **Check validity** dengan GEOS; lalu **Fix geometries** |
+| Buffer menutupi separuh Pulau Jawa | Layer dalam satuan derajat | **Reproject layer** ke EPSG:9489 terlebih dahulu |
+| Jumlah luas buffer melebihi luas kabupaten | Buffer saling tumpang tindih | **Dissolve** sebelum mengukur |
+| Total terlalu besar setelah join | Join one-to-many terhadap fitur yang saling tumpang tindih | Lakukan join terhadap layer hasil dissolve, atau one-to-one |
+| `pop_jml` tidak ada di `desa_utm` | Join dari Bab 7 tidak ada pada `desa` saat diproyeksikan ulang | Lakukan join ulang, lalu proyeksikan ulang lagi |
+
+## Selanjutnya
+
+Bab 14 beralih dari vektor ke raster: bab itu memotong dan melakukan resampling raster, menghitung dengannya,
+meringkasnya per desa, serta menggambar kemiringan lereng, hillshade (bayangan relief), dan kontur sisi selatan
+Merapi.

@@ -1,26 +1,134 @@
 ---
-title: "Tutorial template"
-description: "A starting point for an OSGeo Indonesia tutorial: a bilingual website of executed notebooks."
+title: "QGIS Basics: Mapping a Kabupaten"
+description: "A first course in GIS with QGIS: build an atlas of Kabupaten Sleman, from installing QGIS to a printed map series."
 toc: false
 ---
 
-# Tutorial template
+# QGIS Basics: Mapping a Kabupaten
 
-This is the starting point for a tutorial by OSGeo Indonesia. It is a website of chapters, each a Jupyter
-notebook shown with its outputs or a plain page, in English, in Bahasa Indonesia or in both. Replace this
-page with an introduction to your own tutorial: what it teaches, who it is for, and what readers need
-before they start.
+::: {.lead}
+A first course in GIS with QGIS
+:::
+
+![Sleman from the crater of Merapi, on the left, to its southern edge near Yogyakarta, on the right: a strip 10 km wide and 35 km long, turned so that north is on the left (ledger L88). Desa are coloured by people per km² in the five classes of Chapter 9, over a hillshade like that of Chapter 14; white lines are kecamatan borders.](../assets/hero/hero.webp){.hero fig-alt="A long horizontal strip. On the left the grey, deeply furrowed cone of Merapi, with river valleys running from it to the right. Inside the border of Sleman the desa are pale beige on the upper slope and turn orange, then red, towards the right, where the city begins; a black railway line crosses the strip near the right end."}
+
+This tutorial is a complete first course in geographic information systems (GIS) with QGIS. You start with an empty
+computer and end with an atlas of **Kabupaten Sleman** in the Special Region of Yogyakarta: one page for each of its
+17 kecamatan, with villages, roads, people and the slopes of Merapi, at one scale and with the credits of every
+source.
+
+Every chapter builds on the one before, and every chapter works on the same place. A tool arrives when the atlas
+needs it, not in the order of the menus.
+
+**Who it is for.** Anyone who wants to learn QGIS from the beginning: students, staff of a kabupaten or village
+office, people of NGOs, journalists. You need no experience with maps and no programming. Everything is done in the
+QGIS window, with the mouse.
+
+## What makes it different
+
+- **One place, one product.** There are no separate toy exercises. What you make in Chapter 6 is used in Chapter 9
+  and printed in Chapter 15.
+- **Mistakes on purpose.** Many chapters start with a mistake that beginners really make: an area measured in
+  degrees, a table that will not join, a map of counts where a map of rates is needed. You make the mistake, measure
+  how far it moves the result, and fix it.
+- **Indonesian data as it is.** BPS tables with names but no codes, decimal commas and dots between thousands, the
+  national reference system SRGI2013, the TM-3 projection of land parcel maps, a Dutch-era map of 1944.
+- **Every chapter ends with a check.** A number you should get, and what it means if you do not.
+- **No plugins.** Only what QGIS installs. What you learn here works on any computer with QGIS.
+
+## What this tutorial is, and is not
+
+- **A course, not an official atlas.** The maps are made from open data to teach a method. The boundaries are not a
+  legal reference, and the numbers are not official statistics: where the tutorial compares its numbers with
+  published ones, it says how far they differ.
+- **One version of QGIS.** The steps and pictures were made with QGIS 4.4.0 on Windows 11. Menus in other versions
+  can differ.
+
+## Software
+
+| Software | What it does here |
+|---|---|
+| QGIS 4.4 | everything you see and click: opening, styling, editing, analysing and printing |
+| GDAL | reads and writes every data file; QGIS installs it and runs its tools from the **Processing Toolbox** |
+
+The installer also brings GRASS GIS; this tutorial does not use it.
+
+## The workflow
+
+Each box is a result. Each arrow carries the chapters that take the step. Part V, making data of your own, is a
+branch: its results stand beside the atlas rather than on its pages.
+
+```{mermaid}
+%%{init: {"theme": "neutral"}}%%
+flowchart TB
+  A["QGIS installed<br/>and a project that does not break"] -->|Ch 1 to 3| B["Data of Sleman<br/>with known source, date and licence"]
+  B -->|Ch 4, 5| C["Coordinates in order<br/>measured in metres, in the right zone"]
+  C -->|Ch 6 to 8| D["Tables joined and summarized<br/>population on every village"]
+  D -->|Ch 9, 10| E["Styled maps<br/>rates, labels, basemaps"]
+  C -->|Ch 11, 12| F["Data of your own<br/>an old map placed, features drawn"]
+  D -->|Ch 13, 14| G["Analysis<br/>distances, counts, slopes"]
+  E -->|Ch 15| H["The atlas of Sleman<br/>one page for each kecamatan"]
+  G -->|Ch 15| H
+```
 
 ## Chapters
 
 {{< include _chapters.md >}}
 
-A chapter written in one language only still appears in the other language's list, on a short page that
-links to the version that exists.
+Each chapter opens with "At a glance": what it builds, what it needs from the chapters before it, and how long it
+takes.
 
 ## Before you start
 
-- **Software:** the environment in [`environment.yml`](https://github.com/osgeoid/tutorial-template/blob/main/environment.yml).
-- **Data:** the first chapter uses a small file in `sample-data/`, included in the repository.
-- **The notebooks:** each chapter is shown with the outputs of the author's run. The "View source" link at the
-  foot of each page opens it on GitHub, where you can download it and run it yourself.
+- **Software:** [QGIS](https://qgis.org/), free and open source. Chapter 1 shows which version to choose and how to
+  install it.
+- **Tested on:** Windows 11 with QGIS 4.4.0. The chapters have not been run on macOS or Linux yet.
+- **Data:** small pieces of every dataset are in `sample-data/` of the repository, so you can follow without an
+  account or a large download. Chapter 1 needs no data at all.
+
+## Where the numbers come from
+
+Every number and fact in the chapters comes from a row of the [sources page](sources.qmd), which says how it was
+measured, with which script, or where and when it was read.
+
+## Data credits
+
+- **World map of Chapter 1:** made with Natural Earth, as included in QGIS.
+- **Administrative boundaries:** Badan Informasi Geospasial (BIG), Batas Wilayah, edition June 2026. For
+  non-commercial use only; boundaries marked "Batas Indikatif" are not a legal reference.
+- **Roads, waterways, railways, places and facilities:** © OpenStreetMap contributors, Open Database License, as
+  of 14 December 2026, through the Overpass API.
+- **Heights:** produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH
+  2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- **Land cover:** © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA
+  WorldCover consortium. CC BY 4.0.
+- **Population raster:** WorldPop, University of Southampton, release R2025A. CC BY 4.0.
+- **Population per desa, 2025:** Dinas Pemberdayaan Masyarakat Kalurahan, Kependudukan dan Pencatatan Sipil DIY, from
+  the geoportal of Daerah Istimewa Yogyakarta.
+- **Population per kecamatan, 2025:** BPS Kabupaten Sleman, *Statistik Daerah Kabupaten Sleman 2026*, Tabel 3.1; not for
+  commercial use without written permission from BPS.
+- **Old map of Chapter 11:** U.S. Army Map Service, sheet Jogjakarta, 1944; public domain, from Wikimedia Commons and
+  the map collection of the University of Texas.
+
+The sources, dates and terms of each file are on the [sources page](sources.qmd) and in
+[LICENSE-CONTENT.md](https://github.com/osgeoid/basic-atlas/blob/main/LICENSE-CONTENT.md).
+
+## Bahasa Indonesia
+
+The tutorial is written in English first; all 15 chapters are ready in English. The
+[Indonesian edition](../id/index.qmd) is being translated: until a chapter is ready there, its page links to the
+English one.
+
+## Repository
+
+Source, issues and history: [github.com/osgeoid/basic-atlas](https://github.com/osgeoid/basic-atlas).
+Corrections and translations are welcome: see
+[how to contribute](https://github.com/osgeoid/basic-atlas/blob/main/CONTRIBUTING.md).
+Maintainer: Benny Istanto. Part of the tutorials of [OSGeo Indonesia](https://osgeo.id/).
+
+## Licence and citation
+
+Code under the [Mozilla Public License 2.0](https://github.com/osgeoid/basic-atlas/blob/main/LICENSE), text and
+figures under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The data keep their own terms, listed above
+and on the [sources page](sources.qmd). To cite the tutorial, use the
+[citation file](https://github.com/osgeoid/basic-atlas/blob/main/CITATION.cff) of the repository.

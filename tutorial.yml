@@ -10,24 +10,145 @@
 # tools/translations.py checks whether that translation is still up to date. Default: source-language.
 
 title:
-  en: "Tutorial template"
-  id: "Templat tutorial"
+  en: "QGIS Basics: Mapping a Kabupaten"
+  id: "Dasar QGIS: Memetakan Kabupaten"
 
 source-language: en
 
-chapters:
-  - slug: 01-first-steps
-    title:
-      en: "First steps"
-      id: "Langkah pertama"
-    summary:
-      en: "A small notebook chapter: a table, a figure and a check, with every box this template provides"
-      id: "Bab notebook kecil: sebuah tabel, sebuah gambar, dan sebuah pemeriksaan, dengan setiap kotak yang disediakan templat ini"
+# Only chapters that have a file in en/ or id/ are listed: tools/prepare.py stops on a chapter without one.
+# A chapter with `part:` begins a new group in the sidebar and in the chapter tables of the home pages.
 
-  - slug: 02-writing-a-chapter
+chapters:
+- slug: 01-installing-qgis
+  part:
     title:
-      en: "Writing a chapter"
-      id: "Menulis sebuah bab"
-    summary:
-      en: "The house style: structure, boxes, claims and translation. Written in English only, so the Indonesian side shows a placeholder"
-      id: "Gaya penulisan: struktur, kotak, klaim, dan terjemahan. Baru ditulis dalam bahasa Inggris, sehingga versi Indonesia menampilkan halaman pengganti"
+      en: I. Getting started
+      id: I. Memulai
+  title:
+    en: Installing QGIS and the QGIS window
+    id: Memasang QGIS dan mengenal jendela QGIS
+  summary:
+    en: Choose a version, install it, and learn the parts of the window well enough to get a lost panel back
+    id: Pilih versi, pasang, dan kenali bagian-bagian jendela QGIS sampai Anda bisa mengembalikan panel yang hilang
+- slug: 02-first-project
+  title:
+    en: A first project and spatial data
+    id: Proyek pertama dan data spasial
+  summary:
+    en: Put vector and raster layers of Sleman on one map, and save a project that still opens after its folder moves
+    id: Tampilkan layer vektor dan raster Sleman dalam satu peta, dan simpan proyek yang tetap terbuka setelah foldernya dipindah
+- slug: 03-finding-data
+  title:
+    en: Finding data for Indonesia
+    id: Mencari data untuk Indonesia
+  summary:
+    en: Where the boundaries, statistics, roads, population, land cover and heights come from, with the licence and date of each, and how to fetch OpenStreetMap for any place
+    id: Dari mana batas wilayah, statistik, jalan, penduduk, tutupan lahan, dan ketinggian berasal, lengkap dengan lisensi dan tanggalnya, dan cara mengambil OpenStreetMap untuk tempat mana pun
+- slug: 04-coordinate-reference-systems
+  part:
+    title:
+      en: II. Coordinates
+      id: II. Koordinat
+  title:
+    en: Coordinate reference systems
+    id: Sistem referensi koordinat
+  summary:
+    en: Degrees and metres, geographic and projected systems, EPSG codes, and why a layer that lines up on the map can still be measured in degrees
+    id: Derajat dan meter, sistem geografis dan terproyeksi, kode EPSG, dan mengapa layer yang tampak pas di peta masih bisa diukur dalam derajat
+- slug: 05-coordinates-in-indonesia
+  title:
+    en: Coordinates in Indonesia
+    id: Koordinat di Indonesia
+  summary:
+    en: SRGI2013, DGN95, WGS 84, UTM and TM-3 zones, areas measured on the ellipsoid, and the two mistakes that make an area wrong
+    id: SRGI2013, DGN95, WGS 84, zona UTM dan TM-3, luas yang diukur pada elipsoid, dan dua kesalahan yang membuat luas keliru
+- slug: 06-attribute-tables
+  part:
+    title:
+      en: III. Attribute data
+      id: III. Data atribut
+  title:
+    en: Attribute tables
+    id: Tabel atribut
+  summary:
+    en: Read, sort and filter the table of the desa, fix numbers stored as text, and calculate a new field in edit mode
+    id: Baca, urutkan, dan saring tabel desa, perbaiki angka yang tersimpan sebagai teks, dan hitung kolom baru dalam mode edit
+- slug: 07-spreadsheets-and-joins
+  title:
+    en: Spreadsheets and joins
+    id: Spreadsheet dan join tabel
+  summary:
+    en: Join the population to the desa by code, load a BPS table with decimal commas, and repair a dot between thousands and a total row before joining by name
+    id: Gabungkan penduduk ke desa dengan kode, muat tabel BPS dengan koma desimal, dan perbaiki titik ribuan serta baris total sebelum join dengan nama
+- slug: 08-selections-and-summaries
+  title:
+    en: Selections and summaries
+    id: Seleksi dan ringkasan
+  summary:
+    en: Select by expression and by location, summarize by kecamatan, and see why the mean of the densities of the desa is not the density of Sleman
+    id: Seleksi dengan ekspresi dan lokasi, ringkas per kecamatan, dan pahami mengapa rata-rata kepadatan desa bukan kepadatan Sleman
+- slug: 09-symbols-and-choropleth-maps
+  part:
+    title:
+      en: IV. Showing data
+      id: IV. Menampilkan data
+  title:
+    en: Symbols and choropleth maps
+    id: Simbol dan peta koroplet
+  summary:
+    en: Categorized and graduated symbols, four ways to cut classes, and why a map of counts misleads where a map of rates does not
+    id: Simbol kategori dan bergradasi, empat cara membagi kelas, dan mengapa peta jumlah menyesatkan sedangkan peta rasio tidak
+- slug: 10-labels-rules-and-basemaps
+  title:
+    en: Labels, rules and basemaps
+    id: Label, aturan, dan peta dasar
+  summary:
+    en: Labels that do not hide the data, roads drawn by rules and scale, basemaps from OpenStreetMap and BIG, and the credit each one needs
+    id: Label yang tidak menutupi data, jalan yang digambar dengan aturan dan skala, peta dasar dari OpenStreetMap dan BIG, dan atribusi yang dibutuhkan masing-masing
+- slug: 11-georeferencing
+  part:
+    title:
+      en: V. Making data
+      id: V. Membuat data
+  title:
+    en: Georeferencing an old map
+    id: Georeferensi peta lama
+  summary:
+    en: Place a scanned map of 1944 on its own printed grid with control points, compare transformations, and read the residuals
+    id: Tempatkan peta pindaian tahun 1944 pada gridnya sendiri dengan titik kontrol, bandingkan transformasi, dan baca residunya
+- slug: 12-digitizing-and-forms
+  title:
+    en: Digitizing and forms
+    id: Digitasi dan formulir
+  summary:
+    en: Draw places and narrow-gauge tracks from the 1944 sheet with snapping and tracing, in a form with value maps, defaults and constraints so the table stays clean
+    id: Gambar tempat dan rel lori dari peta 1944 dengan snapping dan tracing, dalam formulir dengan value map, nilai bawaan, dan batasan agar tabel tetap bersih
+- slug: 13-vector-analysis
+  part:
+    title:
+      en: VI. Analysis
+      id: VI. Analisis
+  title:
+    en: Vector analysis
+    id: Analisis vektor
+  summary:
+    en: Check geometries, find hospitals mapped twice, buffer, dissolve, clip, count points in polygons and join by location, in metres and without counting anyone twice
+    id: Periksa geometri, temukan rumah sakit yang dipetakan dua kali, buffer, dissolve, clip, hitung titik dalam poligon, dan join berdasarkan lokasi, dalam meter dan tanpa menghitung siapa pun dua kali
+- slug: 14-rasters-and-terrain
+  title:
+    en: Rasters and terrain
+    id: Raster dan medan
+  summary:
+    en: Reproject and clip a height model, calculate with it, draw slope, hillshade and contours of Merapi's south side, summarize rasters by desa, and keep land cover classes intact
+    id: Proyeksikan ulang dan potong model ketinggian, hitung dengannya, gambar lereng, bayangan relief, dan kontur sisi selatan Merapi, ringkas raster per desa, dan jaga kelas tutupan lahan tetap utuh
+- slug: 15-map-page-and-atlas
+  part:
+    title:
+      en: VII. The atlas
+      id: VII. Atlas
+  title:
+    en: The map page and the atlas of Sleman
+    id: Halaman peta dan atlas Sleman
+  summary:
+    en: Lay out one finished page, repeat it for every kecamatan at one scale with the atlas, export it, and package the data for someone else
+    id: Susun satu halaman peta yang selesai, ulangi untuk setiap kecamatan pada satu skala dengan atlas, ekspor, dan kemas datanya untuk orang lain

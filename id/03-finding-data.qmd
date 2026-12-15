@@ -1,0 +1,263 @@
+---
+title: "Bab 3: Mencari data untuk Indonesia"
+glance:
+  build: "catatan asal setiap layer atlas, beserta tanggal dan lisensinya, yang ditulis ke dalam layer itu sendiri; dan sebuah layer sekolah yang Anda ambil sendiri dari OpenStreetMap"
+  needs: "proyek `atlas-sleman` dari Bab 2, dan sebuah peramban web"
+  time: "sekitar 45 menit"
+  level: "pemula"
+translated-from: a03819524a56
+---
+
+# Bab 3: Mencari data untuk Indonesia
+
+Data Bab 2 sudah tersedia siap pakai di `sample-data/`. Cepat atau lambat Anda akan membuat peta sebuah tempat yang
+tidak dibahas tutorial ini, dan saat itu Anda harus mencari datanya sendiri. Bab ini menunjukkan dari mana data
+atlas berasal, cara membaca apa yang dikatakan sebuah file tentang dirinya sendiri, dan apa yang boleh Anda lakukan
+dengannya.
+
+Menemukan file adalah bagian yang mudah. Bagian yang sulit adalah mengetahui apa yang Anda temukan: siapa yang
+membuatnya, untuk tanggal berapa, dan apakah Anda boleh menampilkannya di peta Anda. Peta yang dibangun di atas data
+yang sumbernya tidak dapat Anda sebutkan tidak dapat diperiksa, dan mungkin bukan hak Anda untuk menerbitkannya.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- mengajukan lima pertanyaan kepada setiap dataset sebelum Anda memakainya;
+- membaca apa yang dikatakan sebuah layer tentang dirinya sendiri di halaman **Information** pada properties-nya;
+- menulis sumber, tanggal dan lisensi sebuah layer di halaman **Metadata**-nya;
+- menjelaskan dengan kata-kata sederhana apa yang diizinkan oleh CC BY 4.0, ODbL dan ketentuan BPS;
+- menjelaskan mengapa dua sumber memberikan dua angka berbeda untuk hal yang sama;
+- mengambil data OpenStreetMap untuk tempat mana pun di Indonesia dengan overpass turbo, dan membukanya di QGIS;
+- menemukan tile (petak) raster global yang mencakup wilayah Anda.
+
+**Sebelum menjalankan** bab ini, buka proyek `atlas.qgz` dari Bab 2.
+
+## 1. Lima pertanyaan untuk setiap dataset
+
+Sebelum Anda menempatkan sebuah layer di peta, temukan jawaban atas lima pertanyaan:
+
+| Pertanyaan | Mengapa penting | Contoh: `desa` |
+|---|---|---|
+| **Siapa** yang membuatnya? | Pembuatnya bertanggung jawab atas isinya, dan dialah yang Anda sebutkan sebagai sumber | Badan Informasi Geospasial (BIG) |
+| **Kapan** data itu dibuat? | Batas wilayah berubah, penduduk pindah, jalan dibangun. Tanggal datanya, bukan tanggal Anda mengunduh | edisi Juni 2026 |
+| **Lisensi apa?** | Lisensi menentukan apakah Anda boleh menerbitkan, membagikan atau menjual apa yang Anda buat | penggunaan nonkomersial, dengan mencantumkan BIG |
+| **Seberapa rinci?** | Peta yang dibuat untuk 1:250.000 terlalu kasar untuk sebuah desa | digambar untuk 1:10.000 (ledger L26) |
+| **Sistem koordinat apa?** | Bab 4 dan 5 membahasnya | EPSG:4326 |
+
+Bila Anda tidak dapat menjawab tiga pertanyaan pertama, jangan pakai data itu untuk apa pun yang Anda terbitkan.
+Cari tahu dulu, atau cari data lain.
+
+## 2. Apa yang dikatakan sebuah file tentang dirinya sendiri
+
+Sebagian jawaban ada di dalam file. Bukalah:
+
+1. Di panel **Layers**, klik dua kali `desa`. Jendela **Layer Properties** terbuka.
+2. Klik **Information** di bagian atas daftar di sebelah kiri.
+
+![Layer Properties > Information dari layer desa. File itu mengetahui ukuran, format, geometri, cakupan, jumlah fitur dan sistem koordinatnya, tetapi bagian Identification-nya kosong.](images/03-information.png){fig-alt="Halaman Information pada jendela Layer Properties. Di bawah General: nama desa, path sleman_boundaries.gpkg, ukuran 4,82 MB, tanggal terakhir diubah, source dan provider ogr. Di bawah Information from provider: storage GPKG, encoding UTF-8, jenis geometri Polygon (MultiPolygon), cakupan dalam derajat, jumlah fitur 86. Di bawah Coordinate Reference System: EPSG:4326 - WGS 84, geografis. Di bawah Identification: identifier, title, language dan abstract semuanya kosong; type adalah dataset."}
+
+Halaman ini menjawab dua dari lima pertanyaan: sistem koordinatnya EPSG:4326, dan layer itu memiliki 86 fitur.
+Gulir ke bawah sampai **Identification**: title, abstract dan sisanya kosong. File itu tidak mengatakan siapa yang
+membuatnya, kapan, atau di bawah lisensi apa (ledger L26). Ini hal yang umum. Sebagian besar file memuat bentuk dan
+tabelnya, dan menyerahkan cerita tentang asal-usulnya kepada sebuah halaman web atau dokumen yang menyertainya.
+
+BIG memasukkan sebagian cerita itu ke dalam tabel. Tutup jendelanya, buka tabel atribut `desa` (F6), lalu gulir ke
+kanan:
+
+- `METADATA` berisi teks yang sama di ke-86 baris: `TASWIL1000020260612DESAKEL_AR`. Angka `20260612` terbaca sebagai
+  tanggal, 12 Juni 2026, yang cocok dengan edisi Juni 2026 (ledger L26).
+- `REMARK` menyebutkan untuk setiap desa bagaimana batasnya disepakati, dengan nomor surat yang menegaskannya,
+  misalnya *Hasil Kesepakatan | Verifikasi Teknis 2025 (Surat Keterangan Nomor 12.3/PBNR/IGD.04.05/2/2025)*.
+- `Status` menyebutkan apakah batas itu sudah disepakati, definitif atau hanya indikatif (ledger L13).
+
+Tutup tabel atribut.
+
+## 3. Catat di tempat yang tidak akan hilang
+
+Jawaban yang Anda temukan layak disimpan bersama layernya, agar siapa pun yang kelak membuka proyek Anda dapat
+menemukannya. QGIS memiliki halaman untuk ini.
+
+1. Klik dua kali `desa` di panel **Layers** lalu klik **Metadata** di daftar sebelah kiri.
+2. Di tab **Identification**, ketik sebuah **Title**: `Desa di Kabupaten Sleman, BIG, Juni 2026`.
+3. Di **Abstract**, tulis dengan kata-kata Anda sendiri dari mana data itu berasal, misalnya: *Batas administrasi
+   dari Badan Informasi Geospasial, edisi Juni 2026, dipotong untuk Sleman dan wilayah tetangganya untuk atlas ini.*
+4. Buka tab **Access**.
+5. Di samping **Licenses**, klik tanda plus hijau, lalu ketik di baris baru: `Hanya untuk penggunaan nonkomersial, dengan mencantumkan BIG`.
+6. Di samping **Rights (attribution or copyright)**, klik tanda plus hijau, lalu ketik: `Badan Informasi Geospasial (BIG)`.
+7. Klik **OK**, lalu simpan proyek (Ctrl+S).
+
+![Layer Properties > Metadata, tab Access. Licenses dan Rights masing-masing memiliki tanda plus hijau yang menambahkan sebuah baris.](images/03-metadata.png){fig-alt="Halaman Metadata pada jendela Layer Properties, dengan tab Identification, Categories, Keywords, Access, Extent, Contact, Links, History dan Validation. Tab Access sedang terbuka. Tab itu menampilkan field Fees, dan tiga daftar kosong, Licenses, Rights (attribution or copyright) dan Constraints, masing-masing dengan tombol plus hijau dan minus merah di sebelah kanan."}
+
+Buka lagi halaman **Information**: bagian **Identification** sekarang menampilkan title dan abstract Anda.
+
+Lakukan hal yang sama untuk layer-layer lain bila Anda punya waktu. Tabel di bagian 4 berisi semua yang Anda
+perlukan.
+
+## 4. Dari mana data atlas ini berasal
+
+Setiap file di `sample-data/` dipotong oleh sebuah skrip dari salah satu sumber berikut. Skrip itu, tautan unduhnya
+dan tanggal persisnya ada di [halaman sumber](sources.qmd) dan di repositori.
+
+| Data | Dibuat oleh | Tanggal data | Lisensi | Tempat mendapatkannya |
+|---|---|---|---|---|
+| Batas desa, kecamatan, kabupaten | Badan Informasi Geospasial (BIG) | Juni 2026 | penggunaan nonkomersial, cantumkan BIG (ledger L11) | [Ina-Geoportal BIG](https://geoservices.big.go.id/portal/apps/webappviewer/index.html?id=49bda2cefd3f4b92aa726300bcdb40f7) (ledger L10) |
+| Penduduk per desa | Dinas Pemberdayaan Masyarakat Kalurahan, Kependudukan dan Pencatatan Sipil DIY | 2025 | tidak dinyatakan; cantumkan pembuatnya (ledger L15) | [Geoportal DIY](https://geoportal.jogjaprov.go.id/) |
+| Jalan, sungai dan saluran air, rel kereta api, tempat, fasilitas | OpenStreetMap contributors | 14 Desember 2026 | ODbL 1.0 (ledger L29) | Overpass API, bagian 7 (ledger L21) |
+| Ketinggian | Copernicus DEM GLO-30, Uni Eropa dan ESA | 2010 sampai 2018, tahun-tahun dalam pemberitahuannya (ledger L19) | gratis, dengan pemberitahuan pada ledger L19 | [Copernicus DEM](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM), bagian 8 |
+| Tutupan lahan | ESA WorldCover | 2021 | CC BY 4.0 | [ESA WorldCover](https://esa-worldcover.org/en/data-access), bagian 8 |
+| Grid penduduk | WorldPop, University of Southampton | 2025 (rilis R2025A, yang oleh pembuatnya disebut alpha) | CC BY 4.0 | [WorldPop](https://hub.worldpop.org/geodata/summary?id=73823) |
+| Peta lama di Bab 11 | U.S. Army Map Service | 1944 | domain publik (ledger L20) | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Map_by_the_US_Army_Map_Service_-_Jogjakarta_-_java_and_madura_-_txu-pclmaps-oclc-6596455-jogjakarta.jpg) |
+
+Untuk statistik, sumbernya di Indonesia adalah Badan Pusat Statistik: [bps.go.id](https://www.bps.go.id/), dengan
+situs untuk setiap kabupaten, misalnya [slemankab.bps.go.id](https://slemankab.bps.go.id/). Tabel-tabelnya tersedia
+per kecamatan atau desa, sebagai file Excel atau CSV. Bab 7 melakukan join (penggabungan) salah satunya ke peta.
+
+## 5. Lisensi dengan kata-kata sederhana
+
+Lisensi menjawab satu pertanyaan: apa yang boleh Anda lakukan dengan data itu, dan apa yang wajib Anda lakukan
+sebagai gantinya? Berikut lisensi-lisensi dalam atlas ini (ledger L29):
+
+| Lisensi | Anda boleh | Anda wajib |
+|---|---|---|
+| **CC BY 4.0** (WorldCover, WorldPop) | membagikan dan mengubahnya, untuk tujuan apa pun, bahkan secara komersial | mencantumkan sumber, menautkan ke lisensinya, menyebutkan apa yang Anda ubah |
+| **ODbL** (OpenStreetMap) | membagikan, mengubah, dan membuat peta darinya | mencantumkan "OpenStreetMap contributors", menyatakan bahwa datanya berada di bawah ODbL; bila Anda membagikan *database* yang sudah diubah, bagikan juga di bawah ODbL |
+| **Ketentuan BPS** | memakai, menyalin dan membagikan data BPS, juga secara komersial, menurut situs webnya; sebuah buku cetak BPS Sleman melarang penggunaan komersial tanpa izin tertulis (ledger L32) | mencantumkan BPS beserta judul tabel, tanggal Anda mengaksesnya dan tautan langsung |
+| **Domain publik** (peta tahun 1944) | apa saja | tidak ada, meskipun mencantumkan sumber tetap merupakan kebiasaan yang baik |
+| **Nonkomersial** (batas wilayah BIG, sebagaimana dipakai di sini) | memakainya untuk pengajaran, penelitian, peta Anda sendiri | tidak menjualnya atau memakainya dalam produk berbayar; mencantumkan BIG |
+| **Tidak dinyatakan** (penduduk DIY) | secara aturan, tidak boleh apa-apa tanpa izin | bertanya kepada pembuatnya sebelum Anda menerbitkan; tetap mencantumkan mereka |
+
+"Saya menemukannya di internet" bukan lisensi. File tanpa lisensi yang dinyatakan tidak bebas dipakai: itu hanya
+berarti tidak ada yang menuliskan aturannya. Untuk peta dalam laporan kantor Anda, tanyakan kepada pembuatnya; surat
+atau e-mail singkat biasanya sudah cukup.
+
+Daftar sumber atlas ini ada di [halaman utama](index.qmd), dan setiap peta jadi di Bab 15 mencantumkannya.
+
+## 6. Kesalahan: dua angka untuk hal yang sama
+
+Berapa banyak penduduk yang tinggal di Sleman? Empat angka dari tiga pembuat (ledger L32):
+
+| Sumber | Penduduk | Yang dihitungnya |
+|---|---|---|
+| Data kependudukan (Dukcapil) DIY, 2025 | 1.129.730 | penduduk yang terdaftar dengan alamat di sebuah desa di Sleman |
+| BPS, 2025 | 1.135.500 | perkiraan BPS untuk 2025, per kecamatan |
+| BPS, pertengahan 2026 | 1.190.030 | proyeksi BPS dari sensus 2020, satu tahun kemudian |
+| WorldPop, 2025 | 1.193.216 | sebuah model yang memperkirakan jumlah penduduk di setiap sel berukuran sekitar 100 m |
+
+Selisih antara angka terendah dan tertinggi adalah 63.486 jiwa, hampir dua kali jumlah penduduk seluruh kecamatan
+Cangkringan, yaitu 32.681 menurut data kependudukan (ledger L15). Tidak satu pun dari keempatnya salah. Keempatnya
+menghitung hal yang berbeda, untuk tahun yang berbeda, dengan metode yang berbeda. Seorang mahasiswa yang tinggal di
+Depok tetapi terdaftar di rumahnya di kabupaten lain dapat terhitung oleh model tempat tinggal penduduk, tetapi tidak
+oleh data kependudukan Sleman.
+
+Kedua angka BPS berasal dari **satu buku**, *Statistik Daerah Kabupaten Sleman 2026*: 1.135,50 ribu dalam sebuah
+tabel di halaman 16, 1.190,03 ribu dalam sebuah tabel di halaman 40. Buku yang sama juga memberikan luas Sleman dua
+kali: 574,82 km² di satu halaman dan 573,75 km² di halaman lain, yang merupakan angka BIG (ledger L32). Tidak ada yang
+salah cetak. Tabel-tabel itu berasal dari sumber dan tahun yang berbeda, dan masing-masing menyebutkannya di bawah
+tabel, dalam baris yang diawali dengan *Sumber*. Bacalah baris itu sebelum Anda menyalin sebuah angka.
+
+Kesalahannya adalah mengambil angka tanpa sumbernya, atau mencampur sumber dalam satu peta: penduduk satu desa dari
+data kependudukan, penduduk desa tetangganya dari WorldPop. **Tulis sumber dan tanggal di samping setiap angka**,
+seperti yang dilakukan bagian 3 untuk layer, dan pakai satu sumber untuk satu peta. Bab 7 memakai data kependudukan,
+karena hanya sumber itu yang memiliki angka untuk setiap desa.
+
+## 7. OpenStreetMap untuk tempat mana pun: overpass turbo
+
+OpenStreetMap memiliki data untuk seluruh Indonesia, yang dibuat oleh relawan. Anda dapat mengunduh pulau-pulau
+secara utuh (file untuk Pulau Jawa saja berukuran 900 MB, ledger L21), tetapi untuk satu kabupaten ada cara yang lebih
+cepat: **overpass turbo**, sebuah halaman web yang meminta kepada Overpass API hanya fitur yang Anda inginkan, hanya di
+wilayah Anda. Anda tidak memerlukan akun maupun plugin.
+
+Sebagai contoh, ambil sekolah-sekolah di kecamatan Depok:
+
+1. Buka [overpass-turbo.eu](https://overpass-turbo.eu/) di peramban web Anda.
+2. Klik **Wizard** di bagian atas.
+3. Ketik `amenity=school in "Depok, Sleman"` lalu klik **build and run query**. Pertahankan tanda kutipnya: tanpa
+   tanda kutip, wizard tidak memahami nama tempat yang mengandung koma (ledger L30).
+4. Tunggu sampai peta menampilkan lingkaran-lingkaran, lalu klik kaca pembesar di sebelah kiri peta
+   (**zoom to data**). Peta bergeser ke Depok, di sebelah utara kota Yogyakarta.
+
+![overpass turbo setelah query wizard untuk sekolah-sekolah di Depok. Data peta dan tile peta © OpenStreetMap contributors.](images/03-overpass-turbo.png){fig-alt="Halaman web overpass turbo. Di bagian atas ada tombol Run, Share, Export, Wizard, Style, Save, Load, Settings dan Help. Di bawahnya query yang ditulis oleh wizard, diawali dengan komentar tentang pencarian amenity=school in Depok, Sleman. Di bawahnya lagi peta jalan di sebelah utara Yogyakarta dengan banyak lingkaran kecil di Depok dan sekitarnya. Di sudut kanan bawah tercantum jumlahnya: loaded nodes 18, ways 60."}
+
+Query itu menemukan 78 sekolah pada 14 Desember 2026: 18 digambar sebagai titik dan 60 sebagai garis batas
+halamannya (ledger L30). Jumlah di sudut kanan bawah peta Anda mungkin sedikit berbeda, karena relawan menyunting
+OpenStreetMap setiap hari.
+
+Sekarang bawa datanya ke QGIS:
+
+5. Klik **Export**, dan di bawah **Data**, klik **download** di samping **GeoJSON**. Peramban Anda menyimpan sebuah
+   file yang berakhiran `.geojson`. Pindahkan file itu ke `atlas-sleman/data`.
+6. Di QGIS, pilih **Layer > Add Layer > Add Vector Layer…**, klik tombol bertitik tiga di samping
+   **Vector Dataset(s)**, pilih file itu, lalu klik **Add**.
+
+QGIS menampilkan jendela **Select Items to Add** (ledger L31). Satu file GeoJSON dapat mencampur titik dan poligon,
+tetapi satu layer QGIS hanya menyimpan satu jenis bentuk (Bab 2), sehingga QGIS menawarkan satu layer untuk setiap
+jenis.
+
+![Select Items to Add: GeoJSON dari overpass turbo berisi titik dan poligon, dan menjadi dua layer.](images/03-add-geojson.png){fig-alt="Jendela Select Items to Add dengan sebuah kotak pencarian dan tabel dua baris, keduanya terpilih: Point dan Polygon, masing-masing dengan sebuah angka dalam kurung. Di bawahnya tombol Select All, Deselect All, bagian Options yang terlipat, dan tombol Add Layers dan Cancel."}
+
+7. Biarkan kedua baris terpilih, lalu klik **Add Layers**. Tutup Data Source Manager.
+
+Dua layer muncul: sekolah yang digambar sebagai titik dan sekolah yang digambar sebagai area. Gunakan
+**Show Feature Count** untuk memeriksa bahwa jumlah keduanya sama dengan angka pada peta overpass turbo.
+
+**Lihat dulu sebelum lanjut.** Bandingkan dengan data contoh. Bab 13 menunjukkan cara menghitung titik di dalam
+area; untuk sekarang, terima saja hitungan kami: `facilities` berisi 72 sekolah di dalam kecamatan Depok versi BIG
+(ledger L30), sedikit lebih kecil daripada jumlah yang ditemukan overpass turbo. Keduanya memakai batas Depok yang berbeda
+(overpass turbo memakai batas yang digambar di OpenStreetMap, data contoh memakai batas dari BIG) dan tanggal yang
+berbeda. Berdekatan, tetapi tidak sama: itulah yang diberikan oleh dua sumber yang jujur.
+
+Data yang Anda ambil adalah © OpenStreetMap contributors, di bawah ODbL: pencantuman sumber yang sama seperti di
+bagian 5. Overpass API adalah layanan gratis yang dijalankan oleh relawan. Layanan ini meminta paling banyak sekitar
+10.000 permintaan sehari (ledger L30); seseorang yang mengklik **Run** tidak akan pernah mendekati angka itu.
+
+Agar proyek tetap rapi, hapus lagi kedua layer sekolah itu (klik kanan, **Remove Layer…**) dan hapus file
+`.geojson` dari `data`. Atlas dilanjutkan dengan `facilities`.
+
+## 8. Raster untuk wilayah lain: tile
+
+Raster global seperti data ketinggian dan tutupan lahan terlalu besar untuk diunduh secara utuh. Raster itu tersedia
+dalam bentuk tile (petak), dan nama setiap tile menunjukkan letaknya: nama itu menyebut **sudut barat daya** tile
+tersebut (ledger L28).
+
+| Raster | Tile untuk Sleman | Mencakup | Ukuran tile |
+|---|---|---|---|
+| Copernicus DEM, 30 m | `Copernicus_DSM_COG_10_S08_00_E110_00_DEM` | 110° sampai 111° BT, 7° sampai 8° LS | 1° kali 1° |
+| ESA WorldCover 2021, 10 m | `ESA_WorldCover_10m_2021_v200_S09E108_Map` | 108° sampai 111° BT, 6° sampai 9° LS | 3° kali 3° |
+
+`S08 E110` berarti: tile itu dimulai pada 8° lintang selatan dan 110° bujur timur, dan membentang 1° ke utara dan 1°
+ke timur dari situ. Sleman, yang terletak sekitar 7,5° sampai 7,8° lintang selatan dan 110,2° sampai 110,5° bujur
+timur, berada di dalamnya.
+
+Untuk menemukan tile kabupaten lain, baca koordinat bagian barat dayanya dari bilah status QGIS (Bab 1), bulatkan
+**ke bawah** ke derajat utuh ke arah selatan dan barat, lalu cari nama itu. Di belahan selatan, "ke bawah" berarti
+lebih jauh ke selatan: 7,3° LS menjadi S08, bukan S07.
+
+WorldPop tidak memakai tile: WorldPop menyediakan satu file per negara, 169 MB untuk Indonesia (ledger L17).
+
+## Checkpoint
+
+Anda siap untuk Bab 4 bila semua hal ini benar:
+
+1. Anda dapat menjawab lima pertanyaan di bagian 1 untuk `sleman_dem`, dari tabel di bagian 4.
+2. Halaman **Information** dari `desa` menampilkan title Anda di **Identification**, dan halaman **Metadata**
+   menampilkan sebuah lisensi di bawah **Access**.
+3. Anda sudah mengambil sekolah-sekolah di Depok dari overpass turbo, dan QGIS menambahkannya sebagai dua layer: titik
+   dan poligon.
+4. Anda dapat menjelaskan dalam satu kalimat mengapa data kependudukan, BPS dan WorldPop memberikan angka yang berbeda
+   untuk penduduk Sleman, dan apa yang disampaikan baris *Sumber* di bawah tabel BPS.
+5. Anda dapat menyebutkan tile Copernicus DEM untuk sebuah tempat di 8,2° LS dan 112,6° BT: `S09 E112`.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Wizard menampilkan "Sorry, this search cannot be understood" | Nama tempat yang mengandung koma atau spasi tanpa tanda kutip | Beri tanda kutip pada nama tempat: `amenity=school in "Depok, Sleman"` |
+| Peta overpass turbo menampilkan tempat lain, tanpa lingkaran | Tampilan peta tidak bergeser, atau wizard mungkin menemukan tempat lain dengan nama yang sama | Klik **zoom to data**; bila lingkaran-lingkarannya berada di tempat yang salah, tulis kabupatennya setelah nama tempat, seperti di atas |
+| overpass turbo menampilkan pesan galat, atau lama tidak menampilkan apa-apa | Server Overpass sedang sibuk | Tunggu beberapa menit lalu klik **Run** sekali; jangan mengkliknya berulang-ulang |
+| GeoJSON hanya terbuka sebagai satu layer | File itu hanya berisi satu jenis bentuk | Tidak ada yang salah |
+| Anda tidak dapat menemukan siapa pembuat sebuah file, atau lisensinya | File itu disalin tanpa sumbernya | Tanyakan kepada orang yang memberikannya kepada Anda; bila tidak ada yang tahu, jangan menerbitkan apa pun dengan file itu |
+
+## Selanjutnya
+
+Anda sudah mengetahui dari mana data berasal dan untuk apa data itu boleh dipakai. Bagian II membahas pertanyaan
+yang dibiarkan terbuka oleh baris kelima tabel di bagian 1: dalam sistem koordinat apa data disimpan, dan mengapa hal
+itu penting untuk setiap jarak dan luas yang Anda ukur.

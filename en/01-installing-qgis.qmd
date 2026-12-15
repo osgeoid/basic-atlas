@@ -1,0 +1,273 @@
+---
+title: "Chapter 1: Installing QGIS and the QGIS window"
+glance:
+  build: "a working QGIS, a first map on the screen, and a user profile of your own for this tutorial"
+  needs: "a computer with Windows, macOS or Linux, and an internet connection for the download"
+  time: "about 30 minutes, plus the download"
+  level: "beginner; no experience with maps or GIS needed"
+---
+
+# Chapter 1: Installing QGIS and the QGIS window
+
+QGIS is a free and open source program for making maps and working with geographic data. In this tutorial you use it
+to build an atlas of Kabupaten Sleman, one chapter at a time. This first chapter has no data of Sleman yet. You
+install QGIS, put a first map on the screen, and learn the parts of the window.
+
+The chapter also shows the first mistake of almost every beginner: a panel or a toolbar disappears, and the window
+no longer looks like the pictures. You will hide everything on purpose, and bring it back.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- choose between the latest release and the long term release of QGIS, and say which one you have;
+- install QGIS on your computer;
+- name the parts of the QGIS window;
+- bring back a panel or a toolbar that has disappeared;
+- make a user profile, and say why QGIS has no Indonesian menus in this version.
+
+## 1. Choose a version
+
+QGIS offers two versions at any time (ledger L1):
+
+| Version | On 14 December 2026 | For whom |
+|---|---|---|
+| Latest release | QGIS 4.4.0 'Auckland', released on 20 November 2026 | people who want the newest tools |
+| Long term release (LTR) | QGIS 3.44.16 'Solothurn' | people who need the same program for a year, for example an office or a course |
+
+A new version comes out about every four months, and every third one becomes the long term release. QGIS 4.4 is the
+next one: the long term package changes from 3.44 to 4.4 on 26 March 2027 (ledger L2).
+
+**This tutorial uses QGIS 4.4.** All steps and pictures were made with QGIS 4.4.0 on Windows 11. Install 4.4, or a
+later 4.4.x. Read the version number as three parts: in 4.4.0, the first two (4.4) say which tools and menus you
+have, and the last one counts the repairs.
+
+### The mistake: mixed versions
+
+In a class, some people install QGIS 3.44 because the website calls it the stable choice, and others install 4.4.
+Then the pictures in the tutorial fit one half of the room and not the other. QGIS 4 is not QGIS 3 with a new
+number: it is built on a new base (Qt6), and plugins made for QGIS 3 work in QGIS 4 only after their authors have
+adapted them (ledger L4). The two versions also keep their settings in separate folders, so a toolbar you moved in
+one version has not moved in the other (ledger L6).
+
+Before a class or a team starts, agree on one version, and let everyone check it in **Help > About** (section 8).
+
+## 2. Install QGIS
+
+Go to [qgis.org/download](https://qgis.org/download/). The page offers these installers (ledger L3):
+
+| System | What to download | Notes |
+|---|---|---|
+| Windows | the standalone installer, a file named like `QGIS-OSGeo4W-4.4.0-1.msi` | the simple choice: one file, one version. 64-bit only |
+| Windows | the OSGeo4W network installer | for people who want several versions side by side, or updates that download only what changed |
+| macOS | one `.dmg` file, for Intel and Apple silicon | open it and follow its instructions |
+| Linux | packages for Debian, Ubuntu, Fedora, openSUSE, Arch and others, or Flatpak | follow the commands on the page for your system |
+
+On the download page, choose the **latest release** (4.4), not the long term release.
+
+On Windows with the standalone installer:
+
+1. Download the `.msi` file. The installation guide gives its size as about 0.5 GiB for an earlier version (ledger
+   L3), so use a good connection.
+2. Double-click the file, accept the licence, keep the folder it proposes, and click **Install**.
+3. When it has finished, open the Start menu and look for **QGIS 4.4**. Start **QGIS Desktop**.
+
+The installer also brings GDAL and GRASS GIS, two other open source programs. You will not open them yourself: QGIS
+uses their tools from its own window, and they come up in the later chapters.
+
+There is no QGIS for phones. The download page points to separate apps, QField and Mergin Maps, for taking a QGIS
+project into the field (ledger L3). This tutorial does not use them.
+
+The author's QGIS was installed with the OSGeo4W network installer. The steps for the standalone installer above
+follow the QGIS installation guide and were not run again for this chapter.
+
+## 3. The first start
+
+![QGIS 4.4 at its first start, with a new user profile. The news is switched off in this picture.](images/01-first-start.png){fig-alt="The QGIS window. Below the menus and two rows of buttons, a yellow bar says that the DB Manager plugin is no longer installed. The middle of the window shows a dark welcome page with the QGIS logo, a box that asks whether to enable the news feed, and two templates on the right: New Empty Project and OpenStreetMap Basemap. On the left are two panels, Browser and Layers."}
+
+At the first start QGIS shows a welcome page in the middle of the window. Three things on it ask for a decision:
+
+1. **The yellow bar about DB Manager.** DB Manager was a part of QGIS until version 4.4 and is now a separate plugin
+   (ledger L4). This tutorial uses no plugins, so close the bar with the **x** on its right. Do not click
+   **Install Now**.
+2. **Latest news.** The left side of the page shows news of the QGIS project, loaded from the internet. The
+   **News** switch above it turns the news off; the page then looks like the picture, and offers
+   **Enable news feed** to turn it on again. It is your choice; the tutorial does not need it.
+3. **Templates.** Click **New Empty Project**. The welcome page goes away and leaves an empty white area: the map,
+   with nothing on it yet.
+
+## 4. Put a first map on the screen
+
+An empty window is hard to explore. QGIS carries a small map of the world inside its installation, and a hidden
+shortcut to open it:
+
+1. Find the box labelled **Coordinate** at the bottom of the window.
+2. Click in the box, type `world`, and press Enter.
+
+A layer named **World Map** appears in the **Layers** panel on the left, and the countries of the world are drawn in
+the middle (ledger L9). Now try the mouse on the map:
+
+- **Turn the mouse wheel** to zoom in and out. QGIS zooms towards the place under the mouse pointer.
+- **Hold the left button and drag** to move the map. This works while the hand button (**Pan Map**) is the active
+  tool in the toolbar, which it is at the start.
+- **Hold the mouse wheel down and drag** to move the map with any tool active.
+- To see the whole world again, choose **View > Zoom Full**.
+
+Zoom to Indonesia, so that your window looks like the picture in the next section.
+
+## 5. The parts of the window
+
+![The QGIS window with the World Map layer, zoomed to Indonesia. The numbers are explained below. Map data: Natural Earth, as included in QGIS.](images/01-window.png){fig-alt="The QGIS window with eight numbered marks. 1 on the row of menus at the top. 2 on the two rows of buttons below it. 3 on the Browser panel at the upper left. 4 on the Layers panel at the lower left, which lists one layer, World Map. 5 on the map in the middle, which shows Indonesia and its neighbours in pale grey. 6 on the Processing Toolbox panel on the right, a list of tool groups. 7 next to the search box at the lower left. 8 on the bar along the bottom."}
+
+| | Part | What it is for |
+|---|---|---|
+| 1 | **Menu bar** | every command of QGIS, sorted in menus. When this tutorial writes **View > Zoom Full**, it means: open the **View** menu and choose **Zoom Full** |
+| 2 | **Toolbars** | buttons for the commands you use most. Hold the mouse still over a button and its name appears |
+| 3 | **Browser** panel | the files and folders of your computer, and connections to data on the internet. You drag data from here onto the map |
+| 4 | **Layers** panel | the layers of your map. A layer higher in the list is drawn on top of the ones below. The tick box shows or hides a layer |
+| 5 | **Map** | the map itself. The manual calls it the map view; many people say map canvas |
+| 6 | **Processing Toolbox** panel | the tools that calculate something: several hundred of them, with a search box at the top. It is closed at the first start; open it with **Processing > Toolbox** |
+| 7 | **Locator** | a search box for everything: type part of the name of a tool, a layer or a setting. The shortcut is Ctrl+K |
+| 8 | **Status bar** | where you are on the map, and at which scale |
+
+The manual of QGIS uses the same names (ledger L7). Learn them now: when you search for help, these are the words
+to use.
+
+### The status bar
+
+![The right half of the status bar. The letters are explained below.](images/01-status-bar.png){fig-alt="A strip from the bottom of the QGIS window with seven lettered marks above it: a on the Coordinate box, b on the Scale box, which shows 1 to 25 million, c on the Magnifier box at 100 percent, d on the Rotation box at 0 degrees, e on a ticked box named Render, f on a button that says EPSG 4326, and g on a speech bubble button."}
+
+| | Part | What it shows |
+|---|---|---|
+| a | **Coordinate** | the position of the mouse pointer on the map. Move the mouse over the map and watch the two numbers change |
+| b | **Scale** | how much smaller the map on the screen is than the real world. 1:25,000,000 means 1 cm on the screen is 250 km on the ground |
+| c | **Magnifier** | makes everything larger without changing the scale. Leave it at 100% |
+| d | **Rotation** | turns the map. Leave it at 0, so that north is up |
+| e | **Render** | when you remove the tick, QGIS stops drawing the map. Leave it ticked |
+| f | **EPSG:4326** | the coordinate reference system of the project, as a code. Chapter 4 explains what this means; for now, remember where the button is |
+| g | **Messages** | opens the log of messages. When something fails, the reason is often written here |
+
+**Look before moving on.** Move the mouse over Yogyakarta, on the south coast in the middle of Java. The
+**Coordinate** box shows two numbers close to `110.4` and `-7.8`. The first is the longitude, in degrees east of
+Greenwich. The second is the latitude: it is negative because Yogyakarta lies south of the equator. If your numbers
+are far from these, the pointer is over another island.
+
+## 6. Panels and toolbars
+
+A **panel** is a small window inside the QGIS window, such as **Layers**. A **toolbar** is a row of buttons. QGIS 4.4
+has 18 panels and 20 toolbars, and shows only some of them at the start (ledger L8).
+
+- **To open or close a panel:** choose **View > Panels**, and click its name. A tick marks the open ones.
+- **To show or hide a toolbar:** choose **View > Toolbars**, and click its name.
+- **A faster way to both lists:** click with the right mouse button on an empty place in a toolbar.
+- **To move a panel:** drag it by its title. It becomes a loose window; drag it to an edge of the QGIS window and it
+  fits itself in again. Two panels dropped on the same place become two tabs.
+- **To close a panel:** click the **x** at the right of its title.
+
+Try it: close the **Browser** panel with its **x**, then bring it back with **View > Panels > Browser**.
+
+### The mistake: everything has disappeared
+
+Press **Ctrl+Shift+Tab**.
+
+![The same window after Ctrl+Shift+Tab: only the map is left.](images/01-map-only.png){fig-alt="The QGIS window with only the map of Indonesia and its neighbours. There are no menus, no buttons, no panels and no status bar."}
+
+The menus, the toolbars, the panels and the status bar are all gone. This happens by accident, because the keys are
+close to Alt+Tab and Ctrl+Tab, which people use all day. It looks as if QGIS is broken, and since the menus are gone
+too, there seems to be no way back.
+
+Nothing is broken. You switched on a view named **Toggle Map Only**. Press **Ctrl+Shift+Tab** again, and everything
+returns. Three shortcuts do this kind of thing, and each one is undone by pressing it again (ledger L8):
+
+| Shortcut | Name in the **View** menu | What it hides |
+|---|---|---|
+| Ctrl+Tab | **Toggle Panel Visibility** | all panels |
+| Ctrl+Shift+Tab | **Toggle Map Only** | panels, toolbars, menus and status bar |
+| F11 | **Toggle Full Screen Mode** | the title bar of the window and the Windows taskbar |
+
+When a part of the window is missing, look for it in this order:
+
+1. Press Ctrl+Shift+Tab, and Ctrl+Tab, once each. If the window gets worse, press the same keys again.
+2. One panel is missing: **View > Panels**. One toolbar is missing: **View > Toolbars**.
+3. A panel is open but you cannot see it: it may be a loose window outside the screen, or a tab behind another
+   panel. Close it in **View > Panels** and open it again.
+4. If the window is still wrong, make a new user profile (next section). A new profile starts with the window of
+   the first start.
+
+The manual also describes a complete reset of the settings, with the **Reset** button on the **System** tab of
+**Settings > Options** (ledger L7). We did not try it on QGIS 4.4 for this tutorial, and a new profile is the gentler
+way: it leaves your old settings where they are.
+
+## 7. A user profile for this tutorial
+
+QGIS remembers how you arranged the window, your settings and your plugins in a **user profile**. A new installation
+has one profile, named `default` (ledger L6). You can have several, and each one is a separate QGIS as far as
+settings go.
+
+Make one for this tutorial. Your window then looks like the pictures in every chapter, and nothing you change here
+touches the profile you may use for other work.
+
+1. Choose **Settings > User Profiles > New Profile…**.
+2. Type the name `atlas` and click **OK**.
+3. A second QGIS window opens with the new profile. It shows the welcome page of the first start again. Close the
+   first window.
+4. In the new window, close the yellow bar, click **New Empty Project**, and type `world` in the **Coordinate** box
+   as before.
+
+The name of the active profile is shown in **Settings > User Profiles**. The same menu has
+**Open Active Profile Folder**, which opens the folder where the profile is stored. On Windows that is
+`AppData\Roaming\QGIS\QGIS4\profiles\atlas` in your home folder (ledger L6). Look at it once, so you know that a
+profile is nothing more than a folder. Do not change files in it by hand.
+
+### The language of the menus
+
+QGIS can show its menus in many languages. The setting is in **Settings > Options**, on the **General** page, in the
+group **Override System Locale**.
+
+![The General page of Settings > Options. The first group, Override System Locale, sets the language of the menus and the format of numbers.](images/01-options-general.png){fig-alt="The Options window of QGIS. A list of pages on the left, with General selected. On the right, a ticked group named Override System Locale with two lists: User interface translation, set to American English, and Locale for numbers, date and currency formats, set to English United States. Below them is a sample line with a date, an amount of money and two numbers."}
+
+The QGIS 4.4.0 we installed offers 39 languages, and **Bahasa Indonesia is not one of them** (ledger L5). The
+translation project of QGIS showed Indonesian at 23% when we looked. For this reason the tutorial, also in its
+Indonesian edition, writes every menu, button and tool name in English, exactly as you see it on the screen.
+
+Look at the second list in the group, **Locale (numbers, date and currency formats)**. It decides whether QGIS writes
+one and a half as `1.5` or as `1,5`. Leave it as it is for now. It matters in Chapter 7, when you open tables from
+BPS that use a decimal comma.
+
+## 8. Check your version
+
+Choose **Help > About**. The first lines give the version of QGIS, for example `4.4.0-Auckland`, and the versions of
+the libraries inside it. When you ask for help in a forum or report a problem, copy these lines into your message:
+it is the first thing people will ask.
+
+## Checkpoint
+
+You are ready for Chapter 2 when all four are true:
+
+1. **Help > About** shows a QGIS version that starts with `4.4`.
+2. **Settings > User Profiles** shows a tick at `atlas`.
+3. In the **Layers** panel, click **World Map** with the right mouse button and choose **Show Feature Count**. The
+   name changes to **World Map [240]**: the layer has 240 countries and territories (ledger L9).
+4. You pressed Ctrl+Shift+Tab, saw the window empty itself, and brought everything back.
+
+If the count in step 3 is not 240, you have another version of QGIS, with another version of this map. That is fine
+for this chapter. Check the version in step 1 again before you go on, because later chapters name menus and tools
+as they are in 4.4.
+
+You do not need to save anything. Close QGIS, and choose not to save when it asks about the unsaved project.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The menus, toolbars and panels are all gone | **Toggle Map Only** was switched on by Ctrl+Shift+Tab | Press Ctrl+Shift+Tab again |
+| The panels are gone, the menus are still there | **Toggle Panel Visibility** was switched on by Ctrl+Tab | Press Ctrl+Tab again, or choose **View > Toggle Panel Visibility** |
+| One panel is missing, for example **Layers** | It was closed with its **x** | **View > Panels**, and click its name |
+| Typing `world` does nothing | The text was typed in the **Locator** box at the lower left, not in the **Coordinate** box | Click in the box right of the word **Coordinate**, type `world`, press Enter |
+| The map is white after zooming | You zoomed into the sea, or far away from the data | **View > Zoom Full** |
+| The window is dark with light text | Your computer is set to a dark theme, and QGIS follows it | Nothing is wrong; the buttons are in the same places as in the pictures |
+| The menus are in another language than English | QGIS follows the language of your computer when it has that translation | **Settings > Options > General > Override System Locale**: tick the group, choose **American English**, restart QGIS |
+| The pictures do not match and **Help > About** shows 3.44 | The long term release was installed | Install 4.4 from the download page; both versions can stay on the computer |
+
+## What comes next
+
+QGIS is installed, and you know your way around its window. In Chapter 2 you open the first data of Sleman, learn the
+difference between vector and raster data, and save a project that still opens after you move its folder.

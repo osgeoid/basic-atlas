@@ -1,0 +1,221 @@
+---
+title: "Chapter 6: Attribute tables"
+glance:
+  build: "a tidy view of the desa table, the population table of 2025 with real numbers, and a field with the number of men per 100 women in every desa"
+  needs: "the project `atlas-sleman` of Chapter 5, and `sleman_population_2025.csv` from `sample-data/`"
+  time: "about 45 minutes"
+  level: "beginner"
+---
+
+# Chapter 6: Attribute tables
+
+Every vector layer has two halves: the shapes you see on the map, and a table with one row for every shape. Parts I
+and II were about the shapes. This chapter opens the table: how to read it, sort it, filter it, and add to it. On the
+way you meet the most common mistake with tables in any software: numbers stored as text.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- open the attribute table of a layer, and choose which columns it shows;
+- read the type of every field;
+- sort a table, and filter it with an expression;
+- recognize numbers stored as text, and change their type with Refactor fields;
+- switch on edit mode, calculate a new field, and save the edits.
+
+**Before running** this chapter, open the project `atlas.qgz`, and copy `sleman_population_2025.csv` from
+`sample-data/` into `atlas-sleman/data`. The table holds the number of people in every desa of Sleman in 2025, from
+the civil registry, as published on the geoportal of the Special Region of Yogyakarta (ledger L15).
+
+## 1. Open the table
+
+Click `desa` in the **Layers** panel and choose **Layer > Open Attribute Table** (F6).
+
+![The attribute table of desa: one row for each of the 86 desa, one column for each of the 28 fields.](images/06-table.png){fig-alt="The Attribute Table window. A toolbar of small buttons at the top; below it a table with the columns fid, NAMOBJ, FCODE, REMARK, METADATA and SRS_ID, and more cut off at the right. The rows begin with Balecatur, Ambarketawang, Banyuraden. At the bottom left a button Show All Features."}
+
+One row is one desa; one column is one **field**. The table of `desa` has 86 rows and 28 fields (ledger L45).
+
+Click any row number at the left edge: the row is selected, and its desa is highlighted on the map. Table and map are
+two views of the same features. To clear the selection, click **Deselect all features from the layer** in the toolbar
+of the table, or press Ctrl+Shift+A (ledger L45).
+
+### Keep the columns you need
+
+28 columns do not fit on a screen. Most of them you will rarely read. Hide the rest:
+
+1. Click **Organize Columns** in the toolbar of the table.
+2. Untick every field, then tick only `KDEPUM`, `WADMKD`, `WADMKC`, `LUASWH`, `Status` and `TIPADM`.
+3. Drag `KDEPUM` to the top of the list, then `WADMKD` below it, and so on, in the order above.
+4. Click **OK**.
+
+The fields are still in the file; only this view of the table changes, and the project remembers it.
+
+| Field | Holds |
+|---|---|
+| `KDEPUM` | the code of the desa, from Kemendagri, e.g. `34.04.07.2001` |
+| `WADMKD` | the name of the desa |
+| `WADMKC` | the name of its kecamatan |
+| `LUASWH` | its area on the ellipsoid, in km² (Chapter 5) |
+| `Status` | whether its boundary is agreed or still indicative (Chapter 3) |
+| `TIPADM` | the type of unit; 1 for all 86 (ledger L45) |
+
+## 2. The type of a field
+
+Every field has one **type**, and every value in it follows that type. Open **Layer > Layer Properties…** and click
+the page **Fields**.
+
+![Layer Properties > Fields: the type of each field. LUASWH is a decimal number; the codes are text.](images/06-fields.png){fig-alt="The Fields page of Layer Properties for desa: a table with the columns Id, Name, Alias, Type, Type name, Length, Precision. fid is Integer (64 bit); NAMOBJ, FCODE, REMARK, METADATA, SRS_ID and the code fields KDBBPS to KDPPUM are Text (string); LUASWH is Decimal (double); TIPADM is Integer (32 bit); WADMKC and WADMKD are Text (string)."}
+
+The icon before each name gives the type at a glance: `abc` for text, `123` for whole numbers, `1.2` for decimal
+numbers. In `desa`, `LUASWH`, `SHAPE_Length` and `SHAPE_Area` are decimal numbers, `fid` and `TIPADM` whole numbers,
+and the other 23 fields text (ledger L45).
+
+The codes are text on purpose. `34.04.07.2001` has dots, and codes from other sources may begin with a zero, which a
+number would drop (Chapter 7). A code names a place; you never add two codes together. **Numbers you calculate with are numbers; codes are text.**
+
+Close the window with **Cancel**.
+
+## 3. Sort and filter
+
+**Sort.** Click the header `LUASWH`. The table sorts from the smallest desa up: Minomartani in Ngaglik, 1.54 km². Click
+again to sort from the largest down: Purwobinangun in Pakem, 15.75 km² (ledger L45).
+
+![The table with six columns, sorted by LUASWH: Minomartani is the smallest desa.](images/06-sorted.png){fig-alt="The attribute table showing only the columns KDEPUM, WADMKD, WADMKC, LUASWH, Status and TIPADM, with a small arrow on the LUASWH header. The first rows are Minomartani, Ngaglik, 1.538; Sidomulyo, Godean, 2.734; Sumberrejo, Tempel, 2.972."}
+
+**Filter.** Show only the desa of one kecamatan:
+
+1. Click **Show All Features** at the bottom left of the table, and choose **Advanced Filter (Expression)**.
+2. In the expression box, type `"WADMKC" = 'Depok'`.
+3. Click **OK**.
+
+Three rows remain: Caturtunggal, Condongcatur and Maguwoharjo (ledger L45). The map still shows all 86 desa; the
+filter changes only the table.
+
+![The table filtered by "WADMKC" = 'Depok': three desa.](images/06-filtered.png){fig-alt="The attribute table with three rows: 34.04.07.2003 Condongcatur, Depok, 8.586, Batas Indikatif; 34.04.07.2001 Caturtunggal, Depok, 10.368, Hasil Kesepakatan; 34.04.07.2002 Maguwoharjo, Depok, 13.199, Hasil Kesepakatan."}
+
+Two rules of expressions, both seen here:
+
+- **Double quotes name a field, single quotes hold text.** `"WADMKC"` is the field; `'Depok'` is the word.
+- **Text is compared exactly.** `"WADMKC" = 'depok'`, with a small d, finds no desa at all (ledger L45). Nor would
+  `'Depok '` with a space at the end.
+
+To see all rows again, click the filter button and choose **Show All Features**.
+
+## 4. Add the population table
+
+Drag `sleman_population_2025.csv` from the **Browser** panel (`atlas-sleman/data`) into the **Layers** panel. It
+appears with a table icon and no shape: it is a table without geometry. Open its attribute table.
+
+| Field | Holds |
+|---|---|
+| `kode_wil` | the code of the desa, the same codes as `KDEPUM` |
+| `kal_kel` | the name of the desa (kalurahan or kelurahan) |
+| `kec_kapn` | the name of the kecamatan (kapanewon) |
+| `l`, `p` | men (*laki-laki*) and women (*perempuan*) |
+| `jml` | all people (*jumlah*); `l` + `p` |
+
+Together the 86 desa count 559,395 men and 570,335 women, 1,129,730 people (ledger L46).
+
+## 5. The mistake: numbers stored as text
+
+Which desa has the most people? Click the header `jml` twice, to sort from the largest down.
+
+![The population table sorted by jml from the top: Purwobinangun with 9838 comes first. The numbers stand at the left of their cells, like text.](images/06-text-sorted.png){fig-alt="The attribute table of sleman_population_2025 sorted by jml, the arrow pointing down. First rows: Purwobinangun, Pakem, 4879, 4959, 9838; Umbulmartani, Ngemplak, 9833; Sidoagung, Godean, 9802; Bangunkerto, Turi, 9690; Donokerto 9662; Margodadi 9637. All numbers are aligned to the left of their cells."}
+
+The table says Purwobinangun, with 9,838 people. It is wrong. The most populous desa, Condongcatur, with 44,649 people,
+stands at row 37 of 86 (ledger L46).
+
+The cause: QGIS read every column of the file as **text** (ledger L46). Text is sorted like words in a dictionary, one
+character at a time, and `9` comes after `4`, so `9838` comes before `44649`. Two signs give it away:
+
+- the numbers stand at the **left** of their cells, as text does; real numbers stand at the right;
+- the Fields page of the layer properties says Text (string) for `l`, `p` and `jml`.
+
+A CSV file stores no types, only characters. When QGIS opens one as a plain file, GDAL reads it, and GDAL guesses no
+types unless it is told to (its CSV option `AUTODETECT_TYPE` is `NO` by default, ledger L46). Chapter 7 opens CSV
+files another way, which looks at the values first.
+
+Sorting is the harmless symptom. Text cannot be added up or put on a scale, and a sum, an average or a map in
+graduated colours (Chapter 9) all need numbers.
+
+### Fix it: Refactor fields
+
+1. Choose **Processing > Toolbox**. In the search box of the **Processing Toolbox** panel, type `refactor`.
+2. Double-click **Refactor fields** (group **Vector table**).
+3. **Input layer**: `sleman_population_2025`.
+4. In **Fields mapping**, for each of `l`, `p` and `jml`, click its **Type** cell and choose **Integer (32 bit)**.
+5. Leave `kode_wil`, `kal_kel` and `kec_kapn` as **Text (string)**. The codes are text (section 2).
+6. **Refactored**: click the three dots, choose **Save to File…**, go to `atlas-sleman/data`, and type
+   `population_2025.gpkg`.
+7. Click **Run**, and when it is done, **Close**.
+
+![Refactor fields: one row for each field. l, p and jml are set to Integer (32 bit); the codes and names stay text.](images/06-refactor.png){fig-alt="The Refactor fields window. Input layer sleman_population_2025. The Fields mapping table has six rows: kode_wil, kal_kel and kec_kapn with type Text (string); l, p and jml with type Integer (32 bit). On the right a help text: This algorithm allows editing the structure of the attributes table of a vector layer. At the bottom the buttons Run and Close."}
+
+The tool does not change the CSV file. It writes a new file and adds it to the project as `population_2025`, the
+name of the file (a setting of Processing, on by default, ledger L47). Open its
+attribute table and sort `jml` from the largest down again.
+
+![The fixed table: jml holds whole numbers, aligned to the right, and Condongcatur comes first.](images/06-number-sorted.png){fig-alt="The attribute table of population_2025 sorted by jml from the top: Condongcatur, Depok, 22080, 22569, 44649; Caturtunggal 44573; Purwomartani 38563; Maguwoharjo 38121; Sinduadi 35427. The numbers are aligned to the right of their cells."}
+
+Condongcatur 44,649, Caturtunggal 44,573, Purwomartani 38,563, Maguwoharjo 38,121 (ledger L47). The numbers now stand
+at the right, and the codes kept their dots: `34.04.07.2003`.
+
+Remove `sleman_population_2025` from the project (right-click, **Remove Layer…**). Keep the CSV file in `data`: it is
+the original, and the GeoPackage is made from it.
+
+**Look before moving on.** When you open a table, check the types before you trust a sort, a sum or a map. Numbers
+at the left of their cells are text.
+
+## 6. Edit mode and a new field
+
+The number of men per 100 women, the *sex ratio*, is a figure BPS reports for every kabupaten (ledger L48). Add it as a real
+field, stored in the file:
+
+1. Open the attribute table of `population_2025`.
+2. Click **Open field calculator** (Ctrl+I).
+3. Leave **Create virtual field** unticked. **Output field name**: `rasio_jk`. **Output field type**: **Decimal number
+   (real)**.
+4. Expression: `"l" * 100 / "p"`. The **Preview** shows 99.6166… for the first desa, Balecatur (ledger L48).
+5. Click **OK**.
+
+QGIS has switched the layer into **edit mode**: the pencil button **Toggle editing mode** at the top left of the table
+is pressed, and the new column is filled. Nothing is in the file yet.
+
+6. Click **Save edits** (the disk button), or press Ctrl+S.
+7. Click the pencil to leave edit mode.
+
+Sort by `rasio_jk`: from 93.0 in Pakembinangun to 102.4 in Wonokerto. For Sleman as a whole the ratio is 98.1: 559,395
+men for 570,335 women. The BPS book on Sleman gives 98.09 for 2025, from its own count (ledger L48).
+
+Two things to know about the field calculator:
+
+- `/` divides with decimals: `"l" / "p"` is 0.9962 for Balecatur. `//` divides without remainder and gives 0
+  (ledger L48). Use `/`.
+- The type of the new field matters as much as the expression. An Integer field cannot hold the decimals of 99.6,
+  nor a ratio below 1 (Chapter 5).
+
+While a layer is in edit mode, nothing is written to the file until you save the edits. If you made a mistake, click
+the pencil and do not save the changes when QGIS asks. Save the project.
+
+## Checkpoint
+
+You are ready for Chapter 7 when all of these are true:
+
+1. The attribute table of `desa` shows the six columns of section 1.
+2. You can find the smallest and the largest desa by area by sorting.
+3. `data/population_2025.gpkg` exists; in it, `l`, `p` and `jml` are whole numbers, and `kode_wil` is text.
+4. Sorted by `jml`, the first desa is Condongcatur.
+5. `population_2025` has the field `rasio_jk`, and the layer is not in edit mode.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| A sort puts 9838 above 44649 | The numbers are stored as text | Refactor fields, section 5 |
+| A filter finds nothing | Small and capital letters, a space, or single quotes around the field name | Compare the text exactly; field names in double quotes |
+| The new field is empty after closing QGIS | The edits were not saved | Click **Save edits** before leaving edit mode |
+| Codes lost their leading zero or their dots | A code field was set to a number type | Keep codes as Text (string) |
+| The table shows fewer rows than the layer has | A filter is on | **Show All Features** at the bottom left |
+
+## What comes next
+
+The population is now in a table with numbers, and the desa are on the map. Chapter 7 brings them together: a join
+on the codes of the desa, with the traps of tables from BPS on the way.

@@ -1,0 +1,187 @@
+---
+title: "Bab 10: Label, aturan, dan peta dasar"
+glance:
+  build: "nama kecamatan di peta kepadatan, jalan yang digambar menurut kelas dan skala, serta dua peta dasar dari web, masing-masing dengan atribusinya"
+  needs: "proyek `atlas-sleman` dari Bab 9, dan koneksi internet untuk bagian 3"
+  time: "sekitar 50 menit"
+  level: "pemula"
+translated-from: ddf1265652e8
+---
+
+# Bab 10: Label, aturan, dan peta dasar
+
+Peta kepadatan dari Bab 9 sudah berwarna, tetapi pembaca tidak dapat mengetahui kecamatan mana yang mana. Bab ini
+menambahkan hal-hal yang mengubah sebuah gambar menjadi peta yang dapat dibaca orang lain: nama, jalan yang digambar
+menurut tingkat kepentingannya, dan peta dasar di bawahnya. Masing-masing harus melayani data, bukan bersaing
+dengannya, dan peta dasar dari web datang dengan ketentuan yang wajib Anda patuhi.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- memberi label pada sebuah layer, dengan buffer yang membuat teks tetap terbaca di atas warna apa pun;
+- menggambar satu layer dengan beberapa aturan, masing-masing dengan simbol dan rentang skalanya sendiri;
+- menambahkan peta dasar dari tile XYZ dan dari layanan peta ArcGIS REST;
+- membuka layer yang disajikan lewat web sebagai fitur;
+- mencantumkan atribusi peta dasar sesuai permintaan penyedianya.
+
+**Sebelum menjalankan** bab ini, buka proyek `atlas.qgz`. Proyek ini berisi `desa` dengan warna bergradasi (Bab 9),
+`kecamatan` tanpa isian dengan garis tepi gelap di atasnya, dan `roads` dari `sleman_osm.gpkg` (Bab 2).
+
+## 1. Label yang tidak menutupi data
+
+1. Buka properti `kecamatan` dan klik halaman **Labels**.
+2. Ubah **No Labels** menjadi **Single Labels**.
+3. **Value**: `WADMKC`.
+4. Di tab **Text**: **Size** 9, **Style** Bold, **Color** abu-abu gelap.
+5. Di tab **Buffer**: centang **Draw text buffer**, **Size** 1, **Color** putih.
+6. Klik **OK**.
+
+![Halaman Labels dari kecamatan: label tunggal dari WADMKC.](images/10-label-page.png){fig-alt="Halaman Labels pada Layer Properties dari kecamatan, diatur ke Single Labels dengan Value WADMKC. Sebuah strip pratinjau menampilkan teks Lorem Ipsum. Di bawahnya ada daftar tab, Text, Formatting, Buffer, Mask, Background, Shadow, Callouts, Placement dan Rendering, serta tab Text dengan Font Segoe UI, Style Bold, Size 9, Color gelap dan Opacity 100%."}
+
+![Nama kecamatan di atas peta kepadatan. Buffer putih membuat setiap nama tetap terbaca di kelas terang maupun gelap.](images/10-labels.png){fig-alt="Peta kepadatan Sleman dengan kecamatan bergaris tepi abu-abu gelap dan berlabel abu-abu gelap tebal dengan halo putih tipis: Turi, Pakem, Cangkringan, Tempel, Sleman, Ngaglik, Ngemplak, Minggir, Seyegan, Mlati, Kalasan, Moyudan, Godean, Depok, Gamping, Berbah, Prambanan."}
+
+Buffer adalah halo tipis berwarna latar di sekeliling setiap huruf. Tanpanya, teks gelap menghilang di
+kelas yang paling gelap; dengannya, nama tetap terbaca di kelas mana pun.
+
+Aturan label yang menjaga data tetap di depan:
+
+- **Beri label hanya pada unit yang lebih besar.** 17 nama kecamatan muat; 86 nama desa pada skala ini akan menutupi
+  peta, dan secara bawaan QGIS tidak menampilkan label yang akan bertumpuk dengan label lain.
+- **Kecil dan tenang.** Warna wilayahlah pesannya; nama hanya membantu pembaca mengenali tempat.
+- **Nama yang muncul hanya saat diperbesar.** Di halaman **Labels**, tab **Rendering**, centang **Scale dependent
+  visibility** dan atur rentangnya. Lakukan ini untuk desa: beri label `desa` dengan `WADMKD`, dan biarkan label hanya
+  tampil pada skala lebih dekat dari 1:50.000.
+
+## 2. Aturan: satu layer, beberapa simbol
+
+`roads` berisi 36.130 garis, dari jalan arteri utama sampai 32.553 jalan permukiman (ledger L61). Jika semuanya
+digambar sama, hasilnya hanya noda abu-abu pada skala kabupaten. Gambarlah menurut kelas, dan sembunyikan jalan kecil
+sampai pembaca memperbesar tampilan.
+
+1. Tampilkan `roads`, dan sembunyikan `desa` untuk sementara. Buka properti `roads`, halaman **Symbology**.
+2. Ubah **Single Symbol** menjadi **Rule-based**.
+3. Klik tanda plus hijau untuk menambah aturan. **Label**: `Main roads`. **Filter**:
+   `"highway" IN ('trunk', 'trunk_link', 'primary', 'primary_link')`. Klik simbolnya, lalu pilih garis merah tua,
+   lebar 0,9 mm. Klik **OK**.
+4. Tambahkan aturan kedua, `Secondary and tertiary`:
+   `"highway" IN ('secondary', 'secondary_link', 'tertiary', 'tertiary_link')`, oranye, 0,6 mm.
+5. Tambahkan aturan ketiga, `Small roads`: `"highway" IN ('residential', 'unclassified')`, abu-abu, 0,25 mm. Di
+   jendela yang sama, centang **Scale range** dan atur **Minimum (exclusive)** ke 1:25.000.
+6. Jika daftar masih berisi aturan lama tanpa filter, pilih aturan itu lalu klik tanda minus merah. Klik **OK**.
+
+![Halaman Symbology berbasis aturan dari roads: tiga aturan, yang terakhir hanya dari 1:25.000 ke arah lebih dekat.](images/10-rules-page.png){fig-alt="Halaman Symbology dari roads diatur ke Rule-based. Tiga aturan dengan simbol garisnya: Main roads, aturan highway IN trunk...; Secondary and tertiary, aturan highway IN secondary...; Small roads, aturan highway IN residential..., Min. Scale 1:25000. Di bawah daftar ada tombol plus hijau, minus, pensil dan sigma."}
+
+::: {layout-ncol=1}
+![Seluruh Sleman, pada sekitar 1:159.000: hanya jalan utama, sekunder dan tersier.](images/10-roads-far.png){fig-alt="Peta Sleman hanya dengan garis tepi kecamatan dan jalan: jalan arteri dan jalan primer merah tebal yang memancar dari selatan, dan jaringan jalan sekunder dan tersier berwarna oranye. Tidak ada jalan permukiman."}
+
+![Depok, pada sekitar 1:13.900: jalan kecil muncul, berwarna abu-abu tipis, di bawah jalan utama.](images/10-roads-near.png){fig-alt="Tampilan dekat Depok: kisi rapat jalan permukiman abu-abu tipis, dilintasi jalan sekunder oranye dan jalan utama merah tebal, di antaranya jalan lingkar yang membentang dari timur ke barat dan jalan lurus yang mengarah ke timur laut."}
+:::
+
+Pada skala seluruh kabupaten peta menampilkan jaringan jalan; dekat Depok jalan-jalan kecil muncul (ledger L61).
+Skala di bilah status memberi tahu Anda sedang berada di sisi mana dari 1:25.000.
+
+Aturan adalah ekspresi, seperti di Bab 6: sebuah fitur mengambil simbol dari setiap aturan yang cocok dengannya. Jalan
+dengan kelas yang tidak disebut oleh aturan mana pun, misalnya jalan setapak, sama sekali tidak digambar. Kolom
+**Count** di halaman ini, yang diisi oleh tombol Σ, memberi tahu berapa banyak fitur yang tertangkap oleh setiap
+aturan.
+
+## 3. Peta dasar dari web
+
+Peta dasar adalah peta yang tidak Anda buat: jalan, nama tempat dan daratan, digambar oleh orang lain dan diambil
+lewat internet saat Anda melihatnya. Ada dua jenis yang umum.
+
+### Tile XYZ: OpenStreetMap
+
+1. Di panel **Browser**, klik kanan **XYZ Tiles** dan pilih **New Connection…**.
+2. **Name**: `OpenStreetMap`. **URL**: `https://tile.openstreetmap.org/{z}/{x}/{y}.png`.
+3. Klik **OK**. Klik dua kali entri baru di bawah **XYZ Tiles** untuk menambahkannya sebagai layer.
+4. Seret ke bagian paling bawah panel **Layers**. Sembunyikan `desa` dan `roads`, lalu perbesar ke Depok.
+
+Jika **XYZ Tiles** sudah memiliki entri OpenStreetMap, gunakan entri itu.
+
+![Tile OpenStreetMap di bawah garis tepi kecamatan di Depok. Peta dasar: OpenStreetMap dan para kontributornya, openstreetmap.org/copyright.](images/10-osm.png){fig-alt="Tampilan dekat Depok di OpenStreetMap: jalan-jalan dengan nama, jalan lingkar Jalan Ringroad Utara berwarna merah muda, Jalan Kaliurang dan Jalan Affandi berwarna oranye, Universitas Gadjah Mada di barat daya, simbol rumah sakit di timur. Garis tepi kecamatan yang gelap dan label Mlati, Depok, Ngaglik dan Ngemplak berada di atasnya."}
+
+Tile adalah gambar persegi kecil, dipotong untuk setiap tingkat zoom dalam EPSG:3857, Web Mercator (Bab 4). QGIS
+mengambil tile yang Anda lihat, lalu memproyeksikannya ulang ke CRS proyek.
+
+Server tile OpenStreetMap dijalankan oleh relawan. Kebijakannya meminta atribusi yang terlihat, dan melarang
+pengunduhan massal serta penggunaan offline (ledger L62): lihatlah petanya, jangan mengunduhnya secara massal.
+
+### Layanan peta ArcGIS REST: Rupabumi Indonesia dari BIG
+
+BIG menyajikan peta dasar topografinya, *Rupabumi Indonesia*, sebagai layanan peta (ledger L63).
+
+1. Di **Browser**, klik kanan **ArcGIS REST Servers** dan pilih **New Connection…**.
+2. **Name**: `BIG`. **URL**: `https://geoservices.big.go.id/rbi/rest/services`. Klik **OK**.
+3. Buka **BIG**, lalu folder **BASEMAP**, dan klik dua kali **Rupabumi_Indonesia**.
+4. Seret ke bagian paling bawah panel **Layers**, dan sembunyikan `OpenStreetMap`.
+
+![Peta Rupabumi Indonesia dari BIG pada tampilan yang sama. Peta dasar © Badan Informasi Geospasial.](images/10-rbi.png){fig-alt="Tampilan Depok yang sama pada peta Rupabumi dari BIG: kawasan permukiman berwarna cokelat, sawah dengan arsiran biru, lahan terbuka hijau, sungai berwarna biru, bangunan sebagai blok abu-abu kecil, serta simbol masjid, gereja, sekolah dan kantor. Garis tepi dan label kecamatan berada di atasnya."}
+
+Jalan yang sama, peta yang berbeda: Rupabumi menampilkan penggunaan lahan, bangunan dan simbol-simbol peta topografi
+nasional.
+
+BIG juga menyediakan peta ini sebagai WMS, standar terbuka untuk layanan peta, tetapi 891 layer-nya berada dalam
+grup-grup yang tidak memiliki nama sendiri, sehingga WMS tidak dapat menyerahkan peta itu kepada Anda sebagai satu
+layer (ledger L63). Layanan REST bisa. Dengan penyedia lain, WMS mungkin cara yang lebih sederhana: **Layer > Add
+Layer > Add WMS/WMTS Layer…** bekerja seperti langkah-langkah di atas.
+
+### Fitur lewat web
+
+Sebuah layanan juga dapat mengirim fitur, bukan gambar. Tabel penduduk di Bab 6 berasal dari layanan semacam itu, di
+geoportal Daerah Istimewa Yogyakarta (ledger L15, L64). Tambahkan koneksi ArcGIS REST kedua dengan URL
+`https://geoportal.jogjaprov.go.id/server/rest/services`, buka folder **DISPERINDAG**, dan klik dua kali
+**DIY_34_DPMKKPS_PENDUDUK_PERKALURAHAN_2025_AR**: 438 kalurahan di seluruh provinsi, 86 di antaranya di Sleman,
+sebagai layer vektor dengan tabel atribut (ledger L64). Hapus lagi layer itu: atlas bekerja dari salinannya sendiri di
+`data`, yang tidak berubah ketika layanannya berubah.
+
+## 4. Kesalahan: peta dasar tanpa atribusinya
+
+Peta dengan OpenStreetMap atau BIG di bawahnya menampilkan hasil kerja mereka. Ketentuannya meminta Anda menyatakan
+hal itu, di peta atau di sampingnya. Tidak mencantumkannya adalah kesalahan; menyalin atribusi yang keliru adalah
+kesalahan yang lebih halus.
+
+Lihat layer `OpenStreetMap` di QGIS: **Layer Properties > Metadata**, tab **Access**. Hak-haknya menyebut "Base map
+and data from OpenStreetMap and OpenStreetMap Foundation (CC-BY-SA)" (ledger L62). OpenStreetMap sendiri menyatakan
+hal lain: datanya berada di bawah Open Database License, dan Anda harus mencantumkan OpenStreetMap dan para
+kontributornya; CC BY-SA hanya mencakup dokumentasinya (ledger L62). Teks yang menyertai sebuah layer mungkin sudah
+usang. **Ambil atribusi dari penyedianya**, bukan dari perangkat lunaknya.
+
+Atribusi untuk bab ini:
+
+| Peta dasar | Atribusi |
+|---|---|
+| Tile OpenStreetMap | OpenStreetMap dan para kontributornya, dengan tautan ke <https://www.openstreetmap.org/copyright> |
+| Rupabumi Indonesia | © Badan Informasi Geospasial (ledger L63) |
+
+Bab 15 menaruh atribusi di halaman cetak. Sampai saat itu, tuliskan atribusi di keterangan setiap gambar yang Anda
+bagikan, seperti yang dilakukan bab ini.
+
+Sembunyikan atau hapus peta dasar yang tidak Anda inginkan, tampilkan `desa` lagi, dan simpan proyek.
+
+**Lihat dulu sebelum lanjut.** Peta dasar tidak boleh mengalahkan data. Jika warna Anda bersaing dengan warna peta
+dasar, buat peta dasar lebih terang (**Layer Properties > Transparency**), atau pilih peta dasar yang lebih tenang.
+
+## Checkpoint
+
+Anda siap untuk Bagian V jika semua hal berikut benar:
+
+1. Nama kecamatan tampil di peta dengan buffer putih.
+2. `roads` memiliki tiga aturan, dan jalan kecil hanya muncul ketika skala lebih dekat dari 1:25.000.
+3. **Browser** memiliki koneksi XYZ ke OpenStreetMap dan koneksi ArcGIS REST ke BIG, dan keduanya tergambar di peta.
+4. Anda dapat menuliskan atribusi untuk setiap peta dasar, dan menjelaskan mengapa atribusi di metadata layer
+   OpenStreetMap bukan yang harus disalin.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Label hilang untuk sebagian fitur | Label itu bertabrakan dengan label lain, dan QGIS tidak menampilkannya | Lebih sedikit label, teks lebih kecil, atau skala lebih besar |
+| Tidak ada jalan kecil sama sekali | Skala lebih jauh dari 1:25.000 | Perbesar tampilan; periksa skala di bilah status |
+| Sebagian jalan tidak tergambar | Nilai `highway`-nya tidak cocok dengan aturan mana pun | Tambahkan aturan, atau aturan **ELSE** untuk semua sisanya |
+| Peta dasar tetap kosong atau abu-abu | Tidak ada internet, atau layanannya sedang mati | Periksa koneksi; coba lagi nanti |
+| Peta dasar menutupi data | Peta dasar berada di atas data di panel **Layers** | Seret ke bagian paling bawah |
+
+## Selanjutnya
+
+Bagian IV selesai: data sudah ditampilkan, diberi nama dan diletakkan di atas peta dasar. Bagian V membuat data baru:
+Bab 11 menempatkan peta Belanda hasil pindaian tahun 1944 di atas peta modern Sleman.

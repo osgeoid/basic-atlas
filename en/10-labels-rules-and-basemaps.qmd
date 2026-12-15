@@ -1,0 +1,181 @@
+---
+title: "Chapter 10: Labels, rules and basemaps"
+glance:
+  build: "kecamatan names on the density map, roads drawn by class and by scale, and two basemaps from the web, each with its credit"
+  needs: "the project `atlas-sleman` of Chapter 9, and an internet connection for section 3"
+  time: "about 50 minutes"
+  level: "beginner"
+---
+
+# Chapter 10: Labels, rules and basemaps
+
+The density map of Chapter 9 has colours, but a reader cannot tell which kecamatan is which. This chapter adds what
+turns a picture into a map someone else can read: names, roads drawn by importance, and a basemap underneath. Each
+must serve the data, not compete with it, and a basemap from the web comes with terms you must keep.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- label a layer, with a buffer that keeps the text readable on any colour;
+- draw one layer with several rules, each with its own symbol and its own range of scales;
+- add a basemap from XYZ tiles and from an ArcGIS REST map service;
+- open a layer served over the web as features;
+- credit a basemap as its provider asks.
+
+**Before running** this chapter, open the project `atlas.qgz`. The project holds `desa` in graduated colours
+(Chapter 9), `kecamatan` with no fill and a dark outline above it, and `roads` from `sleman_osm.gpkg` (Chapter 2).
+
+## 1. Labels that do not hide the data
+
+1. Open the properties of `kecamatan` and click the page **Labels**.
+2. Change **No Labels** to **Single Labels**.
+3. **Value**: `WADMKC`.
+4. In the tab **Text**: **Size** 9, **Style** Bold, **Color** a dark grey.
+5. In the tab **Buffer**: tick **Draw text buffer**, **Size** 1, **Color** white.
+6. Click **OK**.
+
+![The Labels page of kecamatan: single labels from WADMKC.](images/10-label-page.png){fig-alt="The Labels page of the Layer Properties of kecamatan, set to Single Labels with Value WADMKC. A preview strip shows the text Lorem Ipsum. Below it a list of tabs, Text, Formatting, Buffer, Mask, Background, Shadow, Callouts, Placement and Rendering, and the Text tab with Font Segoe UI, Style Bold, Size 9, Color dark and Opacity 100%."}
+
+![Kecamatan names over the density map. The white buffer keeps each name readable on light and dark classes.](images/10-labels.png){fig-alt="The density map of Sleman with the kecamatan outlined in dark grey and labelled in bold dark grey with a thin white halo: Turi, Pakem, Cangkringan, Tempel, Sleman, Ngaglik, Ngemplak, Minggir, Seyegan, Mlati, Kalasan, Moyudan, Godean, Depok, Gamping, Berbah, Prambanan."}
+
+The buffer is a thin halo in the colour of the background around each letter. Without it, dark text vanishes on the
+darkest class; with it, the name stays readable on any class.
+
+Label rules that keep the data in front:
+
+- **Label the larger unit only.** 17 kecamatan names fit; 86 desa names at this scale would cover the map, and QGIS
+  by default leaves out labels that would overlap others.
+- **Small and quiet.** The colour of the areas is the message; the names only orient the reader.
+- **Names that appear only when zoomed in.** On the page **Labels**, tab **Rendering**, tick **Scale dependent
+  visibility** and set a range. Do this for the desa: label `desa` with `WADMKD`, and let the labels show only closer
+  than 1:50,000.
+
+## 2. Rules: one layer, several symbols
+
+`roads` holds 36,130 lines, from trunk roads to 32,553 residential streets (ledger L61). Drawn all alike, they are a
+grey smear at the scale of the kabupaten. Draw them by class, and hide the small ones until the reader zooms in.
+
+1. Make `roads` visible, and hide `desa` for now. Open the properties of `roads`, page **Symbology**.
+2. Change **Single Symbol** to **Rule-based**.
+3. Click the green plus to add a rule. **Label**: `Main roads`. **Filter**:
+   `"highway" IN ('trunk', 'trunk_link', 'primary', 'primary_link')`. Click the symbol, and choose a dark red line,
+   width 0.9 mm. Click **OK**.
+4. Add a second rule, `Secondary and tertiary`:
+   `"highway" IN ('secondary', 'secondary_link', 'tertiary', 'tertiary_link')`, orange, 0.6 mm.
+5. Add a third, `Small roads`: `"highway" IN ('residential', 'unclassified')`, grey, 0.25 mm. In the same window,
+   tick **Scale range** and set the **Minimum (exclusive)** to 1:25,000.
+6. If the list holds an older rule without a filter, select it and click the red minus. Click **OK**.
+
+![The rule-based Symbology page of roads: three rules, the last one only from 1:25,000 inwards.](images/10-rules-page.png){fig-alt="The Symbology page of roads set to Rule-based. Three rules with their line symbols: Main roads, rule highway IN trunk...; Secondary and tertiary, rule highway IN secondary...; Small roads, rule highway IN residential..., Min. Scale 1:25000. Below the list buttons with a green plus, a minus, a pencil and a sigma."}
+
+::: {layout-ncol=1}
+![The whole of Sleman, at about 1:159,000: only main, secondary and tertiary roads.](images/10-roads-far.png){fig-alt="The map of Sleman with kecamatan outlines and roads only: thick red trunk and primary roads radiating from the south, and a network of orange secondary and tertiary roads. No residential streets."}
+
+![Depok, at about 1:13,900: the small roads appear, in thin grey, under the main roads.](images/10-roads-near.png){fig-alt="A close view of Depok: a dense grid of thin grey residential streets, crossed by orange secondary roads and by thick red main roads, among them a ring road running east to west and a straight road running north-east."}
+:::
+
+At the scale of the whole kabupaten the map shows the road network; close to Depok the streets appear (ledger L61).
+The scale in the status bar tells you which side of 1:25,000 you are on.
+
+A rule is an expression, as in Chapter 6: a feature takes the symbol of every rule it matches. A road of a class no
+rule names, a footpath for example, is not drawn at all. The column **Count** of the page, filled by the Σ button,
+tells you how many features each rule catches.
+
+## 3. Basemaps from the web
+
+A basemap is a map you do not make: streets, place names and land, drawn by someone else and fetched over the
+internet while you look. Two kinds are common.
+
+### XYZ tiles: OpenStreetMap
+
+1. In the **Browser** panel, right-click **XYZ Tiles** and choose **New Connection…**.
+2. **Name**: `OpenStreetMap`. **URL**: `https://tile.openstreetmap.org/{z}/{x}/{y}.png`.
+3. Click **OK**. Double-click the new entry under **XYZ Tiles** to add it as a layer.
+4. Drag it to the bottom of the **Layers** panel. Hide `desa` and `roads`, and zoom in to Depok.
+
+If **XYZ Tiles** already lists an OpenStreetMap entry, use that one.
+
+![OpenStreetMap tiles under the kecamatan outlines in Depok. Basemap: OpenStreetMap and its contributors, openstreetmap.org/copyright.](images/10-osm.png){fig-alt="A close view of Depok on OpenStreetMap: streets with names, the ring road Jalan Ringroad Utara in pink, Jalan Kaliurang and Jalan Affandi in orange, Universitas Gadjah Mada in the south-west, hospital symbols in the east. The dark kecamatan outlines and the labels Mlati, Depok, Ngaglik and Ngemplak lie on top."}
+
+Tiles are small square pictures, cut for every zoom level in EPSG:3857, Web Mercator (Chapter 4). QGIS fetches the
+ones you see, and reprojects them to the project.
+
+The tile server of OpenStreetMap is run by volunteers. Its policy asks for a visible credit, and forbids bulk
+downloading and offline use (ledger L62): look at the map, do not harvest it.
+
+### An ArcGIS REST map service: Rupabumi Indonesia of BIG
+
+BIG serves its topographic base map, *Rupabumi Indonesia*, as a map service (ledger L63).
+
+1. In the **Browser**, right-click **ArcGIS REST Servers** and choose **New Connection…**.
+2. **Name**: `BIG`. **URL**: `https://geoservices.big.go.id/rbi/rest/services`. Click **OK**.
+3. Expand **BIG**, then the folder **BASEMAP**, and double-click **Rupabumi_Indonesia**.
+4. Drag it to the bottom of the **Layers** panel, and hide `OpenStreetMap`.
+
+![The Rupabumi Indonesia map of BIG in the same view. Basemap © Badan Informasi Geospasial.](images/10-rbi.png){fig-alt="The same view of Depok on the Rupabumi map of BIG: settlement areas in brown, rice fields with blue hatching, green open land, rivers in blue, buildings as small grey blocks, and symbols for mosques, churches, schools and offices. The kecamatan outlines and labels lie on top."}
+
+The same streets, another map: Rupabumi shows land use, buildings and the symbols of the national topographic map.
+
+BIG also offers this map as a WMS, the open standard for map services, but its 891 layers sit in groups that have no
+name of their own, so the WMS cannot hand you the map as one layer (ledger L63). The REST service can. With another
+provider, a WMS may be the simpler way: **Layer > Add Layer > Add WMS/WMTS Layer…** works like the steps above.
+
+### Features over the web
+
+A service can also send features, not pictures. The population table of Chapter 6 came from such a service, on the
+geoportal of the Special Region of Yogyakarta (ledger L15, L64). Add a second ArcGIS REST connection with the URL
+`https://geoportal.jogjaprov.go.id/server/rest/services`, open the folder **DISPERINDAG**, and double-click
+**DIY_34_DPMKKPS_PENDUDUK_PERKALURAHAN_2025_AR**: 438 kalurahan of the whole province, 86 of them in Sleman, as a
+vector layer with an attribute table (ledger L64). Remove it again: the atlas works from its own copy in `data`, which
+does not change when the service does.
+
+## 4. The mistake: a basemap without its credit
+
+A map with OpenStreetMap or BIG underneath shows their work. The terms ask you to say so, on the map or next to it.
+Leaving it out is the mistake; copying the wrong credit is the subtler one.
+
+Look at the layer `OpenStreetMap` in QGIS: **Layer Properties > Metadata**, tab **Access**. Its rights say "Base map and data from
+OpenStreetMap and OpenStreetMap Foundation (CC-BY-SA)" (ledger L62). OpenStreetMap itself says something else: its
+data are under the Open Database License, and you must credit OpenStreetMap and its contributors; CC BY-SA covers
+only its documentation (ledger L62). The text that comes with a layer may be old. **Take the credit from the
+provider**, not from the software.
+
+Credits for this chapter:
+
+| Basemap | Credit |
+|---|---|
+| OpenStreetMap tiles | OpenStreetMap and its contributors, with a link to <https://www.openstreetmap.org/copyright> |
+| Rupabumi Indonesia | © Badan Informasi Geospasial (ledger L63) |
+
+Chapter 15 puts the credit on the printed page. Until then, write it in the caption of every picture you share, as
+this chapter does.
+
+Hide or remove the basemaps you do not want, show `desa` again, and save the project.
+
+**Look before moving on.** A basemap must not outshout the data. If your colours compete with the colours of the
+basemap, make the basemap lighter (**Layer Properties > Transparency**), or choose a quieter one.
+
+## Checkpoint
+
+You are ready for Part V when all of these are true:
+
+1. The kecamatan names show on the map with a white buffer.
+2. `roads` has three rules, and the small roads appear only when the scale is closer than 1:25,000.
+3. The **Browser** has an XYZ connection to OpenStreetMap and an ArcGIS REST connection to BIG, and both draw in the
+   map.
+4. You can write the credit for each basemap, and say why the one in the metadata of the OpenStreetMap layer is not
+   the one to copy.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| Labels missing for some features | They collide with other labels, and QGIS leaves them out | Fewer labels, smaller text, or a larger scale |
+| No small roads at all | The scale is farther out than 1:25,000 | Zoom in; check the scale in the status bar |
+| Some roads are not drawn | Their `highway` value matches no rule | Add a rule, or an **ELSE** rule for all others |
+| The basemap stays blank or grey | No internet, or the service is down | Check the connection; try again later |
+| The basemap hides the data | It is above the data in the **Layers** panel | Drag it to the bottom |
+
+## What comes next
+
+Part IV is done: the data are shown, named and placed on a basemap. Part V makes new data: Chapter 11 places a scanned
+Dutch map of 1944 on the modern map of Sleman.

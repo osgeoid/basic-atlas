@@ -1,0 +1,224 @@
+---
+title: "Bab 11: Georeferensi peta lama"
+glance:
+  build: "lembar peta Jogjakarta tahun 1944 yang ditempatkan di atas peta modern Sleman, dengan sembilan titik kontrol dan residu yang dapat Anda baca"
+  needs: "proyek `atlas-sleman` dari Bab 10, dan file `jogjakarta_1944.jpg` dari `sample-data`"
+  time: "sekitar 60 menit"
+  level: "pemula"
+translated-from: 332b577c2c1f
+---
+
+# Bab 11: Georeferensi peta lama
+
+Peta hasil pindaian hanyalah sebuah gambar. Pikselnya memiliki baris dan kolom, tetapi tidak memiliki tempat di Bumi.
+**Georeferensi** memberinya tempat: Anda mengklik titik-titik pada pindaian, memberi tahu QGIS di mana setiap titik
+berada, dan QGIS menghitung cara membengkokkan gambar itu ke atas peta. Hasilnya dapat diletakkan di bawah desa masa
+kini, untuk melihat seperti apa Sleman sebelum kota tumbuh ke dalamnya.
+
+Peta yang digunakan di sini adalah lembar *Jogjakarta* dari U.S. Army Map Service, direvisi pada 1944 dan disalin dari
+peta Belanda tahun 1941 (ledger L20). Peta ini berada di domain publik.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- membaca grid dan catatan grid di tepi lembar peta;
+- mendefinisikan CRS yang tidak ada dalam register EPSG;
+- menempatkan titik kontrol di Georeferencer, dan mengetikkan koordinatnya;
+- memilih transformasi, dan membaca residu setiap titik;
+- menemukan titik yang salah ketik dari residunya.
+
+**Sebelum menjalankan** bab ini, salin `jogjakarta_1944.jpg` dari `sample-data` ke `atlas-sleman/data`, lalu buka
+proyek `atlas.qgz`. CRS proyek adalah SRGI2013 / UTM zone 49S, EPSG:9489 (Bab 5).
+
+## 1. Baca lembar peta sebelum menyentuhnya
+
+Buka `jogjakarta_1944.jpg` di penampil gambar dan lihat tepi-tepinya sebelum Anda membuka QGIS. Semua yang Anda
+butuhkan tercetak di sana.
+
+![Sudut barat daya lembar peta. Label-labelnya milik garis grid merah: 584000 m timur, 419000 m utara.](images/11-grid-corner.png){fig-alt="Sudut barat daya lembar peta. Di kiri, berwarna merah, 419000 m. N. di samping garis grid horizontal; di sepanjang bawah, berwarna merah, 584000 m. E. di bawah tepi kiri, lalu 85 dan 86 di bawah garis grid berikutnya. Peta menampilkan sawah dengan arsiran biru, desa berwarna hijau dan jalan berwarna merah."}
+
+Garis-garis merah tipis yang melintasi peta adalah **grid**, satu garis setiap 1000 m. Angka lengkapnya hanya
+dicetak di sudut-sudut: `584000 m. E.` dan `419000 m. N.`. Di antaranya, hanya kilometernya yang dicetak, sehingga
+`85` berarti 585000 m ke timur. Lembar ini membentang dari 584000 sampai 602000 m timur dan dari 419000 sampai 436000
+m utara (ledger L65).
+
+![Catatan grid di tepi lembar: arti angka-angka grid merah.](images/11-grid-note.png){fig-alt="Teks merah di tepi lembar peta: N. E. I., Southern Zone Grid (Red). Projection: Lambert Conical Orthomorphic. Spheroid: Bessel. Origin: 8 degrees S and 110 degrees E. False Co-ordinates of Origin: 550,000 meters East, 400,000 meters North. Scale Factor: .9997."}
+
+Catatan grid menjelaskan bagaimana angka-angka itu dibuat: proyeksi Lambert conformal conic ("orthomorphic" adalah
+istilah lama untuk conformal) pada elipsoid Bessel, berpusat di 8° LS dan 110° BT. **Grid N.E.I. Southern Zone** milik
+Hindia Belanda ini tidak ada dalam register EPSG: register itu memiliki satu zona Hindia Belanda, tetapi berupa
+Mercator, bukan grid Lambert ini (ledger L65). Jadi Anda mendefinisikannya sendiri.
+
+## 2. Beri tahu QGIS tentang grid ini
+
+1. **Settings > Custom Projections…** membuka halaman **User Defined CRS** di jendela opsi.
+2. Klik tanda plus hijau.
+3. **Name**: `NEI Southern Zone (Batavia)`.
+4. **Format**: **Proj String**.
+5. **Parameters**, dalam satu baris:
+
+   ```
+   +proj=lcc +lat_1=-8 +lat_0=-8 +lon_0=110 +k_0=0.9997 +x_0=550000 +y_0=400000 +ellps=bessel +towgs84=-377,681,-50,0,0,0,0 +units=m +no_defs
+   ```
+
+6. Klik **Validate**, lalu **OK**.
+
+![Halaman User Defined CRS dengan grid lembar peta.](images/11-custom-crs.png){fig-alt="Halaman User Defined CRS pada opsi QGIS, di bawah CRS and Transforms. Sebuah daftar dengan satu entri, NEI Southern Zone (Batavia), dan parameternya. Di bawahnya field Name, Format diatur ke Proj String, dan kotak Parameters berisi teks +proj=lcc +lat_1=-8 +lat_0=-8 +lon_0=110 +k_0=0.9997 +x_0=550000 +y_0=400000 +ellps=bessel +towgs84=-377,681,-50,0,0,0,0 +units=m +no_defs, dengan tombol Validate."}
+
+Setiap bagian teks itu berasal dari catatan grid:
+
+| Teks | Catatan grid |
+|---|---|
+| `+proj=lcc +lat_1=-8 +lat_0=-8` | Lambert conical orthomorphic, titik asal 8° LS |
+| `+lon_0=110` | titik asal 110° BT |
+| `+k_0=0.9997` | faktor skala .9997 |
+| `+x_0=550000 +y_0=400000` | koordinat semu (false co-ordinates) 550.000 m timur, 400.000 m utara |
+| `+ellps=bessel` | sferoid Bessel |
+
+Satu bagian tidak ada di lembar peta. Catatan itu menyebut elipsoidnya, bukan **datum**-nya: di mana elipsoid itu
+diletakkan pada Bumi. Untuk Jawa, register EPSG memiliki datum Belanda **Batavia** (EPSG:4211), pada elipsoid Bessel,
+untuk digunakan di Jawa, Laut Jawa dan Sumatra bagian barat. `+towgs84=-377,681,-50` adalah pergeseran dari Batavia ke
+WGS 84 yang diberikan EPSG untuk daratan Bali, Jawa dan Sumatra bagian barat, EPSG:8452, dengan akurasi 6 m
+(ledger L66). Mengasumsikan Batavia adalah pilihan kita, bukan sesuatu yang dinyatakan lembar peta; bagian 5 menunjukkan
+seberapa baik pilihan itu bekerja.
+
+QGIS menyebut Proj string sebagai format lama (legacy) dan menyarankan WKT. Untuk grid seperti ini Proj string lebih
+pendek, dan menampilkan setiap bagian definisi dengan jelas.
+
+## 3. Titik kontrol
+
+**Titik kontrol** (GCP, ground control point) menghubungkan satu piksel pindaian dengan satu tempat di peta.
+Perpotongan garis grid adalah titik kontrol yang ideal: Anda mengetahui koordinatnya dengan tepat, dari label-labelnya.
+
+1. **Layer > Georeferencer…**.
+2. Di Georeferencer, **File > Open Raster…**, lalu pilih `data/jogjakarta_1944.jpg`.
+3. Perbesar ke perpotongan garis grid 590 dan 434, di bagian barat laut peta.
+4. **Edit > Add GCP Point**, lalu klik tepat di perpotongan itu.
+5. Di **Enter Map Coordinates**, ketik **X / East** `590000` dan **Y / North** `434000`. Pilih
+   `NEI Southern Zone (Batavia)` sebagai CRS. Klik **OK**.
+
+![Koordinat titik kontrol pertama, dalam grid lembar peta.](images/11-coordinates.png){fig-alt="Dialog Enter Map Coordinates: X / East 590000, Y / North 434000, CRS USER:100000 - NEI Southern Zone (Batavia), kotak yang dicentang Automatically hide georeferencer window, dan tombol OK, From Map Canvas dan Cancel."}
+
+Tambahkan delapan titik lagi dengan cara yang sama, tersebar di seluruh lembar:
+
+| Timur | Utara | | Timur | Utara | | Timur | Utara |
+|---|---|---|---|---|---|---|---|
+| 590000 | 434000 | | 595000 | 432000 | | 602000 | 433000 |
+| 585000 | 428000 | | 592000 | 425000 | | 598000 | 427000 |
+| 590000 | 420000 | | 596000 | 421000 | | 601000 | 420000 |
+
+Pilih perpotongan yang kedua garisnya jelas. Di tempat jalan merah melintas di atas garis grid, garis itu sulit
+ditemukan: ambil perpotongan berikutnya. Titik-titik di satu sudut saja hanya menahan sudut itu; titik-titik di seluruh
+lembar menahan seluruhnya.
+
+Tombol **From Map Canvas** adalah cara lain untuk mendapatkan koordinat: klik tempat yang sama pada peta yang sudah
+Anda miliki, misalnya perempatan jalan di OpenStreetMap. Gunakan cara ini untuk pindaian tanpa grid.
+
+## 4. Transformasi dan residu
+
+1. **Settings > Transformation Settings…**.
+2. **Transformation type**: **Polynomial 1**.
+3. **Target CRS**: `NEI Southern Zone (Batavia)`.
+4. **Output file**: `data/jogjakarta_1944_georef.tif`.
+5. **Resampling method**: **Nearest Neighbour**. Biarkan **Load in project when done** tercentang. Klik **OK**.
+
+![Pengaturan transformasi: Polynomial 1, ke dalam grid lembar peta.](images/11-transform.png){fig-alt="Dialog Transformation Settings. Transformation type Polynomial 1. Target CRS USER:100000 - NEI Southern Zone (Batavia). Output file berakhiran data jogjakarta_1944_georef.tif. Resampling method Nearest Neighbour. Kotak tidak tercentang untuk opsi pembuatan raster, hanya world file, 0 untuk transparansi dan resolusi target. Field kosong untuk peta PDF dan laporan PDF. Save GCP points tidak tercentang, Load in project when done tercentang."}
+
+![Sembilan titik kontrol pada lembar peta, dan residunya di tabel GCP.](images/11-georeferencer.png){fig-alt="Jendela Georeferencer. Di atas, seluruh lembar hasil pindaian dengan sembilan titik merah di perpotongan grid, tersebar dari barat laut sampai tenggara peta. Di bawah, tabel GCP dengan kolom Enabled, ID, Source X, Source Y, Dest. X, Dest. Y, dX (pixels), dY (pixels) dan Residual (pixels); residunya berkisar antara 0,40 dan 2,59 piksel. Bilah status bertuliskan Transform: Polynomial 1 Mean error: 1.61217."}
+
+Begitu titiknya cukup untuk transformasi, tabel GCP mengisi tiga kolom terakhirnya. **Residu** sebuah titik adalah
+jarak antara tempat Anda meletakkannya dan tempat transformasi meletakkannya. Bilah status merangkum semuanya sebagai
+**mean error** (galat rata-rata): di sini 1,61 piksel. Satu piksel pindaian ini kira-kira 6,1 m di lapangan, sehingga
+titik-titik itu saling sesuai sampai sekitar 10 m (ledger L67).
+
+Transformasi adalah aturan yang membengkokkan pindaian. Sembilan titik yang sama memberikan residu yang sangat
+berbeda dengan aturan yang berbeda (ledger L67):
+
+| Transformasi | Apa yang dapat dilakukannya | Residu RMS |
+|---|---|---|
+| Helmert | menggeser, memutar, satu skala | 32 m |
+| Polynomial 1 | menggeser, memutar, satu skala mendatar dan satu lagi menurun, menggeser miring (shear) | 8 m |
+| Polynomial 2 | membengkok dalam lengkungan; perlu 6 titik | 4,5 m |
+| Thin Plate Spline | membengkok agar melewati setiap titik | 0 m, selalu |
+
+Helmert paling buruk karena pindaian ini 0,64% lebih panjang ke bawah daripada ke samping: 6,133 m per piksel ke
+bawah, 6,093 m ke samping (ledger L67). Kertas dapat menyusut lebih banyak ke satu arah daripada arah lain, dan pemindai
+dapat menambahkan regangannya sendiri. Satu skala tidak dapat mengikutinya; Polynomial 1 bisa.
+
+Meter yang lebih sedikit tidak selalu lebih baik. Polynomial 2 memiliki 6 angka yang harus dicocokkan untuk setiap arah
+dari 9 titik, sehingga ia membengkok mengikuti kesalahan kecil klik Anda selain mengikuti lembar peta. Thin Plate Spline
+melewati setiap titik, sehingga residunya nol apa pun yang Anda klik: residu itu tidak dapat memberi tahu Anda
+apa pun. Untuk lembar dengan grid tercetak, **Polynomial 1** adalah aturan yang tepat.
+
+Klik **File > Start Georeferencing**. QGIS menulis `jogjakarta_1944_georef.tif` dan menambahkannya ke proyek. Tutup
+Georeferencer, lalu seret layer baru itu ke bagian paling bawah panel **Layers**.
+
+## 5. Lihat hasilnya
+
+![Lembar hasil georeferensi di bawah kecamatan (abu-abu), jalan utama (merah muda) dan rel kereta api (hitam) masa kini.](images/11-result.png){fig-alt="Lembar hasil georeferensi di peta QGIS, dengan tepi putih dan legendanya, di bawah garis tepi kecamatan Sleman, jalan utama OpenStreetMap berwarna merah muda dan rel kereta api berwarna hitam. Lembar itu mencakup bagian selatan Sleman dan kota Yogyakarta; kecamatan-kecamatan meluas melewatinya ke barat, timur dan utara."}
+
+Lembar ini mencakup separuh selatan Sleman dan kota Yogyakarta. Perbesar ke tempat yang lama dan yang baru dapat
+dibandingkan.
+
+![Dekat Maguwoharjo: jalan ke Solo dan rel kereta api masa kini di atas jalan dan rel kereta api tahun 1941.](images/11-result-near.png){fig-alt="Tampilan dekat Maguwoharjo pada sekitar 1:8.000. Jalan modern berwarna merah muda membentang dari timur ke barat di sepanjang jalan merah peta lama, dan jalan merah muda lain mengarah ke utara di sepanjang jalan merah lama. Garis rel kereta api modern berwarna hitam membentang di sepanjang rel lama, yang digambar dengan garis-garis silang, di selatan jalan. Nama tempat lama seperti Nanggoelan, Kembang dan Karangploso tercetak di peta."}
+
+Dekat Maguwoharjo, jalan utama ke Solo (Jalan Laksda Adisucipto di OpenStreetMap) berada tepat di atas jalan merah
+peta lama, dan rel kereta api ke Solo berada di atas rel lama (ledger L68). Di tempat lain kecocokannya kurang dekat: di
+samping kampus Universitas Gadjah Mada, jalan lama di bawah Jalan Kaliurang terletak sekitar 60 m dari jalan modern,
+dibaca secara visual dari tampilan dekat (ledger L68). Peta tahun 1941, pindaiannya, atau jalannya sendiri bisa menjadi
+penyebabnya; residu tidak dapat memberi tahu yang mana.
+
+Residu mengukur seberapa baik titik-titik Anda sesuai satu sama lain dan dengan aturan yang Anda pilih. Residu
+tidak mengukur seberapa benar peta lama itu. Untuk menilainya, bandingkan dengan sesuatu yang Anda percayai, seperti di
+sini.
+
+**Lihat dulu sebelum lanjut.** Pada 1:50.000 garis selebar 0,5 mm di kertas mencakup 25 m di lapangan. Jangan
+berharap peta lama lebih tajam dari itu.
+
+## 6. Kesalahan: satu angka yang salah
+
+Ketik satu koordinat dengan salah dan lihat apa yang terjadi. Di sini titik di 595000, 432000 dimasukkan sebagai
+`594000`.
+
+![Tabel GCP setelah satu titik salah ketik: titik yang salah memiliki residu terbesar, tetapi setiap titik ikut membesar.](images/11-mistake-table.png){fig-alt="Tabel GCP dengan sembilan titik. Baris terakhir, dengan Dest. X 594000.00, memiliki residu 126,65 piksel. Residu lainnya membesar menjadi antara 1,3 dan 43,2 piksel."}
+
+Mean error melonjak dari 1,61 menjadi 58,78 piksel. Titik yang salah memiliki residu terbesar, 126,65 piksel,
+sekitar 770 m. Tetapi titik itu menarik seluruh pencocokan bersamanya, dan residu lainnya membesar sampai 43 piksel
+(ledger L69).
+
+Ketika mean error besar, lihat dulu **residu terbesar**. Periksa koordinatnya terhadap label di lembar peta. Lalu
+hapus titik itu dengan alat **Delete GCP Point** dan tambahkan lagi dengan angka yang benar, atau hilangkan centangnya
+di kolom **Enabled** agar titik itu tidak ikut dalam pencocokan.
+
+Dua kesalahan lain berakibat lebih jauh:
+
+- **CRS yang salah.** Angka grid pusat lembar peta, 593000 dan 427500, jika dibaca sebagai SRGI2013 / UTM zone 49S
+  akan jatuh di 123,3° BT, 86,1° LS, di Antarktika (ledger L66). Angkanya sama; maknanya tidak.
+- **Tanpa datum.** CRS yang sama tanpa `+towgs84` menempatkan pusat lembar peta 122 m dari tempat seharusnya
+  (ledger L66): cukup kecil untuk terlewat, cukup besar untuk menempatkan sebuah desa di sisi sungai yang salah.
+
+## Checkpoint
+
+Anda siap untuk Bab 12 jika semua hal berikut benar:
+
+1. `NEI Southern Zone (Batavia)` ada dalam daftar CRS buatan pengguna Anda.
+2. Georeferencer memiliki sembilan titik kontrol, dan mean error Polynomial 1 paling banyak beberapa piksel.
+3. `jogjakarta_1944_georef.tif` berada di bawah desa, dan jalan serta rel kereta apinya bertemu dengan jalan dan rel
+   masa kini dekat Maguwoharjo.
+4. Anda dapat menjelaskan mengapa Thin Plate Spline menampilkan residu nol, dan mengapa hal itu tidak membuktikan
+   apa pun.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Lembar peta mendarat jauh, atau di Antarktika | Koordinat dibaca dalam CRS lain | Pilih `NEI Southern Zone (Batavia)` untuk titik-titik dan sebagai CRS target |
+| Mean error puluhan piksel | Ada titik yang salah ketik atau salah letak | Lihat residu terbesar; perbaiki atau hilangkan centangnya |
+| Tabel GCP tidak menampilkan residu | Titik terlalu sedikit untuk transformasi itu | Tambahkan titik: Polynomial 1 perlu 3, Polynomial 2 perlu 6 (ledger L67) |
+| "Please set output file name" | Belum ada file keluaran yang dipilih | **Settings > Transformation Settings…**, **Output file** |
+| Lembar peta bergeser sekitar 120 m | CRS tidak memiliki `+towgs84` | Edit CRS buatan pengguna, tambahkan pergeserannya |
+| Bingkai putih di sekeliling lembar peta | Tepi pindaian adalah bagian dari gambar | Biarkan, atau potong rasternya (Bab 14) |
+
+## Selanjutnya
+
+Bab 12 menggambar fitur baru dengan snapping dan tracing, dan membuat formulir agar tabel tetap bersih: peta lama di
+bawahnya adalah salah satu sumber yang dapat Anda jiplak.

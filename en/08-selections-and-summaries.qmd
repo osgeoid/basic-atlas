@@ -1,0 +1,169 @@
+---
+title: "Chapter 8: Selections and summaries"
+glance:
+  build: "the crowded desa selected by an expression, the desa without a hospital selected by location, a table of people per kecamatan, and the right density for Sleman as a whole"
+  needs: "the project `atlas-sleman` of Chapter 7, with the population joined to `desa` and the field `kepadatan`"
+  time: "about 45 minutes"
+  level: "beginner"
+---
+
+# Chapter 8: Selections and summaries
+
+The tables are ready; now ask them questions. Which desa are crowded? Which have no hospital? How many people live in
+each kecamatan? Each answer starts with a **selection**, a set of features picked by a rule, or ends with a
+**summary**, one number for many rows. This chapter makes both, and shows the most common mistake in summaries: the
+average of a ratio.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- select features by an expression, and by their place relative to another layer;
+- invert a selection, and clear it;
+- read the Statistics panel, for all features or only the selected ones;
+- summarize a field by category with Statistics by categories;
+- tell an average of ratios from the ratio of totals, and choose the right one.
+
+**Before running** this chapter, open the project `atlas.qgz`. `desa` should have the joined fields `pop_l`, `pop_p`,
+`pop_jml` and the virtual field `kepadatan` (Chapter 7), and the project should hold `facilities` from
+`sleman_osm.gpkg` (Chapter 2).
+
+## 1. Select by expression
+
+Which desa have more than 3,000 people per km²?
+
+1. Click `desa` in the **Layers** panel.
+2. Choose **Edit > Select > Select Features by Expression…**.
+3. Type `"kepadatan" > 3000` in the expression box.
+4. Click **Select Features**, then **Close**.
+
+![The 18 desa with more than 3,000 people per km², selected in yellow. The blue dots are hospitals, used in section 3.](images/08-crowded.png){fig-alt="A map of the 86 desa of Sleman in pale orange. 18 desa in the south are filled in bright yellow: a band from the south-west through the centre-south to one desa in the south-east. Small blue dots, the hospitals, are scattered, most of them in or near the yellow band."}
+
+18 desa are selected, in 7 kecamatan, all in the south of Sleman (ledger L54). The
+selection is yellow on the map; in the attribute table, the selected rows are blue, and **Show Selected Features**
+at the bottom left of the table lists only them.
+
+A selection is not a filter (Chapter 6) and not a new layer: it is a mark on some features, kept until you change it.
+Most tools can work on the selected features only, as you will see.
+
+## 2. The Statistics panel
+
+How many people live in those 18 desa?
+
+1. Click the button **Show Statistical Summary** in the toolbar, or choose **View > Panels > Statistics**.
+2. In the panel, choose the layer `desa` and the field `kepadatan`.
+
+![The Statistics panel for kepadatan over all 86 desa: count, sum, mean, median, minimum, maximum and more.](images/08-statistics.png){fig-alt="The Statistics panel. Layer desa, field kepadatan. A table: Count 86, Sum 183627, Mean 2135.2, Median 1843.57, St dev (pop) 1286.73, St dev (sample) 1294.28, Minimum 402.319, Maximum 8278.99, Range 7876.67, Minority 402.319, Majority 402.319, Variety 86. At the bottom a box Selected features only, not ticked."}
+
+The panel describes the whole field at once: 86 desa, from 402 to 8,279 people per km², a mean of 2,135.2 and a
+median of 1,843.57 (ledger L54). Now:
+
+3. Choose the field `pop_jml`.
+4. Tick **Selected features only**.
+
+The **Sum** is 397,754: the 18 crowded desa hold 35.2% of the people of Sleman, on 17.7% of its land (ledger L54).
+Untick **Selected features only** again.
+
+One number of the panel is easy to misread, as section 5 shows. Remember the mean, 2,135.2.
+
+## 3. Select by location: desa without a hospital
+
+A selection by location picks features by where they are, relative to the features of another layer. Which desa
+have no hospital?
+
+**First, the hospitals.** Click `facilities`, choose **Edit > Select > Select Features by Expression…**, and select
+`"amenity" = 'hospital'`. 55 facilities are selected (ledger L55). These are the places OpenStreetMap maps as a
+hospital, as of 14 December 2026; Chapter 3 discussed how complete such data can be.
+
+**Then, the desa.**
+
+1. Choose **Processing > Toolbox**, search `location`, and double-click **Select by location** (group **Vector
+   selection**).
+2. **Select features from**: `desa`.
+3. **Where the features (geometric predicate)**: tick only **contain**.
+4. **By comparing to the features from**: `facilities`, and tick **Selected features only**.
+5. **Modify current selection by**: **creating new selection**.
+6. Click **Run**, then **Close**.
+
+![Select by location: the desa that contain one of the selected facilities.](images/08-select-location.png){fig-alt="The Select by location window. Select features from: desa. Where the features (geometric predicate): contain ticked; intersect, touch, overlap, disjoint, are within, equal, cross unticked. By comparing to the features from: facilities, with Selected features only ticked. Modify current selection by: creating new selection. Buttons Run and Close."}
+
+28 desa contain a hospital (ledger L55). To see the others, invert the selection: open the attribute table of `desa`
+and click **Invert selection** (Ctrl+R), or choose **Edit > Select > Invert Feature Selection**.
+
+![The 58 desa without a hospital, in yellow, after inverting the selection.](images/08-no-hospital.png){fig-alt="The map of Sleman with most desa in yellow, the whole north and the west and east edges. The desa left pale orange, those with a hospital, lie mostly in the south and along a line to the north-east; each contains at least one blue dot."}
+
+58 desa have no hospital of their own, and 592,694 people live in them (ledger L55). The yellow covers the north and
+the edges of the kabupaten.
+
+**Look before moving on.** Read what a selection really says. "No hospital in the desa" is not "far from a
+hospital": a desa next to one in its neighbour is well served. Distances need another tool, the buffer of Chapter 4
+done right, in Chapter 13. And the answer is only as complete as the map of hospitals.
+
+Clear the selections: **Edit > Select > Deselect Features from All Layers**, or click **Deselect all features from
+the layer** in each attribute table.
+
+## 4. Summarize by kecamatan
+
+How many people live in each kecamatan, by the registry? The desa know their kecamatan (`WADMKC`) and their people
+(`pop_jml`); add them up per kecamatan:
+
+1. In the **Processing Toolbox**, search `categories`, and double-click **Statistics by categories** (group
+   **Vector analysis**).
+2. **Input layer**: `desa`.
+3. **Field to calculate statistics on**: `pop_jml`.
+4. **Field(s) with categories**: click the three dots, tick `WADMKC`, and click **OK**.
+5. Click **Run**, then **Close**.
+
+A new table, **Statistics by category**, appears in the **Layers** panel: one row per kecamatan, with the count of
+desa, the sum, the mean, the minimum, the maximum and more (ledger L56).
+
+![People per kecamatan by the registry, sorted by the sum: Depok has 127,343 people in 3 desa.](images/08-by-kecamatan.png){fig-alt="The attribute table of Statistics by category with the columns WADMKC, count, sum, mean, min and max, sorted by sum from the top: Depok 3 127343; Ngaglik 6 104925; Gamping 5 97751; Mlati 5 96480; Kalasan 4 88373; Sleman 5 73255; Godean 7 72885; Ngemplak 5 67321."}
+
+Compare the column `sum` with `penduduk_bps` of the kecamatan (Chapter 7). The registry counts fewer people than BPS
+in every one of the 17 kecamatan, from 26 fewer in Moyudan to 865 fewer in Ngaglik, at most 0.8% (ledger L56). Two
+sources, two methods (Chapter 3), and a difference that is small and goes the same way everywhere.
+
+## 5. The mistake: the average of a ratio
+
+What is the density of Sleman? The Statistics panel gave a mean of 2,135.2 people per km² over the 86 desa. The true
+answer is all the people divided by all the land:
+
+1,129,730 people / 573.75 km² = **1,969** people per km² (ledger L53).
+
+The mean of the desa is 8.4% too high (ledger L57). It answers another question: how crowded is the *average desa*,
+when every desa counts once? Minomartani, 1.54 km², counts as much as Purwobinangun, 15.75 km². In Sleman the small
+desa are the crowded ones: the 43 smaller desa average 2,448 people per km², the 43 larger 1,823 (ledger L57). So the
+plain mean leans towards the crowded side.
+
+The rule: **to combine ratios, add up the top and the bottom, then divide.** Here, the sum of `pop_jml` divided by
+the sum of `LUASWH`; both sums are in the Statistics panel. Statisticians call this a *weighted* mean: each desa
+weighs as much as its area.
+
+The same holds for percentages. The share of women in Sleman is 570,335 / 1,129,730 = 50.48%. Here the plain mean of
+the 86 desa gives the same, 50.48% (ledger L57), because the share hardly varies, from 49.40% to 51.80%. When a ratio
+varies a lot from place to place, and with the size of the place, the two answers part. Do not rely on luck: compute
+the ratio of the totals.
+
+**Look before moving on.** A mean of ratios, densities or percentages answers a question about the average place, not
+about the whole. Before you write "the density of Sleman", check which one you computed.
+
+## Checkpoint
+
+You are ready for Part IV when all of these are true:
+
+1. You can select the 18 desa with more than 3,000 people per km², and read their 397,754 people in the Statistics
+   panel.
+2. You can select the 28 desa that contain a hospital, and invert the selection to the other 58.
+3. The project has the table **Statistics by category**, with 17 rows; the sum for Depok is 127,343.
+4. You can compute the density of Sleman as 1,969 people per km², and say why the mean of the desa, 2,135, is higher.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| A tool runs on a few features only | **Selected features only** is ticked, or a selection is left from before | Clear the selections, or untick the box |
+| Select by location selects nothing | The wrong predicate, or **Selected features only** with nothing selected in the other layer | Check both; select the hospitals first |
+| The Statistics panel shows numbers of another layer | The panel has its own layer choice, not the layer clicked in the Layers panel | Choose the layer in the panel itself |
+
+## What comes next
+
+The numbers are ready for a map. Part IV draws them: Chapter 9 colours the desa by their density, and shows how the
+choice of classes changes what a map says.

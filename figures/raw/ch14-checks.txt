@@ -1,0 +1,31 @@
+warp dialog: GDAL/OGR console call | Input layer | Nodata value for output bands [optional] | Output file resolution in target georeferenced units [optional] | Reprojected | Resampling method to use | Source CRS [optional] | Target CRS [optional]
+   combos: sleman_dem [EPSG:4326] |  | EPSG:9489 - SRGI2013 / UTM zone 49S | Bilinear (2x2 Kernel)
+gdal:cliprasterbymasklayer dialog: Assign a specified NoData value to output bands [optional] | Clipped (mask) | GDAL/OGR console call | Input layer | Mask layer | Source CRS [optional] | Target CRS [optional] | Target extent [optional] | X Resolution to output bands [optional] | Y Resolution to output bands [optional]
+   checkboxes: Open output file after running algorithm=True | Selected features only=False | Create an output alpha band=False | Match the extent of the clipped raster to the extent of the mask layer=True | Keep resolution of input raster=False | Set output file resolution=False
+   line edits: Not set | Not set | Not set | Not set
+native:slope dialog: Elevation layer | Slope | Z factor
+   checkboxes: Open output file after running algorithm=True
+   line edits: 1.000000000000
+native:hillshade dialog: Azimuth (horizontal angle) | Elevation layer | Hillshade | Vertical angle | Z factor
+   checkboxes: Open output file after running algorithm=True
+   line edits: 1.000000000000 | 300.000000 | 40.000000
+gdal:contour dialog: Attribute name (if not set, no elevation attribute is attached) [optional] | Band number | Contours | GDAL/OGR console call | Input layer | Interval between contour lines | Offset from zero relative to which to interpret intervals [optional]
+   checkboxes: Open output file after running algorithm=True
+   line edits: 10.000000 | ELEV | 0.000000
+dem_sleman: 1215 x 1088, EPSG:9489, min 40.0 max 2904.5
+14-heights: scale 1:175,846
+menu action: 'Raster Calculator…'
+raster calculator 'Raster Calculator' QgsRasterCalcDialog: Calculate from | Columns | East | North | Output CRS | Output format | Output layer | Rows | South | West
+   after typing: Calculate from | Columns | East | Expression valid | North | Output CRS | Output format | Output layer | Rows | South | West
+slope of the DEM in EPSG:4326: 0.0 to 90.0
+14-slope: scale 1:175,846
+contours: 535
+14-terrain: scale 1:95,644
+zonal dialog: Input layer | Output column prefix | Raster band | Raster layer | Statistics to calculate | Zonal Statistics
+zonal fields: ['h_mean', 'h_min', 'h_max']
+landcover_nearest: renderer paletted
+landcover_bilinear: renderer paletted
+14-lc-nearest: scale 1:4,066
+14-lc-bilinear: scale 1:4,066
+population picture: contours at [1000.0, 1500.0, 2000.0, 2500.0]
+14-population: scale 1:92,883

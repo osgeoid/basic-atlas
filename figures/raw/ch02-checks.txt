@@ -1,0 +1,5 @@
+layers: desa 86 Polygon, facilities 1156 Point, kabkota 10 Polygon, kecamatan 17 Polygon, roads 36130 Line
+order after adding the raster while desa was highlighted: facilities, roads, sleman_dem, desa, kecamatan, kabkota
+dem: renderer singlebandgray, 1369 x 1297, legend 78.2995 | 634.173
+saved atlas.qgz; paths stored as 1
+dialog: Handle Unavailable Layers | buttons: ['Keep Unavailable Layers', 'Remove Unavailable Layers', 'Browse', 'Auto-Find', 'Apply Changes']

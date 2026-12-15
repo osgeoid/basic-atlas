@@ -1,0 +1,208 @@
+---
+title: "Bab 5: Koordinat di Indonesia"
+glance:
+  build: "proyek atlas dalam SRGI2013 / UTM zone 49S, sistem resmi Indonesia, sebuah field berisi luas sebenarnya setiap desa, dan salinan desa yang disimpan dalam meter"
+  needs: "proyek `atlas-sleman` dari Bab 4, dalam EPSG:32749"
+  time: "sekitar 40 menit"
+  level: "pemula"
+translated-from: b16492fca8cc
+---
+
+# Bab 5: Koordinat di Indonesia
+
+Bab 4 memakai WGS 84, sistem GPS dan sebagian besar data dunia. Indonesia memiliki sistem nasionalnya sendiri, dan
+data yang Anda peroleh dari instansi di Indonesia bisa datang dalam sistem itu, dalam sistem yang lebih lama, atau
+dalam sistem yang dibuat untuk bidang tanah. Bab ini menyebutkan sistem-sistem yang akan Anda temui, menunjukkan
+seberapa jauh perbedaannya di Sleman, lalu mengukur luas setiap desa dengan tiga cara: dua salah, satu benar.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- menyebutkan SRGI2013, DGN95, WGS 84, TM-3, dan Batavia, serta di mana Anda menemui masing-masing;
+- menemukan zona UTM untuk tempat mana pun di Indonesia;
+- mengalihkan proyek ke SRGI2013 / UTM zone 49S;
+- mengukur luas pada elipsoid dengan `$area`, dan menjelaskan mengapa `area($geometry)` dapat menghasilkan derajat
+  persegi;
+- mengenali zona UTM yang salah dari angka-angkanya;
+- menyimpan layer dalam sistem koordinat lain.
+
+**Sebelum menjalankan** bab ini, buka proyek `atlas.qgz`. Setelah Bab 4, proyek itu berada dalam EPSG:32749.
+
+## 1. Sistem yang Anda temui dalam data Indonesia
+
+| Sistem | EPSG, geografis | EPSG, UTM zone 49S | Tempat Anda menemuinya |
+|---|---|---|---|
+| **SRGI2013** | 9470 | 9489 | acuan nasional sejak 2013; data baru dari BIG dan instansi lain |
+| **DGN95** | 4755 | 23879 | data nasional yang lebih lama, dibuat sebelum SRGI2013 |
+| **WGS 84** | 4326 | 32749 | penerima GPS, ponsel, OpenStreetMap, raster global |
+| **DGN95 / TM-3** | (4755) | 23835 untuk zona 49.1 | peta bidang tanah |
+| **Batavia** | 4211 | (tidak ada) | peta Belanda sebelum 1950; Bab 11 |
+
+Kode-kode itu berasal dari QGIS sendiri (ledger L39). SRGI2013 adalah sistem resmi: sebuah peraturan BIG, Peraturan
+BIG No. 13 Tahun 2021, mewajibkannya untuk informasi geospasial di Indonesia (ledger L43).
+
+Jebakan pada angkanya: EPSG:23839 tampak seperti kode DGN95 / UTM, tetapi sebenarnya DGN95 / Indonesia TM-3 zone 51.1,
+sebuah sistem untuk Sulawesi dan Flores (ledger L39). DGN95 / UTM zone 49S adalah 23**879**. Selalu periksa namanya,
+bukan hanya angkanya.
+
+## 2. Seberapa jauh perbedaannya di Sleman?
+
+SRGI2013, DGN95, dan WGS 84 adalah tiga cara untuk menetapkan Bumi yang sama, dibuat pada waktu yang berbeda dengan
+pengukuran yang berbeda. Di Sleman perbedaannya sangat kecil: pasangan angka yang sama, jika dibaca dalam DGN95 atau
+dalam WGS 84, terletak 0,23 m dari tempat yang dimaksudkannya dalam SRGI2013 (ledger L40).
+
+Seperempat meter tidak terlihat pada peta sebuah kabupaten. Pada peta cetak berskala 1:10.000, jarak itu sama dengan
+0,023 mm. Perbedaan itu penting untuk bidang tanah dan untuk survei, dan karena itulah pekerjaan semacam itu
+menyebutkan sistemnya dengan tepat.
+
+Batavia lain ceritanya. Bab 11 meletakkan peta Belanda di atas data SRGI2013 dan menunjukkan apa yang terjadi. Satu
+peringatan sejak sekarang: untuk Batavia ke SRGI2013, QGIS 4.4 sama sekali tidak menerapkan pergeseran (ledger L40).
+Itu tidak berarti kedua sistem itu sama; artinya QGIS tidak menemukan metode konversi di antara keduanya.
+
+## 3. Zona UTM di atas Indonesia
+
+Indonesia membentang dari sekitar 95° BT sampai 141° BT dan melintasi khatulistiwa (ledger L41). Itu berarti sembilan zona
+UTM, dari 46 sampai 54, masing-masing dengan belahan utara dan selatan.
+
+![Project Properties > CRS dengan filter SRGI2013: satu sistem untuk setiap zona UTM di Indonesia, utara dan selatan.](images/05-srgi2013.png){fig-alt="Halaman CRS dari jendela Project Properties dengan SRGI2013 diketik di kotak Filter. Daftar sistem yang telah ditentukan menampilkan SRGI2013 / UTM zone 49S dengan EPSG:9489, lalu zone 50N dengan EPSG:9480, 50S dengan EPSG:9490, dan seterusnya sampai 53S dengan EPSG:9493."}
+
+Untuk menemukan zona sebuah tempat:
+
+1. Ambil bujurnya, tambahkan 180, bagi dengan 6, lalu buang angka desimalnya.
+2. Tambahkan 1. Itulah nomor zonanya.
+3. Tambahkan **S** jika tempat itu di selatan khatulistiwa, **N** jika di utara.
+
+Untuk Sleman di 110,4° BT: (110,4 + 180) / 6 = 48,4, jadi 48, ditambah 1 menjadi **49**; di selatan khatulistiwa, jadi
+**49S**. Untuk tempat di 98,7° BT dan 3,6° LU: (98,7 + 180) / 6 = 46,45, jadi 46, ditambah 1 menjadi **47N**.
+
+Zona UTM selebar 6°. Untuk bidang tanah, lembaga pertanahan Indonesia memakai zona yang lebih sempit, selebar 3°,
+yang disebut **TM-3**: setiap zona UTM dibagi menjadi dua belahan, `.1` dan `.2`. Sleman terletak di zona TM-3 49.1,
+dari 108° sampai 111° BT (EPSG:23835, ledger L39, L43). TM-3 menghitung northing-nya dari 1.500.000 m di khatulistiwa,
+agar angkanya tetap positif di kedua sisi.
+
+### Alihkan atlas ke SRGI2013
+
+1. Klik tombol CRS di bilah status (`EPSG:32749`).
+2. Di **Filter**, ketik `SRGI2013`.
+3. Klik **SRGI2013 / UTM zone 49S** (EPSG:9489), lalu klik **OK**.
+
+Petanya tidak bergeser: di Sleman, SRGI2013 / UTM 49S dan WGS 84 / UTM 49S berbeda 0,2 m (ledger L40). Mulai sekarang
+atlas memakai sistem resmi. Simpan proyek.
+
+## 4. Mengukur luas: elipsoid
+
+Bab 4 menunjukkan bahwa derajat adalah sudut, bukan panjang. Karena itu, alat yang mengukur dengan angka-angka layer
+dalam derajat akan menghasilkan derajat persegi. QGIS juga dapat mengukur dengan cara lain: pada **elipsoid**, bentuk
+halus yang dipakai sebuah CRS untuk Bumi. Cara ini sama sekali tidak memerlukan proyeksi, dan tidak ada zona yang bisa
+salah dipilih.
+
+Tempat QGIS mengambil elipsoidnya: **Project > Properties…**, halaman **General**, bagian **Measurements**.
+
+![Project Properties > General > Measurements. Proyek baru mengukur pada elipsoid WGS 84, dalam meter dan meter persegi.](images/05-measurements.png){fig-alt="Bagian Measurements pada halaman General dari Project Properties: Ellipsoid WGS 84 (EPSG:7030), dengan sumbu semi-mayor 6378137.000 dan sumbu semi-minor 6356752.314; satuan pengukuran jarak Meters; satuan pengukuran luas Square Meters; metode perhitungan skala Calculate along Middle of Map."}
+
+Proyek baru memakai WGS 84 (EPSG:7030) (ledger L42). SRGI2013 memakai elipsoid yang sama (ledger L43), jadi biarkan
+saja.
+
+Sekarang berikan luas kepada setiap desa:
+
+1. Klik `desa` di panel **Layers**, lalu pilih **Layer > Open Attribute Table** (F6).
+2. Klik tombol **Open field calculator** (yang bergambar sempoa) di bagian atas tabel.
+3. Centang **Create virtual field**. Field virtual tersimpan di proyek, bukan di file, dan dihitung ulang setiap kali
+   sebuah bentuk berubah.
+4. **Output field name**: `area_km2`. **Output field type**: **Decimal number (real)**.
+5. Di kotak **Expression**, ketik `$area / 1000000`.
+6. Lihat **Preview** di bawah kotak itu: untuk desa pertama, Balecatur, nilainya sekitar 9,87.
+7. Klik **OK**.
+
+`$area` mengukur setiap desa pada elipsoid proyek, dalam meter persegi; membaginya dengan 1.000.000 menghasilkan km².
+Geser tabel atribut ke kanan: kolom baru `area_km2` berisi angka yang sama dengan `LUASWH` dari BIG (ledger L42).
+Sekarang Anda tahu apa itu `LUASWH`: luas pada elipsoid, dalam km². Nama field-nya tidak menyebutkan hal itu.
+
+![Kalkulator field dengan $area: pratinjaunya menampilkan 9874993.92 meter persegi untuk Balecatur.](images/05-area-metres.png){fig-alt="Jendela Field Calculator. Create a new field dicentang; output field name area_test, tipe Integer (32 bit). Kotak ekspresi berisi $area. Di bawahnya: Feature Balecatur, Preview: 9874993.924708422. Di bagian bawah ada catatan: You are editing information on this layer but the layer is currently not in edit mode. If you click OK, edit mode will automatically be turned on."}
+
+## 5. Kesalahan, dua kali
+
+### Derajat persegi
+
+Buka lagi kalkulator field, dan ketik `area($geometry)` di kotak ekspresi. Jangan klik OK, cukup baca **Preview**:
+0,00080957 untuk Balecatur (ledger L42).
+
+![Kalkulator field dengan area($geometry) pada layer dalam derajat: pratinjaunya menampilkan 0.0008, dalam derajat persegi.](images/05-area-degrees.png){fig-alt="Jendela Field Calculator yang sama. Kotak ekspresi berisi area($geometry). Di bawahnya: Feature Balecatur, Preview: 0.0008095667440027752. Tipe output field adalah Integer (32 bit)."}
+
+`area($geometry)` mengambil angka-angka layer apa adanya, dan angka-angka `desa` adalah derajat: hasilnya dalam
+derajat persegi, satuan yang tidak berarti apa-apa di lapangan. Field `SHAPE_Area` milik BIG sendiri berisi angka
+yang sama, 0,047 untuk seluruh Sleman (ledger L14).
+
+Keadaannya makin buruk dengan tipe field bawaan. Kalkulator menawarkan **Integer (32 bit)** (ledger L42), tipe tanpa
+desimal. Jika disimpan sebagai integer, 0,0008 menjadi 0, dan setiap desa di Sleman mendapat luas 0. Tutup
+kalkulator field dengan **Cancel**.
+
+### Zona yang salah
+
+Sleman terletak dekat tepi zona 49: batas baratnya berada di 110,2° BT, dan zona 48 berakhir di 108° BT, hanya sekitar
+245 km jauhnya. Data yang dimaksudkan untuk wilayah tetangga kadang datang dalam zona 48S, dan mudah sekali memilih
+yang salah dari sebuah daftar. Kami mengukur 86 desa yang sama dengan setiap cara dari bab ini dan bab sebelumnya
+(ledger L14, L42):
+
+| Diukur | Sleman, km² | Selisih |
+|---|---|---|
+| pada elipsoid, `$area` (= `LUASWH`) | 573,75 | |
+| SRGI2013 / UTM zone 49S, zona yang benar | 573,36 | -0,07% |
+| DGN95 / TM-3 zone 49.1 | 573,77 | 0,00% |
+| WGS 84 / UTM zone 48S, zona yang salah | 578,32 | +0,80% |
+| Web Mercator, EPSG:3857 | 588,08 | +2,50% |
+| derajat persegi, `area($geometry)` | 0,047 | tidak bermakna |
+
+Di zona yang salah, Sleman bertambah 4,6 km², seluas sebuah desa kecil: 16 dari 86 desa lebih kecil dari itu
+(ledger L44). Tidak ada yang tampak salah di peta. Angka-angkanyalah yang membongkarnya: di zona 49S, easting Sleman
+berkisar dari 413.538 sampai 450.022 (ledger L44), sedangkan di zona 48S sudut yang sama mendapat easting 1.085.991
+(ledger L40). Pada lintang Sleman, tempat yang berada di dalam zonanya sendiri memiliki easting antara sekitar 169.000 dan
+831.000 (ledger L38). Easting di atas satu juta berarti zonanya salah.
+
+**Lihat dulu sebelum lanjut.** Untuk luas, gunakan `$area`, atau layer dalam zona UTM yang benar. Jika sebuah angka
+diakhiri deretan panjang nol setelah titik desimal, atau sebuah easting memiliki tujuh digit, berhentilah dan periksa
+CRS-nya.
+
+## 6. Simpan layer dalam sistem lain
+
+On-the-fly reprojection (Bab 4) mengubah gambarnya, bukan file-nya. Untuk menyimpan desa dalam meter:
+
+1. Klik kanan `desa` di panel **Layers** lalu pilih **Export > Save Features As…**, atau pilih **Layer > Save
+   As…**.
+2. **Format**: GeoPackage.
+3. **File name**: klik tombol tiga titik, buka `atlas-sleman/data`, ketik `sleman_utm`, klik **Save**.
+4. **Layer name**: `desa`.
+5. **CRS**: klik tombol bola dunia, filter `9489`, pilih **SRGI2013 / UTM zone 49S**, klik **OK**.
+6. Klik **OK**.
+
+Layer baru `desa` dari `sleman_utm.gpkg` muncul di panel **Layers**. Halaman **Information**-nya menampilkan
+EPSG:9489. Pada layer ini `area($geometry)` menghasilkan meter persegi dalam zona UTM: 9.868.566 m² untuk Balecatur,
+0,07% lebih kecil daripada pada elipsoid (ledger L42). Keduanya benar; keduanya menjawab dua pertanyaan yang sedikit
+berbeda.
+
+Atlas berlanjut dengan `desa` yang asli: hapus layer baru itu dari proyek (klik kanan, **Remove Layer…**), dan simpan
+`sleman_utm.gpkg` di `data` untuk nanti. Simpan proyek.
+
+## Checkpoint
+
+Anda siap untuk Bagian III jika semua hal berikut benar:
+
+1. Bilah status menampilkan `EPSG:9489`.
+2. Tabel atribut `desa` memiliki kolom `area_km2`, dan nilainya sama dengan nilai `LUASWH`.
+3. Anda dapat menyebutkan zona UTM untuk tempat di 124,8° BT dan 1,5° LU: zona 51N.
+4. Anda dapat menjelaskan mengapa easting 1.085.991 tidak mungkin merupakan tempat di Sleman dalam zona 49S.
+5. `data/sleman_utm.gpkg` ada, dan layer `desa`-nya berada dalam EPSG:9489.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Field luas yang baru hanya berisi nol | Tipenya Integer dan ekspresinya menghasilkan derajat persegi, atau km² di bawah 1 | Gunakan `$area`, dan tipe Decimal number (real) |
+| Luas sekitar 0,0008 | `area($geometry)` pada layer dalam derajat | Gunakan `$area` |
+| Luas 0,8% terlalu besar, easting di atas 1.000.000 | Zona UTM yang salah | Proyeksikan ulang ke zona 49S (EPSG:9489) |
+| Kalkulator field meminta untuk mengaktifkan mode edit | Field sungguhan ditulis ke dalam file | Centang **Create virtual field** sebagai gantinya, seperti di bagian 4 |
+| Tidak ada transformasi yang ditawarkan untuk peta lama | Data Batavia | Lihat Bab 11 |
+
+## Selanjutnya
+
+Bentuk-bentuknya sekarang berada di tempat yang benar dan diukur pada permukaan yang benar. Bagian III beralih ke
+separuh lain dari setiap layer vektor: tabelnya. Bab 6 membuka tabel atribut `desa` dan 28 field-nya.

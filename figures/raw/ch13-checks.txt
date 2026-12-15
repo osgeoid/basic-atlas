@@ -1,0 +1,17 @@
+hospitals 55, after removing duplicates 51
+check validity dialog 'Dialog': =desa [EPSG:4326]
+50 m groups: 51, with 2 points or more: 4
+RS PARU PARU points: [(440942, 9140724), (440969, 9140736)]
+13-duplicates: scale 1:1,016
+buffer dialog combos: =hospitals_utm [EPSG:9489] | =meters | =Round | =Round
+buffer dialog, layer in EPSG:4326: hospitals [EPSG:4326] [desa [EPSG:4326] / desa_utm [EPSG:9489] / hospitals [EPSG:4326] / hospitals_all [EPSG:9489] / hospitals_utm [EPSG:9489] / near_50m [EPSG:9489]] | Round [Round / Flat / Square] | Round [Round / Miter / Bevel]
+   labels: degrees
+buffer 2 on EPSG:4326: extent 108.24,-9.83 : 112.48,-5.59
+13-degrees: scale 1:2,742,721
+buffers: 51, one 12.3607 km2, sum 630.4 km2
+13-buffers: scale 1:179,331
+coverage: 285.0 km2 of 573.4 km2
+13-coverage: scale 1:179,331
+join dialog combos: =desa_utm [EPSG:9489] [buffer_2km [EPSG:9489] / buffer_degrees [EPSG:4326] / desa [EPSG:4326] / desa_utm [EPSG:9489] / hospitals [EPSG:4326] / hospitals_all [EPSG:9489] / hospitals_utm [EPSG:9489] / near_50m [EPSG:9489] / within_2km [EPSG:9489] / World Map [EPSG:4326]] | =buffer_2km [EPSG:9489] [buffer_2km [EPSG:9489] / buffer_degrees [EPSG:4326] / desa [EPSG:4326] / desa_utm [EPSG:9489] / hospitals [EPSG:4326] / hospitals_all [EPSG:9489] / hospitals_utm [EPSG:9489] / near_50m [EPSG:9489] / within_2km [EPSG:9489] / World Map [EPSG:4326]] | =Create separate feature for each matching feature (one-to-many) [Create separate feature for each matching feature (one-to-many) / Take attributes of the first matching feature only (one-to-one) / Take attributes of the feature with largest overlap only (one-to-one)]
+one-to-many join: 304 rows, sum pop_jml 6,146,626
+join dialog labels: By comparing to | Features they (geometric predicate) | Fields to add (leave empty to use all fields) [optional] | Join to features in | Join type | Joined field prefix [optional] | Joined layer [optional] | Unjoinable features from first layer [optional]

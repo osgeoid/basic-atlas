@@ -1,0 +1,195 @@
+---
+title: "Chapter 13: Vector analysis"
+glance:
+  build: "the area of Sleman within 2 km of a hospital, the hospitals per desa, and three honest answers to how many people live near one"
+  needs: "the project `atlas-sleman` with `desa` joined to the population (Chapter 7) and `facilities` from `sleman_osm.gpkg`"
+  time: "about 60 minutes"
+  level: "beginner"
+---
+
+# Chapter 13: Vector analysis
+
+Chapter 8 asked which desa have a hospital. This chapter asks a better question: **how much of Sleman lies within
+2 km of a hospital, and how many people live there?** Answering it takes the basic tools of vector analysis: check
+the geometries, measure in metres, draw buffers, dissolve them, clip, count and join.
+
+Each tool is simple. The traps are between them: a distance read in degrees, a hospital counted twice, a person
+counted five times. This chapter walks into each one on purpose.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- check geometries before fixing them, and know when a check is wrong;
+- reproject layers to metres before measuring;
+- find features mapped twice;
+- buffer, dissolve and clip, and count points in polygons;
+- join by location without counting the same people more than once.
+
+**Before running** this chapter, open the project `atlas.qgz`. `desa` must carry the population field `pop_jml` from
+the join of Chapter 7. Add `facilities` from `data/sleman_osm.gpkg` if it is not in the project. All tools are in the
+**Processing Toolbox** (**Processing > Toolbox**); type the name of a tool in its search box.
+
+## 1. Check before you fix
+
+Many tools stop when a geometry is invalid: by default Processing stops the algorithm (ledger L73). So check first.
+
+1. Open **Check validity** (group *Vector geometry*). **Input layer**: `desa`.
+2. Leave **Method** at **GEOS**, and click **Run**.
+
+![Check validity on desa: GEOS is the default method.](images/13-validity.png){fig-alt="The Check validity dialog. Input layer desa in EPSG:4326. Method: radio buttons for The one selected in digitizing settings, QGIS, GEOS (selected) and SFCGAL. An unticked box Ignore ring self intersections. Outputs for valid, invalid and error features as temporary layers. On the right, the help text of the tool."}
+
+GEOS finds all 86 desa valid, and all 17 kecamatan (ledger L73). **Fix geometries** on `desa` changes none of them.
+
+Now run the check again with the method **QGIS**. It reports all 86 desa invalid, with 103,685 errors, each saying that
+two segments of the boundary intersect. Reproject `desa` to metres (section 2) and check again with **QGIS**: zero
+errors (ledger L73). The segments do not cross. In degrees, where one unit is about 110 km, the check of the QGIS
+method sees crossings that are not there.
+
+The lesson is not that one method is always right. It is that a check is a measurement too: when it reports thousands
+of errors on boundaries from a national agency, look at one of them before you "fix" anything.
+
+## 2. Metres first
+
+A buffer of 2 km must be measured in metres. `desa` and `facilities` are in EPSG:4326, in degrees (Chapter 4).
+
+1. Select the hospitals: **Select by Expression** on `facilities`, `"amenity" = 'hospital'` (Chapter 8): 55 features.
+2. Open **Reproject layer** (group *Vector general*). **Input layer**: `facilities`, tick **Selected features only**.
+   **Target CRS**: EPSG:9489. Save it as `data/hospitals_utm.gpkg`.
+3. Reproject `desa` the same way, all features, to `data/desa_utm.gpkg`.
+
+`desa_utm` keeps `pop_jml`: a reprojected layer is a new file, and it takes the joined fields with it as ordinary
+fields.
+
+## 3. A hospital counted once
+
+55 points do not mean 55 hospitals. The same hospital can be mapped twice in OpenStreetMap, for example once as a
+point and once as an outline. Look for points very close together.
+
+1. **Buffer** (group *Vector geometry*) `hospitals_utm` by 50 m, with **Dissolve result** ticked.
+2. **Multipart to singleparts** on the result: one polygon per group of points less than 100 m apart.
+3. **Count points in polygon** (group *Vector analysis*), the groups against `hospitals_utm`.
+
+There are 51 groups, and 4 of them hold two points (ledger L74):
+
+| Name of one point | Name of the other | Apart |
+|---|---|---|
+| Rumah Sakit Khusus Bedah (RSKB) Sinduadi | RSKB SINDUADI | 1 m |
+| RSUD Sleman | RSUD Sleman | 6 m |
+| RS Muhammadiyah Gamping | Rumah Sakit PKU Muhammadiyah Gamping | 18 m |
+| RS PARU PARU | RS PARU PARU | 29 m |
+
+![Two points named RS PARU PARU, 29 m apart, inside one 50 m group.](images/13-duplicates.png){fig-alt="A close view at about 1:1,000: two red points, both labelled RS PARU PARU, about 29 m apart, inside one orange polygon made of two overlapping 50 m buffers."}
+
+Same or almost the same name, a few metres apart: these are one hospital each. Open `hospitals_utm` for editing and
+delete one point of each pair, those with `osm_id` 591454189, 13797621007, 13800401439 and 364888110. Save. 51
+hospitals remain (ledger L74).
+
+The rule *less than 100 m apart* is a choice: two separate hospitals could stand next to each other. The names decide
+here, not the distance.
+
+## 4. Buffers of 2 km
+
+1. Open **Buffer**. **Input layer**: `hospitals_utm`.
+2. **Distance**: `2000`. The unit beside it reads **meters**: the unit of the layer's CRS.
+3. Leave **Segments** at 5 and **Dissolve result** unticked. Save as `data/buffer_2km.gpkg`.
+
+![The Buffer dialog: 2000 meters around each hospital.](images/13-buffer.png){fig-alt="The Buffer dialog. Input layer hospitals_utm in EPSG:9489. Distance 2000.000000 with the unit meters. Segments 5. End cap style Round, Join style Round, Miter limit 2. Dissolve result unticked."}
+
+Each buffer is a polygon of 20 sides, 5 for each quarter of the circle, so its area is 12.36 km², not the 12.57 km²
+of a true circle (ledger L75). More segments come closer; for 2 km around a hospital, the difference does not matter.
+
+**Look before moving on.** Run **Buffer** once on the hospitals still in EPSG:4326. The unit beside **Distance** now
+reads **degrees**, and offers no other (ledger L75). Type `2`, as in "2 km", and each buffer is 2 degrees wide on each
+side: more than 400 km across, from 108.2° to 112.5° E (ledger L75).
+
+![The mistake: a buffer of 2 in degrees. The circles cover Central Java and Yogyakarta from coast to coast.](images/13-degrees.png){fig-alt="A map of Java and Bali from the World Map of QGIS, at about 1:2.7 million. A red disc made of many overlapping circles covers the middle of Java from the north coast to the south coast and beyond."}
+
+Remove that layer.
+
+## 5. Dissolve and clip
+
+Together the 51 buffers cover 630.4 km², more than all of Sleman (573.4 km²): they overlap, and the overlaps are
+counted again for every buffer (ledger L75).
+
+![51 buffers of 2 km: where they overlap, the colour deepens.](images/13-buffers.png){fig-alt="The desa of Sleman in thin grey outlines with 51 red hospital points, each inside a pale blue circle. In the south the circles overlap many times and the blue becomes dark; in the north and west a few circles stand alone."}
+
+1. **Dissolve** (group *Vector geometry*) `buffer_2km`, with no field: one feature, 316.8 km², in 5 separate pieces.
+2. **Dissolve** `desa_utm` the same way: the outline of Sleman.
+3. **Clip** (group *Vector overlay*): **Input layer** the dissolved buffers, **Overlay layer** the outline of
+   Sleman. Save as `data/within_2km.gpkg`.
+
+![The area within 2 km of a hospital: 285.0 km², half of Sleman.](images/13-coverage.png){fig-alt="The desa of Sleman with one blue area, clipped at the border of the kabupaten, covering the south and centre and reaching north in separate lobes; a lone circle in the west, two pieces in the north-east. The north and the edges stay white. Red hospital points lie inside the blue area."}
+
+285.0 km² of Sleman's 573.4 km² lie within 2 km of a hospital: 49.7% (ledger L75). The empty half is the north,
+towards Merapi, and the far west and east.
+
+## 6. Hospitals per desa
+
+**Count points in polygon**: **Polygons** `desa_utm`, **Points** `hospitals_utm`, **Count field name** `hospitals`.
+
+| Hospitals in the desa | Desa |
+|---|---|
+| 0 | 58 |
+| 1 | 15 |
+| 2 | 6 |
+| 3 | 6 |
+| 6 | 1, Sinduadi (Mlati) |
+
+The counts add up to 51 (ledger L76). Before the duplicates were removed, Sinduadi had 7: one hospital counted twice is
+enough to change which desa looks best served.
+
+## 7. How many people live near a hospital?
+
+This sounds like one question with one answer. It has at least three, because the population is known per desa, not
+per house (ledger L77):
+
+| Method | Tools | People | Share |
+|---|---|---|---|
+| Every desa that touches the area | **Select by location**, `desa_utm` *intersect* `within_2km` | 996,276 | 88.2% |
+| Every desa whose centre lies in the area | **Centroids**, then **Extract by location** *are within* | 777,234 | 68.8% |
+| Each desa by the share of its area inside | **Intersection**, then `pop_jml` times the share of area | 717,645 | 63.5% |
+
+Each answer rests on an assumption. The first counts all people of a desa if one corner touches the area. The second
+counts all or none. The third assumes the people of a desa are spread evenly over it, rice fields and all. None is
+wrong; each is wrong if you do not say which one you used.
+
+For the third: before **Intersection**, add a field `area_full` = `$area` to `desa_utm`. After it, the field
+`"pop_jml" * $area / "area_full"` gives the people of each piece; **Statistics** (Chapter 8) sums them.
+
+## 8. The mistake: counting people five times
+
+**Join attributes by location** (group *Vector general*) copies attributes from one layer to another where they
+meet. Join `desa_utm` to the 51 undissolved buffers, predicate **intersect**, **Join type** **Create separate feature
+for each matching feature (one-to-many)**, and tick **Discard records which could not be joined**.
+
+![Join attributes by location, one-to-many, desa against the 51 buffers.](images/13-join.png){fig-alt="The Join attributes by location dialog. Join to features in desa_utm. Features they (geometric predicate): intersect ticked; overlap, contain, are within, equal, cross and touch unticked. By comparing to buffer_2km. Fields to add: 0 fields selected. Join type: Create separate feature for each matching feature (one-to-many)."}
+
+The result has 304 rows for 67 desa: a desa that meets six buffers appears six times. Sum `pop_jml` over it and
+Sleman has 6,146,626 people, 5.4 times its 1,129,730 (ledger L77). No warning appears. The table looks fine row by
+row; only the total is absurd, and only if you know the real one.
+
+The fix is to ask the question of the right layer: join or select against the **dissolved** area, where each desa can
+match only once, or choose a one-to-one **Join type**.
+
+## Checkpoint
+
+You are ready for Chapter 14 when all of these are true:
+
+1. You can say why the QGIS method reported 103,685 errors that are not there.
+2. `hospitals_utm` holds 51 hospitals, in EPSG:9489.
+3. `within_2km` covers 285 km² of Sleman.
+4. You can give the number of people near a hospital, and the assumption behind it.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| A tool stops at an invalid geometry | An invalid geometry in the input | **Check validity** with GEOS; then **Fix geometries** |
+| Buffers cover half of Java | The layer is in degrees | **Reproject layer** to EPSG:9489 first |
+| The sum of buffer areas exceeds the kabupaten | The buffers overlap | **Dissolve** before measuring |
+| Totals far too large after a join | One-to-many join against overlapping features | Join against a dissolved layer, or one-to-one |
+| `pop_jml` is missing in `desa_utm` | The join of Chapter 7 was not on `desa` when it was reprojected | Rejoin, then reproject again |
+
+## What comes next
+
+Chapter 14 turns from vectors to rasters: it clips and resamples them, calculates with them, summarizes them by desa,
+and draws the slope, hillshade and contours of Merapi's south side.

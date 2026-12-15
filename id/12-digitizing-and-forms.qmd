@@ -1,0 +1,201 @@
+---
+title: "Bab 12: Digitasi dan formulir"
+glance:
+  build: "sebuah GeoPackage berisi tempat-tempat dan jalur rel sempit yang digambar dari lembar peta 1944, serta formulir yang mengisi apa yang bisa diisinya dan menolak apa yang harus ditolaknya"
+  needs: "proyek `atlas-sleman` dengan `jogjakarta_1944_georef.tif` dari Bab 11, `desa`, dan `railways` dari `sleman_osm.gpkg`"
+  time: "sekitar 60 menit"
+  level: "pemula"
+translated-from: d414c7c14b23
+---
+
+# Bab 12: Digitasi dan formulir
+
+Semua layer sejauh ini berasal dari orang lain. Bab ini membuat data baru: Anda menggambarnya. Lembar peta 1944 dari
+Bab 11 penuh dengan hal-hal yang tidak dimiliki layer modern mana pun, jadi lembar itulah sumbernya. **Digitasi**
+mengubah apa yang Anda lihat di peta menjadi titik, garis dan poligon beserta atributnya.
+
+Menggambar adalah bagian yang mudah. Bagian yang sulit adalah tabel di belakangnya: satu orang mengetik `kampung`, orang
+lain `Kampung`, orang ketiga lupa mengisi namanya. **Formulir** mencegah hal itu sebelum terjadi: formulir menawarkan
+daftar pilihan alih-alih teks bebas, mengisi apa yang bisa diisinya, dan menolak fitur yang melanggar aturan.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- membuat layer GeoPackage dengan field (kolom) bertipe tepat;
+- menyiapkan formulirnya: value map, nilai bawaan, dan sebuah constraint (batasan);
+- menggambar titik dan garis, dengan snapping dan tracing;
+- menjelaskan mengapa teks bebas memecah satu kategori menjadi beberapa.
+
+**Sebelum menjalankan** bab ini, buka proyek `atlas.qgz` dengan `jogjakarta_1944_georef.tif` dari Bab 11. Tambahkan
+`railways` dari `data/sleman_osm.gpkg`, dan beri `desa` isian tanpa warna, agar lembar peta terlihat di bawahnya.
+Perbesar ke dekat Maguwoharjo, di timur kota, tempat lembar peta dan rel kereta api masa kini bertemu (Bab 11).
+
+## 1. Apa yang digambar
+
+Lihat lembar peta di sekitar Maguwoharjo. Ada dua jenis hal di sana yang tidak ditampilkan layer modern mana pun:
+
+- **Nama tempat dalam ejaan lama.** Lembar peta menulis `oe` untuk `u`: glosariumnya sendiri menjelaskan *Goenoeng*
+  sebagai gunung, *Poelo* sebagai pulau. Nanggoelan adalah Nanggulan masa kini.
+- **Jalur rel sempit.** Garis-garis tipis berlabel *Decauville* membentang ke utara dan selatan melintasi sawah.
+  Glosariumnya menyebut: "Decauville: narrow gauge railroad" (ledger L70). Di sampingnya tertulis
+  *Og. Tandjoengtirto*, dan *Og.* adalah *Onderneming*, perkebunan.
+
+Anda akan menggambar keduanya: tempat sebagai titik, jalur rel sebagai garis.
+
+## 2. Layer GeoPackage baru
+
+1. **Layer > Create Layer > New GeoPackage Layer…**.
+2. **File name**: `data/sheet_1944.gpkg`. **Table name**: `places_1941`.
+3. **Geometry type**: **Point**. CRS: EPSG:9489 - SRGI2013 / UTM zone 49S.
+4. Tambahkan field satu per satu: ketik **Name**, pilih **Type**, klik **Add to Fields List**.
+
+| Name | Type | Isi |
+|---|---|---|
+| `name_map` | Text (string) | nama sesuai ejaan di lembar peta |
+| `name_today` | Text (string) | nama sesuai ejaan masa kini |
+| `kind` | Text (string) | kampung, perkebunan, stasiun atau lainnya |
+| `desa` | Text (string) | desa masa kini tempat fitur itu berada |
+| `source` | Text (string) | asal fitur itu |
+| `added` | Date & Time | kapan fitur itu digambar |
+
+5. Klik **OK**.
+
+![Dialog New GeoPackage Layer untuk places_1941.](images/12-new-geopackage.png){fig-alt="Dialog New GeoPackage Layer. File name berakhiran atlas-sleman data sheet_1944.gpkg, table name places_1941, geometry type Point, CRS EPSG:9489 - SRGI2013 / UTM zone 49S. Fields List berisi name_map, name_today, kind, desa dan source bertipe text, serta added bertipe datetime."}
+
+Buat layer kedua dengan cara yang sama, di file yang sama: **Table name** `decauville`, **Geometry type**
+**LineString**, field `estate` (Text), `length_m` (Integer (32 bit)) dan `source` (Text). Satu GeoPackage dapat
+menampung banyak layer.
+
+## 3. Formulir yang menjaga tabel tetap bersih
+
+Buka properti `places_1941` dan klik halaman **Attributes Form**. Di kiri, **Available Widgets** mendaftar
+field-fieldnya. Klik salah satu, lalu atur widget, constraint dan nilai bawaannya di kanan.
+
+**Daftar pilihan alih-alih teks bebas.** Klik `kind`. **Widget Type**: **Value Map**. Isi tabelnya:
+
+| Value | Description |
+|---|---|
+| `kampung` | kampung |
+| `plantation` | plantation (Og.) |
+| `station` | station |
+| `other` | other |
+
+**Value** adalah yang disimpan; **Description** adalah yang ditampilkan formulir.
+
+![Halaman Attributes Form: kind memakai value map berisi empat nilai.](images/12-form-page.png){fig-alt="Halaman Attributes Form dari places_1941. Di kiri, Available Widgets dengan field fid, name_map, name_today, kind, desa, source dan added; kind terpilih, dan desa, source dan added bertanda ekspresi. Di kanan, Widget Type Value Map dengan tabel nilai dan deskripsi: kampung kampung, plantation plantation (Og.), station station, other other. Di bawah, Constraints dengan Not null dan Unique tidak tercentang."}
+
+**Sebuah aturan.** Klik `name_map`. Di bawah **Constraints**, centang **Not null** dan **Enforce not null
+constraint**. Tempat tanpa nama tidak dapat disimpan.
+
+**Nilai yang diisi formulir.** Di bawah **Defaults**, pada **Default value**:
+
+| Field | Default value | Hasilnya |
+|---|---|---|
+| `desa` | `array_first(overlay_within('desa', "WADMKD"))` | nama desa tempat titik itu berada |
+| `source` | `'AMS 1944, sheet 47/XLII-B'` | teks yang sama untuk setiap fitur |
+| `added` | `now()` | tanggal dan waktu penggambaran |
+
+`overlay_within` mencari di layer `desa` pada proyek dan mengembalikan nilai `WADMKD` untuk setiap desa yang memuat
+titik baru itu. `array_first` mengambil yang pertama. Teks untuk `source` perlu tanda kutip tunggal: tanpanya QGIS
+membacanya sebagai ekspresi.
+
+Untuk `decauville`, beri `estate` value map berisi `Tandjoengtirto` dan `unknown`, beri `source` nilai bawaan yang
+sama, dan beri `length_m` nilai bawaan `round($length)` dengan **Apply default value on update** tercentang: panjangnya
+ditulis ketika Anda menggambar garis, dan ditulis lagi ketika Anda mengubah bentuknya.
+
+Klik **OK**.
+
+## 4. Menggambar titik
+
+1. Pilih `places_1941` di panel **Layers** dan klik **Toggle Editing** (ikon pensil).
+2. Klik **Add Point Feature**, lalu klik di lembar peta pada tempat tulisan *Kembang*.
+3. Formulir terbuka. `desa`, `source` dan `added` sudah terisi. `name_map` berwarna merah, dan **OK** berwarna abu-abu:
+   constraint-nya belum terpenuhi.
+
+::: {layout-ncol=2}
+![Formulir titik baru: namanya belum ada, sehingga OK dinonaktifkan.](images/12-form-empty.png){fig-alt="Formulir atribut tempat baru. fid Autogenerate. name_map NULL, berwarna oranye dengan tanda silang merah di sampingnya. name_today NULL, kind (NULL). desa Maguwoharjo, source AMS 1944, sheet 47/XLII-B, added 2026-12-14 dengan jamnya. Tombol OK berwarna abu-abu."}
+
+![Formulir yang sama setelah diisi: namanya ada, OK dapat diklik.](images/12-form-filled.png){fig-alt="Formulir atribut yang sama dengan name_map Kembang dan tanda centang hijau, name_today Kembang, kind kampung dipilih dari daftar, desa Maguwoharjo, source dan added seperti sebelumnya. Tombol OK aktif."}
+:::
+
+4. Ketik `Kembang` di `name_map` dan `name_today`, pilih `kampung` di `kind`, lalu klik **OK**.
+5. Tambahkan *Nanggoelan* (kini Nanggulan, kampung) dan *Og. Tandjoengtirto* (`name_map` `Tandjoengtirto`,
+   plantation, tanpa nama masa kini).
+6. Klik **Save Layer Edits**.
+
+Nilai bawaan menemukan desanya sendiri: Maguwoharjo untuk Kembang dan Nanggoelan, Purwomartani untuk Tandjoengtirto
+(ledger L71). Anda tidak mengetik apa pun untuknya, jadi Anda tidak mungkin salah ketik.
+
+## 5. Menggambar garis dengan snapping dan tracing
+
+Garis digambar verteks demi verteks. Di tempat garis itu harus bertemu tepat dengan fitur lain, **snapping** menarik
+penunjuk ke fitur tersebut.
+
+1. **Project > Snapping Options…**. Ganti **All Layers** menjadi **Advanced Configuration**, lalu centang `railways`
+   dan `decauville`, snapping ke verteks dan segmen, 12 piksel.
+2. Nyalakan snapping dengan ikon magnet di toolbar snapping. Jika Anda tidak melihat toolbar itu, klik kanan toolbar
+   mana pun dan centang **Snapping Toolbar**.
+
+![Toolbar snapping: magnet (snapping aktif) dan, disorot, Enable Tracing.](images/12-snapping-toolbar.png){fig-alt="Toolbar snapping QGIS: tombol magnet dalam keadaan tertekan, tombol untuk mode snapping dan layer, lalu Topological Editing, Snapping on Intersection, dan Enable Tracing yang disorot kuning, lalu Self-snapping."}
+
+3. Pilih `decauville`, klik **Toggle Editing**, lalu **Add Line Feature**.
+4. Mulailah di tempat jalur itu bertemu rel kereta api, di bawah label *N.I.S. Karangploso*: gerakkan penunjuk ke rel
+   sampai penanda snapping muncul, lalu klik.
+5. Klik di sepanjang garis putus-putus jalur itu ke arah selatan, lalu klik kanan untuk selesai. Pilih `unknown` untuk
+   `estate`, atau `Tandjoengtirto` jika Anda mengikuti jalur itu sampai ke perkebunan. `length_m` sudah terisi.
+6. Simpan hasil editan.
+
+Verteks pertama berada tepat di atas rel itu sendiri, bukan di dekatnya: dalam gambar kami verteks itu bergeser 9,4 m
+ketika ter-snap (ledger L71). Itulah perbedaan antara "bersentuhan" dan "hampir bersentuhan", yang akan terdeteksi oleh
+analisis selanjutnya meskipun mata Anda tidak melihatnya. Jalur kami yang terdiri dari lima verteks panjangnya 1.055 m
+(ledger L71).
+
+**Tracing** melangkah lebih jauh. Dengan **Enable Tracing** menyala, klik satu verteks pada fitur yang ter-snap, lalu
+verteks lain pada fitur yang sama: QGIS menggambar seluruh ruas di antara keduanya mengikuti fitur itu. Gunakan tracing
+ketika fitur baru mengikuti fitur yang sudah ada, misalnya poligon yang tepinya adalah batas desa. Matikan ketika Anda
+menggambar bebas, seperti di sepanjang jalur lama.
+
+![Hasil penggambaran: tiga tempat dan satu jalur Decauville di lembar peta 1944, dengan rel kereta api masa kini berwarna hitam.](images/12-drawn.png){fig-alt="Lembar peta 1944 dekat Maguwoharjo pada sekitar 1:14.000. Titik-titik merah berlabel Nanggoelan, Kembang dan Tandjoengtirto berada di atas nama-nama tempat lama. Sebuah garis merah membentang ke selatan dari rel kereta api modern berwarna hitam di sepanjang jalur rel sempit putus-putus berlabel Decauville. Garis tepi desa yang tipis melintasi lembar peta."}
+
+**Lihat dulu sebelum lanjut.** Buka tabel atribut kedua layer. Setiap baris harus memiliki `source`, waktu `added`,
+dan untuk tempat, sebuah `desa`. Jika ada yang tidak, nilai bawaannya belum diatur ketika Anda menggambarnya.
+
+## 6. Kesalahan: teks bebas
+
+Apa yang terjadi tanpa value map? Bayangkan lima tempat yang diketik manual ke field teks biasa `kind`: `kampung`,
+`Kampung`, `plantation`, `kampung ` (dengan spasi di akhir) dan `kampung`.
+
+![Gaya categorized dari nilai-nilai yang diketik: empat kategori, tiga di antaranya kampung.](images/12-mistake.png){fig-alt="Halaman Symbology diatur ke Categorized berdasarkan kind. Empat kategori: Kampung, kampung, kampung, plantation. Dua baris kampung terlihat sama; salah satunya diakhiri spasi."}
+
+**Classify** menemukan empat kategori, bukan dua (ledger L72). QGIS membandingkan teks secara persis: huruf kapital
+atau spasi di akhir menghasilkan nilai yang berbeda. Dua baris tampak identik di sini, tetapi tetap terpisah.
+Penghitungan menurut `kind`, filter `"kind" = 'kampung'` atau join (penggabungan) semuanya akan salah dengan cara yang
+sama, tanpa peringatan.
+
+Membersihkan tabel seperti itu setelahnya memang mungkin, dengan fungsi `trim()` dan `lower()` di field calculator
+(Bab 6), tetapi itu butuh kerja, dan harus ada orang yang menyadarinya lebih dulu. Value map membuat kesalahan itu
+mustahil terjadi.
+
+## Checkpoint
+
+Anda siap untuk Bagian VI jika semua hal berikut benar:
+
+1. `data/sheet_1944.gpkg` berisi `places_1941` (titik) dan `decauville` (garis).
+2. Tempat baru tanpa `name_map` tidak dapat disimpan.
+3. `kind` dan `estate` menawarkan daftar pilihan, dan `desa`, `source`, `added` serta `length_m` terisi sendiri.
+4. Jalur Decauville Anda dimulai tepat di atas rel kereta api.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| **Add Point Feature** berwarna abu-abu | Layer tidak dalam mode edit, atau layer lain yang terpilih | Pilih layer itu, **Toggle Editing** |
+| **OK** di formulir tetap abu-abu | Ada constraint yang belum terpenuhi | Isi field yang bertanda merah |
+| `desa` tetap NULL | Titik berada di luar semua desa, atau layer-nya tidak bernama `desa` | Periksa nama layer di ekspresi |
+| `source` menampilkan galat | Teksnya tidak memakai tanda kutip tunggal | `'AMS 1944, sheet 47/XLII-B'` |
+| `length_m` tidak diperbarui setelah diedit | **Apply default value on update** tidak tercentang | Centang di halaman Attributes Form |
+| Penunjuk tidak ter-snap | Snapping mati, atau layer tidak dicentang di opsi snapping | Magnet; **Project > Snapping Options…** |
+
+## Selanjutnya
+
+Bagian V selesai: Anda telah membuat data sendiri. Bagian VI menganalisis data: Bab 13 memperbaiki geometri, membuat
+buffer, clip, dissolve dan menghitung titik di dalam poligon, dalam meter dan tanpa menghitung satu titik dua kali.

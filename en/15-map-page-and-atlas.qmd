@@ -1,0 +1,193 @@
+---
+title: "Chapter 15: The map page and the atlas of Sleman"
+glance:
+  build: "one finished map page, repeated by the atlas for all 17 kecamatan of Sleman at one scale, exported as a PDF, and a package of the data for someone else"
+  needs: "the project `atlas-sleman` with the density map of `desa` (Chapter 9), and `kecamatan` and `roads` styled in Chapter 10"
+  time: "about 60 minutes"
+  level: "beginner"
+---
+
+# Chapter 15: The map page and the atlas of Sleman
+
+Every chapter so far has drawn on the map window, and the map window is not a map. A map that someone else reads has a
+title, a legend, a scale, a north arrow and the credits of its data, on a page of a known size. This chapter makes
+that page once, then lets the **atlas** of QGIS draw it again for each kecamatan of Sleman: 17 pages from one design.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- lay out a map page with a title, legend, scale bar, north arrow and credits;
+- turn the page into an atlas driven by a layer;
+- use expressions that change from page to page;
+- keep one scale on every page of an atlas;
+- export the atlas, and package the data for someone else.
+
+**Before running** this chapter, open the project `atlas.qgz`. `desa` shows people per km² (Chapter 9); `kecamatan`
+is outlined and labelled, and `roads` drawn by rules (Chapter 10). Set the project CRS to EPSG:9489,
+SRGI2013 / UTM zone 49S (**Project > Properties > CRS**, Chapter 5): the page will measure in metres.
+
+## 1. A new page
+
+1. **Project > New Print Layout…**. Name it `Atlas of Sleman` and click **OK**.
+
+A second window opens, the layout designer. Its page is A4 in landscape, 297 x 210 mm (ledger L84). Everything placed
+on it is an **item**; the panel **Items** lists them, and **Item Properties** shows the settings of the selected one.
+
+2. **Add Item > Add Map**, and drag a frame on the page. In **Item Properties**, open **Position and Size** and type
+   X 10, Y 20, Width 190, Height 180 (mm).
+
+The map frame shows the map window as it is: the same layers, the same styles.
+
+## 2. Title, legend, scale, north and credits
+
+1. **Add Item > Add Label**, drag a box above the map. For now type `Atlas of Sleman`; section 3 makes it change.
+2. **Add Item > Add Legend**, drag it to the right of the map. In **Item Properties**, **Title**: `Atlas of Sleman`.
+   Under **Legend Items**, set the list to **Manual**; select `population_2025`, a table without a map, and click the
+   red minus; double-click `desa` and rename it `People per km² (2025)`. Tick **Only show items inside linked maps**
+   if you want the legend to drop what a page does not show.
+3. **Add Item > Add Scale Bar**, drag it under the legend. **Scalebar units**: **Kilometers**; **Label for units**:
+   `km`. Under **Segments**: left 0, right 2, **Fixed width** 1 unit.
+4. **Add Item > Add North Arrow**, place it beside the scale bar.
+5. **Add Item > Add Label** once more, small, under the scale bar, with the credits of every source on the page:
+
+   > Boundaries: BIG, June 2026. Population 2025: Geoportal DIY.
+   > Roads: © OpenStreetMap contributors, ODbL. Projection: SRGI2013 / UTM zone 49S (EPSG:9489).
+
+![The scale bar in Item Properties: kilometres, two segments of 1 km.](images/15-scalebar-props.png){fig-alt="The Item Properties of the scale bar. Main Properties: Map 1, Style Single Box. Units: Scalebar units Kilometers, Label unit multiplier 1, Label for units km, Number format Customize, Method Average Top, Middle and Bottom Scales. Segments: left 0, right 2, Fixed width 1.000000 units selected, Fit segment width unselected, Height 3.00 mm."}
+
+The credits are not decoration. BIG, the DIY geoportal and OpenStreetMap each ask to be named (Chapter 3, ledger L29);
+a page without them breaks the terms under which you got the data.
+
+**Look before moving on.** A new scale bar measures in metres, even when its map is in degrees (ledger L84). If the
+project were still in EPSG:4326, the first unit offered in **Scalebar units** would be **Map Units (degrees)**
+(ledger L84). Choose it and the bar counts degrees: one unit is about 110 km at the latitude of Sleman (ledger L34), a
+scale no reader can use.
+
+## 3. The atlas
+
+An atlas repeats the page once for each feature of a layer, the **coverage layer**.
+
+1. **Atlas > Atlas Settings**. Tick **Generate an atlas**.
+2. **Coverage layer**: `kecamatan`. **Page name**: `WADMKC`.
+3. **Output filename expression**: `'atlas_' || "WADMKC"`. The default, `'output_'||@atlas_featurenumber`, would
+   name the files by number (ledger L86).
+
+![The Atlas panel: one page for each kecamatan, named by WADMKC.](images/15-atlas-panel.png){fig-alt="The Atlas panel of the layout designer. Generate an atlas ticked. Configuration: Coverage layer kecamatan; Only render current feature on coverage layer and Hidden coverage layer unticked; Page name WADMKC; Filter with and Sort by unticked. Output: Output filename expression 'atlas_' || \"WADMKC\"; Single file export when possible ticked; Image export format png."}
+
+4. Select the map. In **Item Properties**, tick **Controlled by Atlas**. Leave **Margin around feature** at 10% for now.
+5. Select the title label and replace its text with an expression: `[% 'Kecamatan ' || @atlas_pagename %]`. Text
+   between `[%` and `%]` is worked out for each page.
+6. Add one more label for the page number: `[% @atlas_featurenumber || ' / ' || @atlas_totalfeatures %]`.
+7. **Atlas > Preview Atlas**. The page now shows the first kecamatan, and the arrows of the toolbar step through them.
+
+![The map's Item Properties: Controlled by Atlas, with a margin around the feature.](images/15-map-props.png){fig-alt="The Item Properties of Map 1. Main Properties: Scale, Map rotation 0, CRS Use Project CRS, Draw map canvas items ticked. Below, the section Controlled by Atlas is ticked and open, with the choices Margin around feature, Predefined scale (best fit) and Fixed scale."}
+
+One more touch makes the page say which kecamatan it is about. Back in the main window, open the **Symbology** of
+`kecamatan`, choose **Rule-based**, and make two rules: `This kecamatan`, filter `@atlas_featureid = $id`, a black
+outline of 1.2 mm; `Other kecamatan`, filter `@atlas_featureid <> $id OR @atlas_featureid IS NULL`, the thin grey
+outline of before. `@atlas_featureid` is the feature of the current page; on the map window, outside the atlas, it is
+empty, which the second half of the second filter allows for.
+
+![The finished page in the layout designer, previewing the first kecamatan, Gamping.](images/15-designer.png){fig-alt="The layout designer of QGIS. On the A4 page: the title Kecamatan Gamping; the map of desa by density with Gamping outlined in thick black and the neighbouring kecamatan labelled; at the right, the legend Atlas of Sleman with kecamatan, roads and People per km² (2025) in five classes, a scale bar of 0, 1, 2 km, a north arrow, the credits in small type and the page number 1 / 17. The toolbar shows 1: Gamping; the Items panel lists the labels, the picture, the scale bar, the legend and Map 1."}
+
+## 4. The mistake: a different scale on every page
+
+Step through the pages and watch the scale bar. With **Margin around feature**, QGIS zooms each page to fit its
+kecamatan: Minggir, the smallest frame, at 1:42,209, and Pakem, long from Merapi to the plain, at 1:108,692. The
+other pages fall in between (ledger L85).
+
+::: {layout-ncol=2}
+![Minggir with a margin around the feature: 1:42,209.](images/15-auto-minggir.png){fig-alt="The atlas page of Kecamatan Minggir. The kecamatan fills the map frame, outlined in thick black, with parts of Tempel, Seyegan, Godean and Moyudan around it. The scale bar reads 0, 1, 2 km and is long."}
+
+![Pakem with a margin around the feature: 1:108,692.](images/15-auto-pakem.png){fig-alt="The atlas page of Kecamatan Pakem. A long narrow kecamatan from the summit of Merapi down to Ngaglik, outlined in thick black, between Turi and Cangkringan. The scale bar reads 0, 1, 2 km and is short."}
+:::
+
+Laid side by side, the two kecamatan look about the same size. They are not: Pakem's frame is 2.6 times as wide on the
+ground. A reader who flips the pages compares shapes, not scale bars, and every comparison is wrong.
+
+The fix is one scale for all pages.
+
+1. Select the map. Under **Controlled by Atlas**, choose **Fixed scale**.
+2. In **Main Properties**, **Scale**: `110000`.
+
+1:110,000 is the smallest round scale at which the largest frame, Pakem with 10% to spare, fits in a map of
+190 x 180 mm (ledger L85). Every page now shows its kecamatan at 1:110,000, centred, and the scale bar has the same
+length on all of them.
+
+![Minggir at the fixed scale of 1:110,000: small, but comparable with every other page.](images/15-fixed-minggir.png){fig-alt="The atlas page of Kecamatan Minggir at 1:110,000. Minggir, outlined in thick black, is small in the west of the frame; much of western Sleman is visible around it, from Tempel and Sleman to Gamping. The scale bar reads 0, 1, 2 km and is short, as on the page of Pakem."}
+
+Small kecamatan look small, because they are. **Predefined scale (best fit)** is a middle way: it picks, for each
+page, the best of the list **Project Predefined Scales** under **Project > Properties > View Settings**; pages
+still differ, but only in round steps.
+
+## 5. Export
+
+1. **Atlas > Export Atlas as PDF…**. Name it `atlas_sleman.pdf` in the project folder.
+2. With **Single file export when possible** ticked in the Atlas panel, all pages go into one file.
+
+The PDF holds 17 pages, one for each kecamatan, about 17 MB (ledger L86). **Atlas > Export Atlas as Images…** writes
+17 PNG files instead, named by the filename expression: `atlas_Berbah.png`, `atlas_Cangkringan.png` and so on
+(ledger L86).
+
+Save the project too: the layout lives inside `atlas.qgz`, and **Project > Layout Manager…** opens it again later.
+
+## 6. A package for someone else
+
+The project points to files in `data` with relative paths (Chapter 2, ledger L23), so the simplest way to pass it on
+is to zip the whole folder `atlas-sleman`. When someone needs the data and the styles but not the project:
+
+1. Open **Package layers** (Processing Toolbox, group *Database*).
+2. **Input layers**: tick `desa`, `kecamatan` and `roads`.
+3. **Destination GeoPackage**: `atlas_package.gpkg`. Leave **Save layer styles into GeoPackage** ticked.
+
+![Package layers: three layers and their styles into one GeoPackage.](images/15-package.png){fig-alt="The Package layers dialog. Input layers: 3 inputs selected. Destination GeoPackage. Checkboxes: Overwrite existing GeoPackage ticked, Save layer styles into GeoPackage ticked, Save layer metadata into GeoPackage ticked, Save only selected features unticked, Export related layers following relations defined in the project unticked."}
+
+The package keeps what you see. `desa` arrives with 30 fields, among them `pop_jml` from the join of Chapter 7 and
+`kepadatan` from the virtual field of Chapter 9, now as ordinary fields; the styles are stored in the GeoPackage
+(ledger L87). They no longer update: change the CSV and the package does not follow. The tool takes vector layers
+only; send rasters as files beside it.
+
+## 7. Before you share the atlas
+
+Each chapter showed a mistake. Read the atlas against those that can reach its pages:
+
+| Chapter | Check |
+|---|---|
+| 2 | The project opens from another folder: relative paths |
+| 3 | Every source on the page has its credit and its date |
+| 4, 5 | Areas, distances and the scale bar are in metres, not degrees |
+| 7 | Every desa has its population: no join left empty by lost zeros |
+| 8 | Totals and means weigh each desa by its people, not one desa one vote |
+| 9 | The map shows a rate, people per km², not a count |
+| 10 | Labels do not hide the data; the basemap, if any, is credited |
+| 13 | No hospital counted twice, no person counted five times |
+| 14 | Classes were never resampled with Bilinear |
+| 15 | One scale on every page |
+
+## Checkpoint
+
+You have finished the tutorial when all of these are true:
+
+1. `atlas_sleman.pdf` holds 17 pages, each titled with its kecamatan.
+2. Every page is at 1:110,000, and its scale bar reads kilometres.
+3. Every page carries the credits of BIG, the DIY geoportal and OpenStreetMap.
+4. `atlas_package.gpkg` opens in a new project with the styles of this one.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The title shows `[% 'Kecamatan ' ...` as text | The expression is typed without its brackets, or the atlas is off | Check `[%` and `%]`; tick **Generate an atlas** |
+| Every page shows the same place | The map is not **Controlled by Atlas** | Tick it in the map's **Item Properties** |
+| The legend lists a table without symbols | Legend items synchronized with all layers | Set **Legend Items** to **Manual** and remove the table |
+| The scale bar reads degrees | The map is in EPSG:4326 and the bar in map units | Set the project to EPSG:9489, or the bar to **Kilometers** |
+| One outline is never thick | The rule uses `@atlas_featureid` but the preview is off | **Atlas > Preview Atlas** |
+| The export writes 17 PDF files | **Single file export when possible** is unticked | Tick it in the Atlas panel |
+
+## What comes next
+
+This is the end of *QGIS Basics*. You started with an empty QGIS window and finish with an atlas: boundaries from the
+national mapping agency, population from the registry, roads and hospitals from OpenStreetMap, a map of 1944 placed on
+today's, and terrain from a satellite height model, each with its source and its limits.
+
+The next tutorial in the series, *QGIS Intermediate: Access to Health Care on Sumba*, starts from here: travel time
+to care for every village, in the dry season and the rainy season.

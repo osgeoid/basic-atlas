@@ -1,74 +1,88 @@
-# Templat tutorial
+# Dasar QGIS: Memetakan Kabupaten
 
-Titik awal untuk tutorial dari [OSGeo Indonesia](https://osgeo.id/): situs web dwibahasa (Bahasa Indonesia
-dan bahasa Inggris) berisi bab-bab berupa notebook Jupyter atau halaman biasa, dengan gaya osgeo.id, dan
-diterbitkan melalui GitHub Pages. Penulis cukup menulis bab; templat mengurus menu, pengalih bahasa,
-kotak-kotak, pemeriksaan, dan penerbitan.
+Tutorial dari [OSGeo Indonesia](https://osgeo.id/): kursus pertama SIG yang lengkap dengan QGIS. Pembaca mulai dari
+komputer yang kosong dan berakhir dengan atlas **Kabupaten Sleman** (D.I. Yogyakarta), satu halaman untuk setiap
+kecamatan. Semua dikerjakan di jendela QGIS, tanpa plugin dan tanpa pemrograman. English: [README.md](README.md).
 
-English: [README.md](README.md). Lihat contohnya: [osgeo.id/tutorial-template](https://osgeo.id/tutorial-template/).
+**Baca di [osgeo.id/basic-atlas](https://osgeo.id/basic-atlas/)**, dalam bahasa Indonesia atau bahasa Inggris.
 
-## Memulai sebuah tutorial
+15 bab dalam tujuh bagian. Setiap bab mulai dari tempat bab sebelumnya berakhir:
 
-1. Di GitHub, pilih **Use this template > Create a new repository** (di organisasi osgeoid atau akun Anda sendiri).
-2. Clone repositorinya, lalu siapkan sekali saja:
+| Bagian | | Bab | English |
+|---|---|---|---|
+| I. Memulai | 1 | [Memasang QGIS dan mengenal jendela QGIS](id/01-installing-qgis.qmd) | [Installing QGIS and the QGIS window](en/01-installing-qgis.qmd) |
+|  | 2 | [Proyek pertama dan data spasial](id/02-first-project.qmd) | [A first project and spatial data](en/02-first-project.qmd) |
+|  | 3 | [Mencari data untuk Indonesia](id/03-finding-data.qmd) | [Finding data for Indonesia](en/03-finding-data.qmd) |
+| II. Koordinat | 4 | [Sistem referensi koordinat](id/04-coordinate-reference-systems.qmd) | [Coordinate reference systems](en/04-coordinate-reference-systems.qmd) |
+|  | 5 | [Koordinat di Indonesia](id/05-coordinates-in-indonesia.qmd) | [Coordinates in Indonesia](en/05-coordinates-in-indonesia.qmd) |
+| III. Data atribut | 6 | [Tabel atribut](id/06-attribute-tables.qmd) | [Attribute tables](en/06-attribute-tables.qmd) |
+|  | 7 | [Spreadsheet dan join tabel](id/07-spreadsheets-and-joins.qmd) | [Spreadsheets and joins](en/07-spreadsheets-and-joins.qmd) |
+|  | 8 | [Seleksi dan ringkasan](id/08-selections-and-summaries.qmd) | [Selections and summaries](en/08-selections-and-summaries.qmd) |
+| IV. Menampilkan data | 9 | [Simbol dan peta koroplet](id/09-symbols-and-choropleth-maps.qmd) | [Symbols and choropleth maps](en/09-symbols-and-choropleth-maps.qmd) |
+|  | 10 | [Label, aturan, dan peta dasar](id/10-labels-rules-and-basemaps.qmd) | [Labels, rules and basemaps](en/10-labels-rules-and-basemaps.qmd) |
+| V. Membuat data | 11 | [Georeferensi peta lama](id/11-georeferencing.qmd) | [Georeferencing an old map](en/11-georeferencing.qmd) |
+|  | 12 | [Digitasi dan formulir](id/12-digitizing-and-forms.qmd) | [Digitizing and forms](en/12-digitizing-and-forms.qmd) |
+| VI. Analisis | 13 | [Analisis vektor](id/13-vector-analysis.qmd) | [Vector analysis](en/13-vector-analysis.qmd) |
+|  | 14 | [Raster dan medan](id/14-rasters-and-terrain.qmd) | [Rasters and terrain](en/14-rasters-and-terrain.qmd) |
+| VII. Atlas | 15 | [Halaman peta dan atlas Sleman](id/15-map-page-and-atlas.qmd) | [The map page and the atlas of Sleman](en/15-map-page-and-atlas.qmd) |
 
-   ```bash
-   python tools/init_tutorial.py
-   ```
+Tutorial ini ditulis dalam bahasa Inggris lebih dahulu; edisi bahasa Indonesia diterjemahkan darinya. Nama menu dan
+dialog QGIS tetap dalam bahasa Inggris, seperti yang tampak di gambar, karena QGIS 4.4.0 tidak menyediakan antarmuka
+bahasa Indonesia.
 
-   Skrip ini menanyakan judul dalam kedua bahasa dan nama repositori, lalu menuliskannya di semua tempat
-   yang memerlukannya. Tambahkan `--remove-examples` untuk menghapus dua bab contoh.
-3. Buat environment: `conda env create -f environment.yml`, lalu tambahkan paket yang diperlukan bab-bab Anda.
-4. Mulai sebuah bab: `python tools/new_chapter.py 01 data "Mengambil data" --lang id` (tanpa `--lang id`
-   untuk menulis dalam bahasa Inggris lebih dulu). Nomornya adalah urutan bab dalam tutorial: pakai `01`
-   jika bab contoh sudah dihapus, atau `03` jika masih ada.
-5. Tulis babnya, jalankan dari atas ke bawah, dan lihat situsnya sambil bekerja: `python tools/site.py preview`.
-6. Push. Di **Settings > Pages** repositori, atur **Source** menjadi **GitHub Actions** sekali saja; setelah
-   itu setiap push ke `main` menerbitkan situsnya.
+## Untuk siapa
 
-Alat-alat ini memerlukan Python dengan `pyyaml`, dan [Quarto](https://quarto.org/docs/get-started/) 1.11 atau
-lebih baru di PATH.
+Siapa saja yang ingin belajar QGIS dari awal. Tidak perlu pengalaman dengan peta dan tidak perlu bisa memprogram.
 
-## Isi templat
+## Cakupan dan batasan
 
-| Bagian | Fungsinya | Letaknya |
-|---|---|---|
-| Satu daftar bab | Judul dan urutan dalam kedua bahasa, dalam satu file. Menu, sidebar, dan tabel bab di halaman beranda dibuat dari file ini | `tutorial.yml`, `tools/prepare.py` |
-| Bahasa yang belum tersedia | Bab yang baru ditulis dalam satu bahasa mendapat halaman di bahasa lainnya yang menyatakan hal itu dan menautkan ke versi yang ada, dan ditandai di menu | `tools/prepare.py`, `assets/i18n.lua` |
-| Pengalih bahasa | Tombol EN/ID membuka bab yang sama dalam bahasa lainnya; alamat utama mengarahkan pembaca ke bahasa peramban mereka | `assets/i18n.lua`, `assets/html/lang-switcher.html`, `index.qmd` |
-| Pelacakan terjemahan | Setiap terjemahan mencatat versi sumber yang diterjemahkannya. Jika sumbernya berubah, terjemahan itu ditandai usang dan halamannya menampilkan pemberitahuan | `tools/translations.py`, `assets/translation-status.lua` |
-| Kotak dari teks biasa | Pembuka tebal ("**Tujuan pembelajaran.**", "**Sel lambat**", "**Lihat dulu sebelum lanjut.**" dan padanan bahasa Inggrisnya) menjadi kotak berwarna di situs; notebook tetap berisi teks biasa | `assets/callouts.lua` |
-| Sekilas | Apa yang dibangun bab, apa yang diperlukan, berapa lama waktunya, dan tingkatnya, dari front matter, dalam bahasa halaman | `assets/glance.lua` |
-| Ledger sumber | Setiap fakta yang tidak dihitung di dalam bab memiliki baris MEASURED atau CITED; "ledger L1" dalam teks menaut ke baris itu di halaman sumber | `ledger.md`, `assets/ledger-links.lua` |
-| Kerangka bab | Bab baru dengan bagian-bagian standar, dalam salah satu bahasa | `tools/new_chapter.py` |
-| Pemeriksaan | Tautan dan jangkar yang rusak, tautan bahasa yang hilang, gambar tanpa teks alternatif, notebook yang terlalu besar | `tools/check_site.py`, `tools/check_size.py` |
-| Penerbitan | Merender, memeriksa, dan menerbitkan pada setiap push ke `main`; membangun dan memeriksa pull request tanpa menerbitkannya | `.github/workflows/publish.yml` |
-| Tampilan osgeo.id | Huruf, warna, navbar, dan footer osgeo.id | `assets/` |
-| Statistik pengunjung | Banner persetujuan dan Google Analytics osgeo.id, dimuat dari osgeo.id sendiri, sehingga satu pilihan berlaku untuk seluruh situs dan Analytics menampilkan total per tutorial. Dikelola di [osgeoid.github.io](https://github.com/osgeoid/osgeoid.github.io/blob/master/assets/js/consent.js); tidak perlu disiapkan. Hanya berjalan di osgeo.id, tidak di pratinjau | `_quarto.yml` (`include-after-body`) |
+- **Sebuah kursus, bukan atlas resmi.** Peta-petanya dibuat dari data terbuka untuk mengajarkan sebuah metode. Batas
+  wilayahnya bukan rujukan hukum dan angkanya bukan statistik resmi.
+- **Satu tempat, satu hasil.** Setiap bab bekerja di Sleman dan dibangun di atas bab sebelumnya.
+- **Kesalahan yang disengaja.** Banyak bab dimulai dari kesalahan yang benar-benar dibuat pemula, mengukur seberapa
+  jauh hasilnya bergeser, lalu memperbaikinya.
+- **Tanpa plugin.** Hanya yang dipasang oleh QGIS: alat-alatnya sendiri dan alat GDAL.
 
-## Cara kerjanya
+## Mengikuti bab-babnya
 
-```
-tutorial.yml        judul dan urutan bab                              (Anda sunting)
-en/, id/            bab-bab: NN-nama.ipynb atau NN-nama.qmd           (Anda sunting)
-ledger.md           sumber fakta dan angka                            (Anda sunting)
-sample-data/        file kecil yang dibaca bab-bab                    (Anda sunting)
-tools/prepare.py    menulis menu, halaman pengganti, halaman sumber   (berjalan sebelum setiap render)
-tools/site.py       prepare + render + pemeriksaan                    (yang Anda jalankan)
-assets/             tampilan dan perilaku situs                       (jarang disunting)
-```
+1. **Pasang [QGIS](https://qgis.org/).** Bab 1 menunjukkan caranya. Bab-bab ini dibuat dengan QGIS 4.4.0 di
+   Windows 11.
+2. **Unduh repositori ini** (di GitHub: **Code > Download ZIP**). Data untuk bab-bab ini ada di `sample-data/`.
+3. **Buka halaman bab** di situs web, atau file `.qmd` di `id/` atau `en/`, dan ikuti langkahnya di QGIS.
 
-Situs web tidak pernah menjalankan kode: bab disimpan bersama keluarannya, dan Quarto hanya memformatnya.
-Karena itu alur kerja penerbitan tidak memerlukan data maupun perangkat lunak bab-bab Anda.
+## Dari mana angka-angkanya berasal
 
-## Bekerja di folder yang tersinkron ke cloud
+Setiap angka dan fakta di bab-bab ini berasal dari satu baris di [`ledger.md`](ledger.md), yang diterbitkan sebagai
+halaman sumber di situs web. Setiap baris menyebutkan bagaimana sebuah fakta diukur, dengan skrip apa dan kapan, atau
+di mana dan kapan dibaca. Tabel itu ditulis dalam bahasa Inggris.
 
-Jika repositori berada di OneDrive, Dropbox, atau Google Drive, render di luar folder itu:
-`python tools/site.py render --outside D:/build/tutorial-saya`. Saat merender, Quarto menulis ribuan file
-kecil, dan klien sinkronisasi yang mengunggahnya pada waktu yang sama memperlambat keduanya. Dengan alasan
-yang sama, simpan data dan keluaran besar di luar folder yang tersinkron.
+## Susunan repositori
 
-## Kontribusi dan lisensi
+| Path | Isinya |
+|---|---|
+| `en/`, `id/` | bab-bab dan halaman beranda, dalam bahasa Inggris dan bahasa Indonesia |
+| `tutorial.yml` | judul, ringkasan, bagian, dan urutan bab dalam kedua bahasa; menu dan tabel bab dibangun darinya |
+| `ledger.md` | tabel sumber |
+| `sample-data/` | potongan kecil data dan skrip yang membuatnya |
+| `qgis/` | skrip di balik angka dan gambar: `check_chNN.py` mengukur apa yang dinyatakan sebuah bab (dijalankan dengan Python milik QGIS); `shoot.py` membuka QGIS dengan profil bersih dan menjalankan `shots_chNN.py` di dalamnya untuk mengambil tangkapan layar |
+| `figures/` | `hero.py`, yang menggambar citra di bagian atas halaman beranda dari `sample-data/`; `annotate.py`, yang memotong tangkapan layar yang ditulis `qgis/shoot.py` ke `figures/raw/`, memberi tanda bernomor pada sebagian, dan menulisnya ke `en/images/` dan `id/images/` |
+| `tools/` | alat situs web (`site.py`, `prepare.py`, `check_site.py`, `check_size.py`), dan `translations.py` |
+| `.github/workflows/` | `publish.yml`, yang merender bab-bab dan menerbitkan situs |
+| `_quarto.yml`, `index.qmd`, `assets/` | situs web, dengan struktur dan gaya [osgeo.id](https://osgeo.id/) |
 
-Cara menulis, menerjemahkan, dan memeriksa dijelaskan di [CONTRIBUTING.id.md](CONTRIBUTING.id.md) dan di
-Bab 2 contoh. Kode berlisensi [Mozilla Public License 2.0](LICENSE); teks dan gambar berlisensi [CC BY 4.0](LICENSE-CONTENT.md).
+Untuk membangun situs sendiri: `python tools/site.py render` (Quarto 1.11 atau lebih baru dan Python dengan
+`pyyaml`; tambahkan `--outside <folder>` jika repositori berada di folder yang disinkronkan ke cloud), atau
+`python tools/site.py preview` selama menulis.
+
+## Berkontribusi
+
+Koreksi dan terjemahan sangat diterima: lihat [CONTRIBUTING.id.md](CONTRIBUTING.id.md). Pertanyaan dan koreksi:
+[issues](https://github.com/osgeoid/basic-atlas/issues).
+
+## Lisensi dan sitasi
+
+Kode berlisensi [Mozilla Public License 2.0](LICENSE); teks dan gambar berlisensi [CC BY 4.0](LICENSE-CONTENT.md).
+Data mengikuti ketentuannya masing-masing, yang tercantum di halaman beranda dan halaman sumber. Untuk mengutip
+tutorial ini, gunakan [CITATION.cff](CITATION.cff) ("Cite this repository" di GitHub).
+
+Dikelola oleh Benny Istanto untuk OSGeo Indonesia.

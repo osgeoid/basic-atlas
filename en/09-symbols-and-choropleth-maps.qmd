@@ -1,0 +1,142 @@
+---
+title: "Chapter 9: Symbols and choropleth maps"
+glance:
+  build: "a map of the desa by the status of their boundary, and a map of people per km² in five classes, with a legend you can defend"
+  needs: "the project `atlas-sleman` of Chapter 8, with the field `kepadatan` on `desa`"
+  time: "about 45 minutes"
+  level: "beginner"
+---
+
+# Chapter 9: Symbols and choropleth maps
+
+Until now every desa had the same colour. This chapter gives each one a colour from its own data: first by a kind,
+the status of its boundary, then by an amount, its people per km². A map that colours areas by an amount is a
+**choropleth map**. It is the most common map in reports, and the easiest to get wrong, in two ways this chapter
+shows: the choice of classes, and the choice of what to map.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- colour a layer by categories, and by graduated classes;
+- choose a colour ramp, a classification method and a number of classes;
+- read the classes and the histogram before trusting a map;
+- explain why a map of counts misleads, and map a rate instead;
+- round the numbers of a legend.
+
+**Before running** this chapter, open the project `atlas.qgz`. `desa` needs the field `kepadatan` (Chapter 7). To see
+the kecamatan on top of the desa, give `kecamatan` a fill with no colour and a dark outline, and drag it above `desa`
+in the **Layers** panel.
+
+## 1. Categories: kinds of things
+
+Chapter 3 showed that not every boundary in the data of BIG is final. Put that on the map.
+
+1. Open the properties of `desa` and click the page **Symbology**.
+2. At the top, change **Single Symbol** to **Categorized**.
+3. **Value**: `Status`.
+4. Click **Classify**. Three categories appear, one for each value, each with a colour chosen at random.
+5. Double-click the symbol of each category to choose a colour yourself: a pale grey for Hasil Kesepakatan, orange for
+   Batas Indikatif, blue for Batas Definitif.
+6. Click **OK**.
+
+![Desa by the status of their boundary: 75 agreed (grey), 8 indicative (orange), 3 definitive (blue).](images/09-status.png){fig-alt="The map of Sleman with the kecamatan outlined in dark grey. Most desa are pale grey. A group in the south-east and two desa east of the centre are orange; three desa east of the centre, side by side, are blue."}
+
+75 desa have an agreed boundary, 8 an indicative one, 3 a definitive one (ledger L58). The indicative ones lie in the
+centre-east and the south-east. If you measure areas there, say that their boundaries may still move.
+
+Categories are for **kinds**: values that name something, with no order and no amount. Each kind gets its own colour,
+and the colours should look equally strong, so that none seems more important than another. Here grey is quieter on
+purpose: the map is about the exceptions.
+
+## 2. Graduated classes: amounts
+
+1. In the **Symbology** page of `desa`, change **Categorized** to **Graduated**.
+2. **Value**: `kepadatan`.
+3. **Color ramp**: click the small arrow at its right, and choose **OrRd** (orange to red), one of the 35 ramps of
+   QGIS (ledger L59). Light means few people, dark many.
+4. **Mode**: **Natural Breaks (Jenks)**. **Classes**: 5.
+5. Click **Classify**.
+6. **Legend format**: set **Precision** to 0, so that the legend shows whole people per km².
+7. Click **OK**.
+
+![The Symbology page with graduated classes: value kepadatan, ramp OrRd, mode Natural Breaks (Jenks), 5 classes.](images/09-symbology.png){fig-alt="The Symbology page of desa set to Graduated. Value kepadatan; Legend format %1 - %2 with Precision 4; Color ramp from pale orange to dark red. The Classes tab lists five classes from 402.318904 - 1366.187921 to 5375.357378 - 8278.987401, each with its colour. At the bottom: Mode Natural Breaks (Jenks), Classes 5, buttons Classify, plus, minus, Delete All, and Link class boundaries ticked."}
+
+Every desa now takes the colour of its class. The legend in the **Layers** panel lists the five classes. The tab
+**Histogram** next to **Classes** shows how the 86 values are spread: look at it before you choose classes.
+
+## 3. The same data, three maps
+
+A class is a range of values that share one colour. Where the ranges start and end is a choice, and QGIS offers
+several ways to make it (ledger L58). Change **Mode**, click **Classify** and **Apply**, and watch the map.
+
+::: {layout-ncol=1}
+![Equal Interval: five ranges of the same width. 45 desa fall in the lightest class, one in the darkest.](images/09-equal.png){fig-alt="The density map with Equal Interval classes. Most of Sleman is pale; a band in the south is orange to red, with one small dark red desa near the centre-south."}
+
+![Quantile (Equal Count): 17 or 18 desa in each class. Half of Sleman looks crowded.](images/09-quantile.png){fig-alt="The density map with Quantile classes. The whole south and the centre are red to dark red; only the north and a few desa at the west and east edges are pale."}
+
+![Natural Breaks (Jenks): limits where the values themselves jump.](images/09-jenks.png){fig-alt="The density map with Natural Breaks classes. The north is pale, the middle light orange, a band in the south orange to red, and one small desa near the centre-south dark red."}
+:::
+
+| Method | How it cuts | Desa per class, from light to dark (ledger L58) |
+|---|---|---|
+| Equal Interval | five ranges of equal width, 402 to 8,279 | 45, 32, 6, 2, 1 |
+| Quantile (Equal Count) | the same number of desa in each class | 18, 17, 17, 17, 17 |
+| Natural Breaks (Jenks) | at the largest gaps between values | 25, 36, 18, 6, 1 |
+| Pretty Breaks | at round numbers, 2,000, 4,000, … | 45, 34, 6, **0**, 1 |
+
+Read the same desa on the three maps. With Equal Interval, one very crowded desa, Minomartani at 8,279 (Chapter 7),
+stretches the scale, and most of Sleman looks empty. With Quantile, every class holds a fifth of the desa, so a fifth
+of them must be dark, however close the values are: the darkest class runs from 3,040 to 8,279. Pretty Breaks gives
+round numbers, and here an empty class, between 6,000 and 8,000: a colour in the legend that no desa has.
+
+No method is the true one. Each answers a different question: Equal Interval, "how do the values compare with the
+highest?"; Quantile, "where does each desa rank?"; Natural Breaks, "which desa form groups?". Choose on purpose, and
+write the method in the legend or the caption, so the reader knows what the colours mean. This atlas keeps Natural
+Breaks.
+
+## 4. The mistake: a map of counts
+
+Change **Value** to `pop_jml`, the number of people, keep **Mode** at **Quantile**, and click **Classify**.
+
+![The same desa coloured by the number of people. Large desa in the north look as full as the crowded south.](images/09-counts.png){fig-alt="A map of Sleman coloured by number of people in Quantile classes. The south is dark red, but so are several large desa in the centre and the east; long narrow desa in the north are orange, as dark as some desa of the south on the density map."}
+
+At first it looks like the density map. Look closer. Maguwoharjo in Depok has the fourth most people of all desa,
+38,121, and is dark red; but it is large, 13.20 km², and only 19th by density. Wedomartani, 24th by density, is dark
+red too. Minomartani, the most crowded desa of Sleman, has fewer people than 32 others and is
+a shade lighter than these large desa (ledger L60). Of the 17 darkest desa on each map, only 11 are the same.
+
+The cause: a large area holds more people just by being large. On a map of counts, the colour mixes two things, how
+crowded a place is and how big it is, and the eye reads only the colour of the area. The rule for choropleth maps:
+**colour areas by a rate, never by a count.** A rate divides by the size of the place: people per km², cases per
+1,000 people, the share of a land cover. Counts belong on maps too, but as symbols that grow with the count, not as
+the colour of areas of different sizes.
+
+Set **Value** back to `kepadatan`, **Mode** to **Natural Breaks (Jenks)**, click **Classify** and **OK**. Save the
+project.
+
+**Look before moving on.** Before you colour areas, ask: would a bigger area have a bigger value just by being
+bigger? If yes, divide first.
+
+## Checkpoint
+
+You are ready for Chapter 10 when all of these are true:
+
+1. You can colour `desa` by `Status`, and find the 8 desa with an indicative boundary.
+2. `desa` is graduated on `kepadatan`, with OrRd, Natural Breaks (Jenks) and 5 classes, and its legend shows whole
+   numbers.
+3. You can say how many desa the lightest class holds with Equal Interval, 45, and why.
+4. You can explain, with Maguwoharjo or Minomartani, why a map of `pop_jml` misleads.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **Classify** gives no classes | The field is text (Chapter 6), or empty because a join failed (Chapter 7) | Check the type, and that the joined field has values |
+| `kepadatan` is missing from **Value** | The virtual field or the join is not in this project | Redo the steps of Chapter 7 |
+| The legend shows long decimals | **Precision** of the legend format | Set **Precision** to 0 |
+| A class has a colour but no desa on the map | Pretty Breaks or a manual limit made an empty class | Choose another mode, or fewer classes |
+| Categorized colours change every time | Colours are random until you choose them | Double-click each symbol and choose a colour |
+
+## What comes next
+
+The map has colours; it still has no names. Chapter 10 adds labels that do not hide the data, draws features by
+rules, and puts a basemap underneath, with the credit it needs.

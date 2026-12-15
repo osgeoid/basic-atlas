@@ -1,0 +1,213 @@
+---
+title: "Chapter 11: Georeferencing an old map"
+glance:
+  build: "the 1944 map sheet of Jogjakarta placed on the modern map of Sleman, with nine control points and residuals you can read"
+  needs: "the project `atlas-sleman` of Chapter 10, and the file `jogjakarta_1944.jpg` from `sample-data`"
+  time: "about 60 minutes"
+  level: "beginner"
+---
+
+# Chapter 11: Georeferencing an old map
+
+A scanned map is only a picture. Its pixels have rows and columns, but no place on Earth. **Georeferencing** gives
+them one: you click points on the scan, tell QGIS where each point lies, and QGIS works out how to bend the picture
+onto the map. The result can be laid under the desa of today, to see what Sleman looked like before the city grew
+into it.
+
+The map used here is the sheet *Jogjakarta* of the U.S. Army Map Service, revised in 1944 and copied from a Dutch
+map of 1941 (ledger L20). It is in the public domain.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- read the grid and the grid note in the margin of a map sheet;
+- define a CRS that is not in the EPSG register;
+- place control points in the Georeferencer, and type their coordinates;
+- choose a transformation, and read the residuals of each point;
+- find a mistyped point from its residual.
+
+**Before running** this chapter, copy `jogjakarta_1944.jpg` from `sample-data` into `atlas-sleman/data`, and open
+the project `atlas.qgz`. The project CRS is SRGI2013 / UTM zone 49S, EPSG:9489 (Chapter 5).
+
+## 1. Read the sheet before you touch it
+
+Open `jogjakarta_1944.jpg` in an image viewer and look at the margins before you open QGIS. Everything you need is
+printed there.
+
+![The south-west corner of the sheet. The labels belong to the red grid lines: 584000 m east, 419000 m north.](images/11-grid-corner.png){fig-alt="The south-west corner of the map sheet. On the left, in red, 419000 m. N. beside a horizontal grid line; along the bottom, in red, 584000 m. E. under the left edge, then 85 and 86 under the next grid lines. The map shows rice fields with blue hatching, villages in green and roads in red."}
+
+The thin red lines across the map are a **grid**, one line every 1000 m. The full number is printed only at the
+corners: `584000 m. E.` and `419000 m. N.`. Between them, only the kilometres are printed, so `85` means 585000 m
+east. The sheet runs from 584000 to 602000 m east and from 419000 to 436000 m north (ledger L65).
+
+![The grid note in the margin: what the red grid numbers mean.](images/11-grid-note.png){fig-alt="Red text in the margin of the sheet: N. E. I., Southern Zone Grid (Red). Projection: Lambert Conical Orthomorphic. Spheroid: Bessel. Origin: 8 degrees S and 110 degrees E. False Co-ordinates of Origin: 550,000 meters East, 400,000 meters North. Scale Factor: .9997."}
+
+The grid note says how the numbers were made: a Lambert conformal conic projection ("orthomorphic" is an old word
+for conformal) on the Bessel ellipsoid, centred on 8° S and 110° E. This **N.E.I. Southern Zone grid** of the
+Netherlands East Indies is not in the EPSG register: the register has a zone of the Netherlands East Indies, but a
+Mercator one, not this Lambert grid (ledger L65). So you define it yourself.
+
+## 2. Tell QGIS about the grid
+
+1. **Settings > Custom Projections…** opens the page **User Defined CRS** of the options.
+2. Click the green plus.
+3. **Name**: `NEI Southern Zone (Batavia)`.
+4. **Format**: **Proj String**.
+5. **Parameters**, on one line:
+
+   ```
+   +proj=lcc +lat_1=-8 +lat_0=-8 +lon_0=110 +k_0=0.9997 +x_0=550000 +y_0=400000 +ellps=bessel +towgs84=-377,681,-50,0,0,0,0 +units=m +no_defs
+   ```
+
+6. Click **Validate**, then **OK**.
+
+![The page User Defined CRS with the grid of the sheet.](images/11-custom-crs.png){fig-alt="The User Defined CRS page of the QGIS options, under CRS and Transforms. A list with one entry, NEI Southern Zone (Batavia), and its parameters. Below it the Name field, the Format set to Proj String, and the Parameters box holding the text +proj=lcc +lat_1=-8 +lat_0=-8 +lon_0=110 +k_0=0.9997 +x_0=550000 +y_0=400000 +ellps=bessel +towgs84=-377,681,-50,0,0,0,0 +units=m +no_defs, with a Validate button."}
+
+Each part of the text comes from the grid note:
+
+| Text | Grid note |
+|---|---|
+| `+proj=lcc +lat_1=-8 +lat_0=-8` | Lambert conical orthomorphic, origin 8° S |
+| `+lon_0=110` | origin 110° E |
+| `+k_0=0.9997` | scale factor .9997 |
+| `+x_0=550000 +y_0=400000` | false co-ordinates 550,000 m east, 400,000 m north |
+| `+ellps=bessel` | spheroid Bessel |
+
+One part is not on the sheet. The note names the ellipsoid, not the **datum**: where that ellipsoid sits on the
+Earth. For Java, the EPSG register has the Dutch datum **Batavia** (EPSG:4211), on the Bessel ellipsoid, for use on
+Java, the Java Sea and western Sumatra. `+towgs84=-377,681,-50` is the shift from Batavia to WGS 84 that EPSG gives for Bali, Java and western
+Sumatra onshore, EPSG:8452, with an accuracy of 6 m (ledger L66). Assuming Batavia is our choice, not something the
+sheet states; section 5 shows how well it works.
+
+QGIS calls a Proj string a legacy format and recommends WKT. For a grid like this one the Proj string is shorter, and
+it shows each part of the definition plainly.
+
+## 3. Control points
+
+A **control point** (GCP, ground control point) joins a pixel of the scan to a place on the map. The grid crossings
+make ideal control points: you know their coordinates exactly, from the labels.
+
+1. **Layer > Georeferencer…**.
+2. In the Georeferencer, **File > Open Raster…**, and choose `data/jogjakarta_1944.jpg`.
+3. Zoom in on the crossing of the grid lines 590 and 434, in the north-west part of the map.
+4. **Edit > Add GCP Point**, and click exactly on the crossing.
+5. In **Enter Map Coordinates**, type **X / East** `590000` and **Y / North** `434000`. Pick
+   `NEI Southern Zone (Batavia)` as the CRS. Click **OK**.
+
+![The coordinates of the first control point, in the grid of the sheet.](images/11-coordinates.png){fig-alt="The Enter Map Coordinates dialog: X / East 590000, Y / North 434000, the CRS USER:100000 - NEI Southern Zone (Batavia), a ticked box Automatically hide georeferencer window, and the buttons OK, From Map Canvas and Cancel."}
+
+Add eight more points the same way, spread over the whole sheet:
+
+| East | North | | East | North | | East | North |
+|---|---|---|---|---|---|---|---|
+| 590000 | 434000 | | 595000 | 432000 | | 602000 | 433000 |
+| 585000 | 428000 | | 592000 | 425000 | | 598000 | 427000 |
+| 590000 | 420000 | | 596000 | 421000 | | 601000 | 420000 |
+
+Choose crossings where both lines are clear. Where a red road runs on top of a grid line, the line is hard to find:
+take the next crossing. Points in one corner only hold that corner; points over the whole sheet hold all of it.
+
+The button **From Map Canvas** is the other way to get coordinates: click the same place on a map you already have,
+a road crossing on OpenStreetMap, for example. Use it for a scan without a grid.
+
+## 4. Transformation and residuals
+
+1. **Settings > Transformation Settings…**.
+2. **Transformation type**: **Polynomial 1**.
+3. **Target CRS**: `NEI Southern Zone (Batavia)`.
+4. **Output file**: `data/jogjakarta_1944_georef.tif`.
+5. **Resampling method**: **Nearest Neighbour**. Keep **Load in project when done** ticked. Click **OK**.
+
+![The transformation settings: Polynomial 1, into the grid of the sheet.](images/11-transform.png){fig-alt="The Transformation Settings dialog. Transformation type Polynomial 1. Target CRS USER:100000 - NEI Southern Zone (Batavia). Output file ending in data jogjakarta_1944_georef.tif. Resampling method Nearest Neighbour. Unticked boxes for raster creation options, world file only, 0 for transparency and target resolution. Empty fields for a PDF map and a PDF report. Save GCP points unticked, Load in project when done ticked."}
+
+![Nine control points on the sheet, and their residuals in the GCP table.](images/11-georeferencer.png){fig-alt="The Georeferencer window. Above, the whole scanned sheet with nine red dots on grid crossings, spread from the north-west to the south-east of the map. Below, the GCP table with columns Enabled, ID, Source X, Source Y, Dest. X, Dest. Y, dX (pixels), dY (pixels) and Residual (pixels); the residuals lie between 0.40 and 2.59 pixels. The status bar reads Transform: Polynomial 1 Mean error: 1.61217."}
+
+Once there are enough points for the transformation, the GCP table fills its last three columns. The **residual** of a
+point is the distance between where you put it and where the transformation puts it. The status bar sums them up as
+the **mean error**: here 1.61 pixels. One pixel of this scan is about 6.1 m on the ground, so the points agree to
+about 10 m (ledger L67).
+
+The transformation is the rule that bends the scan. The same nine points give very different residuals with
+different rules (ledger L67):
+
+| Transformation | What it can do | RMS of the residuals |
+|---|---|---|
+| Helmert | move, turn, one scale | 32 m |
+| Polynomial 1 | move, turn, a scale across and another down, shear | 8 m |
+| Polynomial 2 | bend in curves; needs 6 points | 4.5 m |
+| Thin Plate Spline | bend to pass through every point | 0 m, always |
+
+Helmert does worst because the scan is 0.64% longer down than across: 6.133 m per pixel down, 6.093 m across (ledger
+L67). Paper can shrink more one way than the other, and a scanner can add its own stretch. One scale cannot follow that;
+Polynomial 1 can.
+
+Fewer metres is not always better. Polynomial 2 has 6 numbers to fit for each direction from 9 points, so it bends to follow the small
+errors of your clicks as well as the sheet. Thin Plate Spline passes through every point, so its residuals are zero
+whatever you clicked: they cannot tell you anything. For a sheet with a printed grid, **Polynomial 1** is the
+right rule.
+
+Click **File > Start Georeferencing**. QGIS writes `jogjakarta_1944_georef.tif` and adds it to the project. Close the
+Georeferencer, and drag the new layer to the bottom of the **Layers** panel.
+
+## 5. Look at the result
+
+![The georeferenced sheet under the kecamatan (grey), main roads (pink) and the railway (black) of today.](images/11-result.png){fig-alt="The georeferenced sheet in the map of QGIS, with its white margins and legend, under the outlines of the kecamatan of Sleman, the main roads of OpenStreetMap in pink and the railway in black. The sheet covers the south of Sleman and the city of Yogyakarta; the kecamatan reach beyond it to the west, east and north."}
+
+The sheet covers the southern half of Sleman and the city of Yogyakarta. Zoom in where old and new can be compared.
+
+![Near Maguwoharjo: the road to Solo and the railway of today on the roads and railway of 1941.](images/11-result-near.png){fig-alt="A close view near Maguwoharjo at about 1:8,000. A pink modern road runs east to west along a red road of the old map, and another pink road runs north along an old red road. A black modern railway line runs along the old railway, drawn with cross ticks, south of the road. Old place names such as Nanggoelan, Kembang and Karangploso are printed on the map."}
+
+Near Maguwoharjo, the main road to Solo (Jalan Laksda Adisucipto in OpenStreetMap) lies on the red road of the old map, and the railway to
+Solo lies on the old railway (ledger L68). Elsewhere the fit is less close: beside the campus of Universitas Gadjah Mada, the old road
+under Jalan Kaliurang lies about 60 m from the modern one, read by eye from a close view (ledger L68). The map of 1941,
+the scan, or the road itself may be the cause; the residuals cannot tell which.
+
+Residuals measure how well your points agree with each other and with the rule you chose. They do not measure how
+true the old map is. To judge that, compare it with something you trust, as here.
+
+**Look before moving on.** At 1:50,000 a line 0.5 mm wide on paper covers 25 m on the ground. Do not expect the old
+map to be sharper than that.
+
+## 6. The mistake: one wrong number
+
+Type one coordinate wrong and see what happens. Here the point at 595000, 432000 was entered as `594000`.
+
+![The GCP table after one mistyped point: the wrong point has the largest residual, but every point has grown.](images/11-mistake-table.png){fig-alt="The GCP table with nine points. The last row, with Dest. X 594000.00, has a residual of 126.65 pixels. The other residuals have grown to between 1.3 and 43.2 pixels."}
+
+The mean error jumps from 1.61 to 58.78 pixels. The wrong point has the largest residual, 126.65 pixels, about 770 m.
+But it pulls the whole fit with it, and the other residuals grow to as much as 43 pixels (ledger L69).
+
+When the mean error is large, look first at the **largest residual**. Check its coordinates against the labels on
+the sheet. Then delete it with the tool **Delete GCP Point** and add it again with the right numbers, or untick it in the
+column **Enabled** to leave it out of the fit.
+
+Two other mistakes go further:
+
+- **The wrong CRS.** The grid numbers of the centre of the sheet, 593000 and 427500, read as SRGI2013 / UTM zone 49S
+  land at 123.3° E, 86.1° S, in Antarctica (ledger L66). The numbers are the same; their meaning is not.
+- **No datum.** The same CRS without `+towgs84` puts the centre of the sheet 122 m away from where it belongs (ledger
+  L66): small enough to miss, large enough to put a village on the wrong side of a river.
+
+## Checkpoint
+
+You are ready for Chapter 12 when all of these are true:
+
+1. `NEI Southern Zone (Batavia)` is in your list of user-defined CRSs.
+2. The Georeferencer has nine control points, and the mean error of Polynomial 1 is a few pixels at most.
+3. `jogjakarta_1944_georef.tif` lies under the desa, and its roads and railway meet those of today near Maguwoharjo.
+4. You can say why Thin Plate Spline shows zero residuals, and why that proves nothing.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The sheet lands far away, or in Antarctica | The coordinates were read in another CRS | Choose `NEI Southern Zone (Batavia)` for the points and as the target CRS |
+| Mean error of tens of pixels | A mistyped or misplaced point | Look at the largest residual; correct or untick it |
+| The GCP table shows no residuals | Too few points for the transformation | Add points: Polynomial 1 needs 3, Polynomial 2 needs 6 (ledger L67) |
+| "Please set output file name" | No output file chosen | **Settings > Transformation Settings…**, **Output file** |
+| The sheet lies about 120 m off | The CRS has no `+towgs84` | Edit the user-defined CRS, add the shift |
+| A white frame around the sheet | The margins of the scan are part of the picture | Keep them, or clip the raster (Chapter 14) |
+
+## What comes next
+
+Chapter 12 draws new features with snapping and tracing, and builds a form so that the table stays clean: the old
+map underneath is one of the things you can trace from.

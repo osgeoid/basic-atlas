@@ -1,0 +1,11 @@
+properties dialog: Layer Properties - desa — Information
+metadata tabs: Identification | Categories | Keywords | Access | Extent | Contact | Links | History | Validation
+access page labels: Constraints | Fees | Licenses | Rights (attribution or copyright) | The fees, licences and rights for this dataset.
+mixed GeoJSON: 2 sublayers: export Point 1 | export Polygon 1
+Browser children of export.geojson: 
+manager pages: Browser | Vector | Raster | Mesh | Point Cloud | Delimited Text | GeoPackage | GPS | SpatiaLite | PostgreSQL | MS SQL Server | Oracle | Virtual Layer | SAP HANA | WMS/WMTS | WFS / OGC API - Features | WCS | XYZ | Vector Tile | Scene | ArcGIS REST Server | SensorThings | STAC | Metadata Search
+visible file widgets: 1
+data source manager: Data Source Manager | Vector
+add: dialog 'Select Items to Add | export' rows: export / Point (1) | export / Polygon (1)
+add: buttons Add Layers, Cancel
+layers after the drop: desa

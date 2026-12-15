@@ -1,26 +1,146 @@
 ---
-title: "Templat tutorial"
-description: "Titik awal untuk tutorial OSGeo Indonesia: situs web dwibahasa berisi notebook yang sudah dieksekusi."
+title: "Dasar QGIS: Memetakan Kabupaten"
+description: "Kursus pertama SIG dengan QGIS: membuat atlas Kabupaten Sleman, dari memasang QGIS sampai seri peta siap cetak."
 toc: false
 ---
 
-# Templat tutorial
+# Dasar QGIS: Memetakan Kabupaten
 
-Ini adalah titik awal untuk tutorial dari OSGeo Indonesia. Bentuknya situs web berisi bab-bab; setiap bab
-berupa notebook Jupyter yang ditampilkan bersama keluarannya atau halaman biasa, dalam bahasa Inggris, dalam
-Bahasa Indonesia, atau keduanya. Ganti halaman ini dengan pengantar tutorial Anda sendiri: apa yang diajarkan,
-untuk siapa, dan apa yang perlu disiapkan pembaca sebelum mulai.
+::: {.lead}
+Kursus pertama SIG dengan QGIS
+:::
+
+![Sleman dari kawah Merapi, di kiri, sampai tepi selatannya di dekat Yogyakarta, di kanan: sebuah jalur selebar 10 km dan sepanjang 35 km, diputar sehingga utara berada di kiri (ledger L88). Desa diwarnai menurut jiwa per km² dalam lima kelas Bab 9, di atas hillshade seperti di Bab 14; garis putih adalah batas kecamatan.](../assets/hero/hero.webp){.hero fig-alt="Sebuah jalur memanjang mendatar. Di kiri kerucut Merapi yang abu-abu dan beralur dalam, dengan lembah-lembah sungai yang mengalir darinya ke kanan. Di dalam batas Sleman, desa-desa berwarna krem pucat di lereng atas dan berubah menjadi oranye, lalu merah, ke arah kanan, tempat kota dimulai; satu garis rel hitam memotong jalur di dekat ujung kanan."}
+
+Tutorial ini adalah kursus pertama yang lengkap tentang sistem informasi geografis (SIG) dengan QGIS. Anda mulai dari
+komputer yang kosong dan berakhir dengan atlas **Kabupaten Sleman** di Daerah Istimewa Yogyakarta: satu halaman untuk
+setiap kecamatan dari 17 kecamatannya, dengan desa, jalan, penduduk, dan lereng Merapi, pada satu skala dan dengan
+kredit setiap sumber.
+
+Setiap bab dibangun di atas bab sebelumnya, dan setiap bab bekerja di tempat yang sama. Sebuah alat diperkenalkan
+saat atlas membutuhkannya, bukan menurut urutan menu.
+
+**Untuk siapa.** Siapa saja yang ingin belajar QGIS dari awal: mahasiswa, pegawai kantor kabupaten atau desa, staf
+LSM, jurnalis. Anda tidak perlu pengalaman dengan peta dan tidak perlu bisa memprogram. Semua dikerjakan di jendela
+QGIS, dengan mouse.
+
+## Apa yang membedakannya
+
+- **Satu tempat, satu hasil.** Tidak ada latihan contoh yang terpisah. Apa yang Anda buat di Bab 6 dipakai di Bab 9
+  dan dicetak di Bab 15.
+- **Kesalahan yang disengaja.** Banyak bab dimulai dari kesalahan yang benar-benar dibuat pemula: luas yang diukur
+  dalam derajat, tabel yang tidak mau di-join, peta jumlah padahal yang dibutuhkan peta rasio. Anda membuat
+  kesalahannya, mengukur seberapa jauh hasilnya bergeser, lalu memperbaikinya.
+- **Data Indonesia apa adanya.** Tabel BPS dengan nama tetapi tanpa kode, koma desimal dan titik pemisah ribuan,
+  sistem referensi nasional SRGI2013, proyeksi TM-3 untuk peta bidang tanah, peta zaman Belanda tahun 1944.
+- **Setiap bab diakhiri dengan pemeriksaan.** Angka yang seharusnya Anda dapatkan, dan artinya jika tidak.
+- **Tanpa plugin.** Hanya yang dipasang oleh QGIS. Apa yang Anda pelajari di sini berjalan di komputer mana pun yang
+  memiliki QGIS.
+
+## Cakupan dan batasan tutorial ini
+
+- **Sebuah kursus, bukan atlas resmi.** Peta-petanya dibuat dari data terbuka untuk mengajarkan sebuah metode. Batas
+  wilayahnya bukan rujukan hukum, dan angkanya bukan statistik resmi: ketika tutorial membandingkan angkanya dengan
+  angka yang diterbitkan, tutorial menyebutkan seberapa jauh selisihnya.
+- **Satu versi QGIS.** Langkah dan gambar dibuat dengan QGIS 4.4.0 di Windows 11. Menu pada versi lain bisa berbeda.
+
+## Cara membaca edisi bahasa Indonesia
+
+- **Nama menu dan dialog tetap dalam bahasa Inggris**, dicetak tebal seperti di layar: **Processing Toolbox**,
+  **Layer Properties**, **OK**. QGIS 4.4.0 tidak menyediakan antarmuka bahasa Indonesia (Bab 1, ledger L5), dan semua
+  gambar diambil dari QGIS berbahasa Inggris.
+- **Angka di teks memakai format Indonesia**: koma untuk desimal dan titik untuk ribuan, misalnya 1.129.730 jiwa dan
+  49,7%. Gambar, ekspresi, dan nilai yang dikutip dari layar tetap seperti yang tampil di QGIS berbahasa Inggris
+  (`1129730`, `49.7`), begitu pula halaman sumber, yang ditulis dalam bahasa Inggris. Saat mengetik angka ke dalam
+  QGIS, ikuti tanda desimal yang dipakai kotak isian itu. Bab 7 membahas apa yang terjadi jika QGIS salah membaca
+  angka berformat Indonesia.
+- **Nama field, layer, dan ekspresi** ditulis persis seperti yang Anda ketik: `desa`, `pop_jml`, `"WADMKC"`.
+
+## Perangkat lunak
+
+| Perangkat lunak | Kegunaannya di sini |
+|---|---|
+| QGIS 4.4 | semua yang Anda lihat dan klik: membuka, memberi gaya, menyunting, menganalisis, dan mencetak |
+| GDAL | membaca dan menulis setiap file data; dipasang oleh QGIS, dan alat-alatnya dijalankan dari **Processing Toolbox** |
+
+Installer juga menyertakan GRASS GIS; tutorial ini tidak memakainya.
+
+## Alur kerja
+
+Setiap kotak adalah sebuah hasil. Setiap panah memuat bab-bab yang mengerjakan langkah itu. Bagian V, membuat data
+sendiri, adalah cabang: hasilnya berdiri di samping atlas, bukan di halaman-halamannya.
+
+```{mermaid}
+%%{init: {"theme": "neutral"}}%%
+flowchart TB
+  A["QGIS terpasang<br/>dan proyek yang tidak rusak"] -->|Bab 1 sampai 3| B["Data Sleman<br/>dengan sumber, tanggal, dan lisensi yang jelas"]
+  B -->|Bab 4, 5| C["Koordinat yang tertata<br/>diukur dalam meter, di zona yang benar"]
+  C -->|Bab 6 sampai 8| D["Tabel di-join dan diringkas<br/>penduduk di setiap desa"]
+  D -->|Bab 9, 10| E["Peta bergaya<br/>rasio, label, peta dasar"]
+  C -->|Bab 11, 12| F["Data Anda sendiri<br/>peta lama ditempatkan, fitur digambar"]
+  D -->|Bab 13, 14| G["Analisis<br/>jarak, hitungan, lereng"]
+  E -->|Bab 15| H["Atlas Sleman<br/>satu halaman untuk setiap kecamatan"]
+  G -->|Bab 15| H
+```
 
 ## Bab
 
 {{< include _chapters.md >}}
 
-Bab yang baru ditulis dalam satu bahasa tetap muncul di daftar bahasa lainnya, berupa halaman singkat yang
-menautkan ke versi yang sudah ada.
+Setiap bab dibuka dengan "Sekilas": apa yang dibangun, apa yang dibutuhkan dari bab-bab sebelumnya, dan berapa lama
+waktunya.
 
 ## Sebelum mulai
 
-- **Perangkat lunak:** environment dalam [`environment.yml`](https://github.com/osgeoid/tutorial-template/blob/main/environment.yml).
-- **Data:** bab pertama memakai sebuah file kecil di `sample-data/` yang sudah disertakan dalam repositori.
-- **Notebook:** setiap bab ditampilkan bersama keluaran dari eksekusi penulis. Tautan "Lihat sumber" di bagian
-  bawah setiap halaman membukanya di GitHub, tempat Anda dapat mengunduh dan menjalankannya sendiri.
+- **Perangkat lunak:** [QGIS](https://qgis.org/), gratis dan sumber terbuka. Bab 1 menunjukkan versi mana yang
+  dipilih dan cara memasangnya.
+- **Diuji pada:** Windows 11 dengan QGIS 4.4.0. Bab-bab ini belum dijalankan di macOS atau Linux.
+- **Data:** potongan kecil dari setiap dataset ada di `sample-data/` di repositori, sehingga Anda bisa mengikuti
+  tanpa akun atau unduhan besar. Bab 1 sama sekali tidak memerlukan data.
+
+## Dari mana angka-angkanya berasal
+
+Setiap angka dan fakta di bab-bab ini berasal dari satu baris di [halaman sumber](sources.qmd), yang menyebutkan
+bagaimana angka itu diukur, dengan skrip apa, atau di mana dan kapan dibaca.
+
+## Kredit data
+
+- **Peta dunia di Bab 1:** dibuat dengan Natural Earth, sebagaimana disertakan dalam QGIS.
+- **Batas administrasi:** Badan Informasi Geospasial (BIG), Batas Wilayah, edisi Juni 2026. Hanya untuk penggunaan
+  nonkomersial; batas yang bertanda "Batas Indikatif" bukan rujukan hukum.
+- **Jalan, sungai dan saluran, rel, tempat, dan fasilitas:** © OpenStreetMap contributors, Open Database License,
+  per 14 Desember 2026, melalui Overpass API.
+- **Ketinggian:** produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH
+  2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+- **Tutupan lahan:** © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA
+  WorldCover consortium. CC BY 4.0.
+- **Raster penduduk:** WorldPop, University of Southampton, rilis R2025A. CC BY 4.0.
+- **Penduduk per desa, 2025:** Dinas Pemberdayaan Masyarakat Kalurahan, Kependudukan dan Pencatatan Sipil DIY, dari
+  geoportal Daerah Istimewa Yogyakarta.
+- **Penduduk per kecamatan, 2025:** BPS Kabupaten Sleman, *Statistik Daerah Kabupaten Sleman 2026*, Tabel 3.1; tidak
+  untuk penggunaan komersial tanpa izin tertulis dari BPS.
+- **Peta lama di Bab 11:** U.S. Army Map Service, lembar Jogjakarta, 1944; domain publik, dari Wikimedia Commons dan
+  koleksi peta University of Texas.
+
+Kredit untuk ketinggian dan tutupan lahan dibiarkan dalam bahasa Inggris karena itulah bunyi yang diminta penyedianya.
+Sumber, tanggal, dan ketentuan setiap file ada di [halaman sumber](sources.qmd) dan di
+[LICENSE-CONTENT.md](https://github.com/osgeoid/basic-atlas/blob/main/LICENSE-CONTENT.md).
+
+## English
+
+Tutorial ini ditulis dalam bahasa Inggris lebih dahulu; [edisi bahasa Inggris](../en/index.qmd) adalah sumbernya.
+Jika suatu bab diperbarui di sana, terjemahannya di sini menyusul.
+
+## Repositori
+
+Sumber, isu, dan riwayat: [github.com/osgeoid/basic-atlas](https://github.com/osgeoid/basic-atlas).
+Koreksi dan terjemahan sangat diterima: lihat
+[cara berkontribusi](https://github.com/osgeoid/basic-atlas/blob/main/CONTRIBUTING.id.md).
+Pengelola: Benny Istanto. Bagian dari tutorial [OSGeo Indonesia](https://osgeo.id/).
+
+## Lisensi dan sitasi
+
+Kode berlisensi [Mozilla Public License 2.0](https://github.com/osgeoid/basic-atlas/blob/main/LICENSE), teks dan
+gambar berlisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Data mengikuti ketentuannya
+masing-masing, yang tercantum di atas dan di [halaman sumber](sources.qmd). Untuk mengutip tutorial ini, gunakan
+[file sitasi](https://github.com/osgeoid/basic-atlas/blob/main/CITATION.cff) di repositori.

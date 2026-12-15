@@ -1,0 +1,199 @@
+---
+title: "Bab 14: Raster dan medan"
+glance:
+  build: "ketinggian Sleman dalam meter, kemiringan lerengnya, relief berbayang dengan kontur, ketinggian rata-rata setiap desa, dan pemeriksaan WorldPop terhadap data kependudukan"
+  needs: "proyek `atlas-sleman` dengan `desa` yang sudah di-join ke data penduduk (Bab 7), serta `sleman_dem.tif`, `sleman_landcover.tif` dan `sleman_population.tif` di `data`"
+  time: "sekitar 60 menit"
+  level: "pemula"
+translated-from: cd9006d83046
+---
+
+# Bab 14: Raster dan medan
+
+Sleman membentang dari 40 m di atas permukaan laut di selatan sampai puncak Merapi di batas utaranya (ledger L18).
+Bab 2 menampilkan ketinggian itu sebagai gambar abu-abu. Bab ini mengukur dengannya: berapa luas Sleman yang berada di
+atas 1000 m, di mana medannya curam, seberapa tinggi letak setiap desa, dan apakah raster penduduk sesuai dengan data
+kependudukan (Dukcapil).
+
+Raster adalah grid sel, masing-masing dengan satu nilai. Sebagian besar alat yang mengubah raster harus memutuskan
+bagaimana membuat sel baru dari sel lama, dan di pilihan itulah kesalahan bab ini bersembunyi.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- memproyeksikan ulang raster dan memilih metode resampling-nya;
+- memotong raster mengikuti suatu batas wilayah;
+- menghitung dengan Raster Calculator;
+- menggambar kemiringan lereng, hillshade (bayangan relief), dan kontur dari model ketinggian (DEM);
+- meringkas raster per desa dengan Zonal statistics.
+
+**Sebelum menjalankan** bab ini, buka proyek `atlas.qgz`. Ketiga raster dari Bab 2 harus ada di `data`:
+`sleman_dem.tif` (ketinggian, Copernicus DEM), `sleman_landcover.tif` (tutupan lahan, ESA WorldCover) dan
+`sleman_population.tif` (penduduk, WorldPop), semuanya dalam EPSG:4326 (ledger L17). Alat-alatnya ada di **Processing
+Toolbox** (kotak alat pemrosesan).
+
+## 1. Ketinggian dalam meter
+
+Kemiringan lereng adalah selisih ketinggian dibagi jarak. Di `sleman_dem.tif`, ketinggian dalam meter tetapi jarak
+dalam derajat, dan keduanya tidak bisa dibagi dengan baik (bagian 4). Jadi langkah pertama adalah menempatkan raster
+dalam meter.
+
+1. Buka **Warp (reproject)** (grup *Raster projections*). **Input layer**: `sleman_dem`.
+2. **Target CRS**: EPSG:9489, SRGI2013 / UTM zone 49S (Bab 5).
+3. **Resampling method to use**: **Bilinear (2x2 Kernel)**. Bawaannya adalah **Nearest Neighbour** (ledger L78).
+4. **Nodata value for output bands**: `-9999`. **Output file resolution in target georeferenced units**: `30`.
+5. Simpan sebagai `data/dem_utm.tif` lalu klik **Run**.
+
+![Warp (reproject): ketinggian ke EPSG:9489, Bilinear, sel 30 m.](images/14-warp.png){fig-alt="Dialog Warp (reproject). Input layer sleman_dem dalam EPSG:4326. Source CRS kosong. Target CRS EPSG:9489 - SRGI2013 / UTM zone 49S. Resampling method to use: Bilinear (2x2 Kernel). Nodata value for output bands -9999. Output file resolution in target georeferenced units 30."}
+
+Sel-sel baru tidak tepat berada di atas sel-sel lama, sehingga masing-masing memerlukan nilai. **Nearest Neighbour**
+menyalin nilai sel lama yang terdekat. **Bilinear** mencampur empat sel terdekat. Ketinggian berubah secara halus dari
+sel ke sel, jadi campuran itu adalah tebakan yang wajar untuk ketinggian di antaranya. Sel 30 m sesuai dengan sumbernya,
+yang selnya di sini berukuran sekitar 30,6 kali 30,7 m (ledger L22).
+
+## 2. Potong mengikuti batas Sleman
+
+1. Pilih Sleman di `kabkota`: **Select by Expression**, `"WADMKK" = 'Sleman'`.
+2. Buka **Clip raster by mask layer** (grup *Raster extraction*). **Input layer**: `dem_utm`. **Mask layer**:
+   `kabkota`, dengan **Selected features only** dicentang.
+3. Biarkan **Match the extent of the clipped raster to the extent of the mask layer** tetap dicentang. **Assign a
+   specified NoData value to output bands**: `-9999`.
+4. Simpan sebagai `data/dem_sleman.tif`.
+
+Mask berada dalam EPSG:4326 dan raster dalam EPSG:9489; alat ini memproyeksikan ulang mask untuk Anda. Hasilnya
+memiliki 1215 x 1088 sel; 637.009 di antaranya berada di dalam Sleman, 573,3 km², dengan ketinggian dari 40,0 sampai
+2.904,5 m (ledger L78).
+
+Beri warna: **Layer Properties > Symbology**, **Render type** **Singleband pseudocolor**, **Min** 0, **Max** 2900, dan
+gradasi warna (ramp) dari hijau ke cokelat.
+
+![Ketinggian Sleman dalam meter, dipotong mengikuti batas kabupaten.](images/14-heights.png){fig-alt="Sleman sebagai raster berwarna di atas latar putih: hijau tua di selatan dan barat, hijau lebih muda di tengah, kuning dan cokelat di bagian utara yang sempit, tempat kabupaten ini berakhir meruncing di puncak Merapi. Sepetak hijau lebih muda di tenggara menandai perbukitan."}
+
+## 3. Menghitung dengan ketinggian
+
+Berapa luas Sleman yang berada pada 1000 m atau lebih tinggi?
+
+1. **Raster > Raster Calculator…**.
+2. Klik dua kali `dem_sleman@1` di **Raster Bands**, lalu klik **>=**, lalu ketik `1000`. **Raster Calculator
+   Expression** berbunyi `"dem_sleman@1" >= 1000` dan di bawahnya **Expression valid**.
+3. **Output layer**: `data/above_1000.tif`. Klik **OK**.
+
+![Raster Calculator: setiap sel pada 1000 m atau lebih tinggi menjadi 1.](images/14-calc.png){fig-alt="Raster Calculator. Raster Bands berisi dem_sleman@1 dan sleman_dem@1. Result Layer: Output layer above_1000.tif, Output format GeoTIFF, Extent current dem_sleman dengan North, West, East dan South dalam meter. Operators: tombol untuk +, -, *, /, <, >, <=, >=, tanda kurung, min, max, abs, IF, AND, OR, trigonometri, sqrt, log10 dan ln. Raster Calculator Expression: \"dem_sleman@1\" >= 1000. Di bawahnya: Expression valid."}
+
+Sebuah perbandingan menghasilkan 1 jika benar dan 0 jika tidak. 19.983 sel bernilai 1: 18,0 km², 3,1% dari Sleman
+(ledger L78). Setiap sel berukuran 30 x 30 m = 900 m², jadi luasnya adalah jumlah sel dikali 900.
+
+## 4. Kemiringan lereng
+
+1. Buka **Slope** (grup *Raster terrain analysis*). **Elevation layer**: `dem_sleman`. Biarkan **Z factor** pada 1.
+2. Simpan sebagai `data/slope.tif`.
+
+Hasilnya adalah kecuraman setiap sel dalam derajat: rata-rata 4,0°, median 2,4°, maksimum 56,9°. 4,5% sel lebih curam
+dari 15° (ledger L79).
+
+![Kemiringan lereng dalam derajat: curam di utara dan di tenggara, datar hampir di semua tempat lainnya.](images/14-slope.png){fig-alt="Kemiringan lereng Sleman dari kuning pucat (datar) sampai merah tua (curam), dengan garis batas kabupaten-kabupaten tetangga. Hampir seluruh Sleman berwarna pucat. Merah tua memenuhi puncak di utara, dengan lembah-lembah sungai mengalir ke selatan darinya sebagai garis-garis oranye tipis; perbukitan di tenggara menampakkan jalinan sisi lembah berwarna merah; beberapa bintik merah kecil terletak di barat."}
+
+Kecamatan yang rata-rata paling curam bukanlah kecamatan di Merapi, melainkan Prambanan di tenggara, 9,0°, di depan
+Pakem 8,2° dan Cangkringan 7,4°; Depok dan Kalasan paling datar dengan 2,1° (ledger L79). Di atas 1000 m, kemiringan
+lereng rata-rata adalah 19,5°; di bawah 500 m, 3,1°.
+
+**Lihat dulu sebelum lanjut.** Jalankan **Slope** sekali pada `sleman_dem` asli, yang dalam derajat. Hampir setiap sel
+menghasilkan 90° (ledger L79). Alat ini membagi kenaikan dalam meter dengan jarak mendatar dalam derajat: naik 1 m
+sepanjang 0,0003 derajat terbaca sebagai tebing. QGIS tidak memberi peringatan. **Z factor** dapat mengoreksinya,
+tetapi hanya di sekitar satu lintang; memproyeksikan ulang lebih sederhana.
+
+## 5. Hillshade dan kontur
+
+1. **Hillshade** (grup *Raster terrain analysis*): **Elevation layer** `dem_sleman`, **Azimuth (horizontal angle)**
+   315, **Vertical angle** 45. Simpan sebagai `data/hillshade.tif`. Nilai bawaannya adalah 300 dan 40 (ledger L80);
+   315 menempatkan cahaya di barat laut, tempat pembaca mengharapkannya.
+2. **Contour** (grup *Raster extraction*): **Input layer** `dem_sleman`, **Interval between contour lines** 100
+   (bawaannya 10), **Attribute name** `ELEV`. Simpan sebagai `data/contours.gpkg`: 535 garis dari 100 sampai 2.900 m
+   (ledger L80).
+3. Letakkan `hillshade` di bagian paling bawah panel **Layers**, `dem_sleman` di atasnya dengan **Opacity** sekitar 55%
+   di halaman **Transparency**, dan `contours` paling atas.
+
+![Sisi selatan Merapi: relief berbayang, ketinggian berwarna, dan kontur setiap 100 m.](images/14-terrain.png){fig-alt="Bagian utara Sleman. Bayangan abu-abu menampakkan punggungan dan lembah yang disinari dari barat laut, di bawah warna ketinggian dari hijau ke cokelat. Garis kontur cokelat setiap 100 m merapat di dekat puncak di utara dan merenggang ke arah selatan. Bukit-bukit kecil menonjol di bawah puncak. Di timur, batas kabupaten berlanjut sebagai sebuah garis."}
+
+Kontur merapat di tempat lerengnya curam dan merenggang di tempat lerengnya landai: peta kemiringan lereng dan kontur
+menyatakan hal yang sama dengan dua cara.
+
+## 6. Ringkasan per desa
+
+**Zonal statistics** (grup *Raster analysis*) membaca sel-sel di dalam setiap poligon dan menuliskan angka-angka ke
+dalam tabelnya.
+
+1. **Input layer**: `desa_utm` (Bab 13). **Raster layer**: `dem_sleman`.
+2. **Output column prefix**: `h_`. **Statistics to calculate**: Mean, Minimum, Maximum. Klik **Run**.
+
+![Zonal statistics: ketinggian rata-rata, minimum, dan maksimum setiap desa.](images/14-zonal.png){fig-alt="Dialog Zonal statistics. Input layer desa_utm dalam EPSG:9489. Raster layer dem_sleman dalam EPSG:9489. Raster band Band 1 (Gray). Output column prefix h_. Statistics to calculate: Mean, Minimum, Maximum. Output Zonal Statistics sebagai layer sementara."}
+
+Layer baru itu memiliki `h_mean`, `h_min` dan `h_max`. Desa yang rata-rata paling tinggi adalah Hargobinangun (Pakem),
+921 m, disusul Glagaharjo dan Kepuharjo (Cangkringan); yang paling rendah adalah Sumberrahayu (Moyudan), 79 m
+(ledger L81).
+
+Alat yang sama menjawab sebuah pertanyaan dari Bab 7: apakah dua sumber data penduduk saling sesuai? Jalankan **Zonal
+statistics** pada `desa` dengan `sleman_population.tif`, statistik **Sum**, awalan `wp_`. Keduanya dalam EPSG:4326,
+jadi tidak ada yang perlu diproyeksikan ulang. WorldPop memberikan 1.193.216 jiwa, data kependudukan 1.129.730; per
+desa keduanya berkorelasi 0,962, tetapi rasionya berkisar dari 0,51 sampai 1,71 (ledger L81). Di Caturtunggal (Depok),
+WorldPop menghitung 76.151 dan data kependudukan 44.573; di Gayamharjo (Prambanan), 2.433 berbanding 4.761. Data
+kependudukan menghitung orang yang terdaftar di suatu desa; WorldPop adalah model tentang di mana orang tinggal. Tidak
+satu pun dari kedua file itu menyatakan mana yang lebih dekat dengan kenyataan.
+
+**Lihat dulu sebelum lanjut.** Buka `sleman_population` secara tersendiri, tanpa dipotong. Raster ini mencakup seluruh
+kotak data contoh, tidak hanya Sleman (ledger L17), dan di sisi seberang Merapi nilainya meningkat: sampai 51 jiwa
+dalam satu sel pada ketinggian sekitar 1.580 m, di Kabupaten Boyolali (ledger L83). Di sisi Sleman, lereng atasnya
+kosong. Dari 531 sel di dalam Sleman pada ketinggian 1500 m atau lebih, 529 tidak memiliki nilai dan dua sisanya
+berisi sekitar satu jiwa jika digabungkan.
+
+![WorldPop di bagian utara kotak. Garis tebal adalah Sleman; kontur putus-putus setiap 500 m mulai dari 1000 m.](images/14-population.png){fig-alt="Raster penduduk dari kuning pucat (sedikit penduduk) sampai merah tua (banyak) di sekitar puncak Merapi, dengan garis batas dan nama Magelang, Boyolali, Klaten dan Sleman, Sleman digambar dengan garis tebal, serta kontur putus-putus pada 1000, 1500, 2000 dan 2500 m. Di dalam kontur 1000 m di sisi Sleman, peta berwarna putih, tanpa nilai. Sel-sel merah di dekat gunung terletak di utara dan timur laut, di seberang batas, di Boyolali."}
+
+Berkas ini adalah produk *constrained* WorldPop, satu-satunya yang beresolusi 100 m untuk Indonesia 2025: penduduk
+hanya ditempatkan di tempat yang menurut layer permukiman WorldPop dihuni orang (ledger L83). Layer itu luas
+cakupannya. Layer tersebut dimodelkan dari permukaan terbangun dan jejak bangunan, sehingga 87,8% sel di dalam kotak
+memiliki nilai, dan 16,2% di antaranya kurang dari satu jiwa. Bacalah sebuah sel sebagai perkiraan dari sebuah model,
+bukan sebagai hasil cacah sebuah rumah.
+
+## 7. Kesalahan: mencampur kelas
+
+Tutupan lahan memiliki kelas, bukan besaran: 10 adalah tutupan pohon, 40 lahan pertanian, 50 lahan terbangun
+(ledger L82). Proyeksikan ulang `sleman_landcover` dengan **Warp (reproject)** dua kali, dengan sel 10 m: sekali dengan
+**Nearest Neighbour**, sekali dengan **Bilinear**.
+
+![Tutupan lahan yang diproyeksikan ulang dengan Nearest Neighbour: hanya kelas-kelas dari sumbernya.](images/14-lc-nearest.png){fig-alt="Tampilan dekat tutupan lahan, selebar sekitar 1,2 km: petak-petak bersudut berwarna hijau tua (tutupan pohon), merah (lahan terbangun), merah muda (lahan pertanian) dan satu petak kuning (padang rumput)."}
+
+![Hal yang sama dengan Bilinear: tepi hitam dan jalur-jalur tipis kelas yang sebenarnya tidak ada.](images/14-lc-bilinear.png){fig-alt="Tampilan yang sama setelah resampling Bilinear. Setiap batas antara hijau tua dan merah kini memiliki tepi hitam, dan di sepanjang batas-batas itu terdapat sel-sel tunggal berwarna kuning, oranye dan merah muda."}
+
+Bilinear mencampur kode-kode itu seolah-olah angka. Di antara tutupan pohon (10) dan lahan terbangun (50), metode ini
+menghasilkan 20, 30 dan 40: semak belukar, padang rumput, dan lahan pertanian, jalur-jalur yang tidak ada di mana pun
+di lapangan. Kode seperti 11 sampai 16 sama sekali tidak memiliki kelas, dan tampil hitam. 13,0% sel mendapat kode di
+luar legenda, dan 284 sel menjadi *salju dan es*, di dekat khatulistiwa (ledger L82). Tidak ada peringatan apa pun.
+
+Aturannya: **Nearest Neighbour** (atau **Mode**) untuk kelas, **Bilinear** atau **Cubic** untuk besaran yang berubah
+secara halus, seperti ketinggian.
+
+## Checkpoint
+
+Anda siap untuk Bab 15 jika semua hal berikut terpenuhi:
+
+1. `dem_sleman` berada dalam EPSG:9489 dengan ketinggian dari 40 sampai sekitar 2.905 m.
+2. Anda dapat menjelaskan mengapa **Slope** pada raster dalam derajat menghasilkan 90°.
+3. `desa_utm` dengan zonal statistics memiliki ketinggian rata-rata untuk setiap desa.
+4. Anda dapat menyebutkan metode resampling untuk tutupan lahan dan untuk ketinggian, beserta alasannya.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Kemiringan lereng 90° hampir di semua tempat | Model ketinggian dalam satuan derajat | **Warp (reproject)** ke EPSG:9489 terlebih dahulu |
+| Tepi hitam atau berwarna aneh pada tutupan lahan | Kelas di-resampling dengan Bilinear | Proyeksikan ulang dengan **Nearest Neighbour** |
+| Jumlah raster penduduk menjadi 9 kali terlalu banyak setelah diproyeksikan ulang | Sel dibuat lebih kecil; setiap sel baru tetap memuat jumlah dari sel lama | Ringkas raster asli dengan **Zonal statistics**; jangan melakukan resampling pada data cacah |
+| Raster hasil potong masih menampilkan seluruh kotak | Tidak ada fitur yang dipilih, atau **Selected features only** tidak dicentang | Pilih Sleman di `kabkota` lalu centang opsi itu |
+| Raster Calculator menyatakan **Expression invalid** | Nama layer tanpa band-nya, atau tanda kutip hilang | Klik dua kali band di **Raster Bands** |
+
+Baris tentang penduduk juga hasil pengukuran: memproyeksikan ulang `sleman_population.tif` ke sel 30 m mengalikan
+jumlahnya dengan 9,41, dan bahkan ke sel 100 m pun jumlahnya berubah, menjadi 0,85 kali (ledger L82).
+
+## Selanjutnya
+
+Bab 15 menyatukan semuanya: halaman peta dengan judul, legenda, skala batang, dan keterangan sumbernya, serta atlas
+yang menggambar satu halaman untuk setiap kecamatan di Sleman.

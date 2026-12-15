@@ -1,0 +1,195 @@
+---
+title: "Chapter 12: Digitizing and forms"
+glance:
+  build: "a GeoPackage with places and narrow-gauge tracks drawn from the 1944 sheet, and a form that fills in what it can and refuses what it should"
+  needs: "the project `atlas-sleman` with `jogjakarta_1944_georef.tif` from Chapter 11, `desa`, and `railways` from `sleman_osm.gpkg`"
+  time: "about 60 minutes"
+  level: "beginner"
+---
+
+# Chapter 12: Digitizing and forms
+
+Every layer so far came from someone else. This chapter makes new data: you draw it. The 1944 sheet of Chapter 11 is
+full of things no modern layer has, so it is the source. **Digitizing** turns what you see on a map into points,
+lines and polygons with attributes.
+
+Drawing is the easy part. The hard part is the table behind it: one person types `kampung`, another `Kampung`, a third
+forgets the name. A **form** stops that before it starts: it offers lists instead of free text, fills in what it can,
+and refuses a feature that breaks a rule.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- create a GeoPackage layer with fields of the right types;
+- set up its form: a value map, default values, and a constraint;
+- draw points and lines, with snapping and tracing;
+- explain why free text splits one category into several.
+
+**Before running** this chapter, open the project `atlas.qgz` with `jogjakarta_1944_georef.tif` from Chapter 11. Add
+`railways` from `data/sleman_osm.gpkg`, and give `desa` a fill with no colour, so that the sheet shows through. Zoom
+in near Maguwoharjo, east of the city, where the sheet and today's railway meet (Chapter 11).
+
+## 1. What to draw
+
+Look at the sheet around Maguwoharjo. Two kinds of things are there that no modern layer shows:
+
+- **Place names in the old spelling.** The sheet writes `oe` for `u`: its own glossary explains *Goenoeng* as mountain,
+  *Poelo* as island. Nanggoelan is today's Nanggulan.
+- **Narrow-gauge tracks.** Thin lines labelled *Decauville* run north and south across the rice fields. The glossary
+  says: "Decauville: narrow gauge railroad" (ledger L70). Next to them stands *Og. Tandjoengtirto*, and *Og.* is
+  *Onderneming*, plantation.
+
+You will draw both: places as points, a track as a line.
+
+## 2. A new GeoPackage layer
+
+1. **Layer > Create Layer > New GeoPackage Layer…**.
+2. **File name**: `data/sheet_1944.gpkg`. **Table name**: `places_1941`.
+3. **Geometry type**: **Point**. CRS: EPSG:9489 - SRGI2013 / UTM zone 49S.
+4. Add the fields one by one: type the **Name**, choose the **Type**, click **Add to Fields List**.
+
+| Name | Type | Holds |
+|---|---|---|
+| `name_map` | Text (string) | the name as the sheet spells it |
+| `name_today` | Text (string) | the name as it is spelled today |
+| `kind` | Text (string) | kampung, plantation, station or other |
+| `desa` | Text (string) | the desa of today it lies in |
+| `source` | Text (string) | where the feature comes from |
+| `added` | Date & Time | when it was drawn |
+
+5. Click **OK**.
+
+![The New GeoPackage Layer dialog for places_1941.](images/12-new-geopackage.png){fig-alt="The New GeoPackage Layer dialog. File name ending in atlas-sleman data sheet_1944.gpkg, table name places_1941, geometry type Point, CRS EPSG:9489 - SRGI2013 / UTM zone 49S. The Fields List holds name_map, name_today, kind, desa and source of type text, and added of type datetime."}
+
+Make the second layer the same way, in the same file: **Table name** `decauville`, **Geometry type** **LineString**,
+fields `estate` (Text), `length_m` (Integer (32 bit)) and `source` (Text). One GeoPackage can hold many layers.
+
+## 3. A form that keeps the table clean
+
+Open the properties of `places_1941` and click the page **Attributes Form**. On the left, **Available Widgets** lists
+the fields. Click one, and set its widget, its constraints and its default value on the right.
+
+**A list instead of free text.** Click `kind`. **Widget Type**: **Value Map**. Fill in the table:
+
+| Value | Description |
+|---|---|
+| `kampung` | kampung |
+| `plantation` | plantation (Og.) |
+| `station` | station |
+| `other` | other |
+
+The **Value** is stored; the **Description** is what the form shows.
+
+![The Attributes Form page: kind uses a value map of four values.](images/12-form-page.png){fig-alt="The Attributes Form page of places_1941. On the left, Available Widgets with the fields fid, name_map, name_today, kind, desa, source and added; kind is selected, and desa, source and added carry an expression sign. On the right, Widget Type Value Map with a table of values and descriptions: kampung kampung, plantation plantation (Og.), station station, other other. Below, Constraints with Not null and Unique unticked."}
+
+**A rule.** Click `name_map`. Under **Constraints**, tick **Not null** and **Enforce not null constraint**. A place
+without a name cannot be saved.
+
+**Values the form fills in.** Under **Defaults**, in **Default value**:
+
+| Field | Default value | What it gives |
+|---|---|---|
+| `desa` | `array_first(overlay_within('desa', "WADMKD"))` | the name of the desa the point lies in |
+| `source` | `'AMS 1944, sheet 47/XLII-B'` | the same text for every feature |
+| `added` | `now()` | the date and time of drawing |
+
+`overlay_within` looks up the layer `desa` of the project and returns the value of `WADMKD` for each desa the new
+point lies within. `array_first` takes the first. The text of `source` needs single quotes: without them QGIS reads it
+as an expression.
+
+For `decauville`, give `estate` a value map with `Tandjoengtirto` and `unknown`, give `source` the same default, and
+give `length_m` the default `round($length)` with **Apply default value on update** ticked: the length is written
+when you draw the line, and written again when you change its shape.
+
+Click **OK**.
+
+## 4. Drawing points
+
+1. Select `places_1941` in the **Layers** panel and click **Toggle Editing** (the pencil).
+2. Click **Add Point Feature**, and click on the sheet where *Kembang* is written.
+3. The form opens. `desa`, `source` and `added` are already filled. `name_map` is red, and **OK** is grey: the
+   constraint is not met.
+
+::: {layout-ncol=2}
+![The form of a new point: the name is missing, so OK is disabled.](images/12-form-empty.png){fig-alt="The attribute form of a new place. fid Autogenerate. name_map NULL, coloured orange with a red cross beside it. name_today NULL, kind (NULL). desa Maguwoharjo, source AMS 1944, sheet 47/XLII-B, added 2026-12-14 with a time. The OK button is greyed out."}
+
+![The same form filled in: the name is there, OK can be clicked.](images/12-form-filled.png){fig-alt="The same attribute form with name_map Kembang and a green tick, name_today Kembang, kind kampung chosen from the list, desa Maguwoharjo, source and added as before. The OK button is active."}
+:::
+
+4. Type `Kembang` in `name_map` and `name_today`, choose `kampung` in `kind`, and click **OK**.
+5. Add *Nanggoelan* (today Nanggulan, kampung) and *Og. Tandjoengtirto* (`name_map` `Tandjoengtirto`, plantation, no
+   name today).
+6. Click **Save Layer Edits**.
+
+The default found the desa by itself: Maguwoharjo for Kembang and Nanggoelan, Purwomartani for Tandjoengtirto (ledger
+L71). You typed nothing for it, so you could not mistype it.
+
+## 5. Drawing lines with snapping and tracing
+
+A line is drawn vertex by vertex. Where it must meet another feature exactly, **snapping** pulls the pointer onto it.
+
+1. **Project > Snapping Options…**. Switch from **All Layers** to **Advanced Configuration**, and tick `railways` and
+   `decauville`, snapping to vertex and segment, 12 pixels.
+2. Turn snapping on with the magnet in the snapping toolbar. If you do not see the toolbar, right-click any toolbar
+   and tick **Snapping Toolbar**.
+
+![The snapping toolbar: the magnet (snapping on) and, highlighted, Enable Tracing.](images/12-snapping-toolbar.png){fig-alt="The snapping toolbar of QGIS: a magnet button pressed in, buttons for the snapping mode and the layers, then Topological Editing, Snapping on Intersection, and Enable Tracing highlighted in yellow, then Self-snapping."}
+
+3. Select `decauville`, click **Toggle Editing**, then **Add Line Feature**.
+4. Start where the track meets the railway, below the label *N.I.S. Karangploso*: move the pointer to the railway until a
+   snapping marker appears, and click.
+5. Click along the dashed line of the track to the south, and right-click to finish. Choose `unknown` for `estate`,
+   or `Tandjoengtirto` if you follow the track to the plantation. `length_m` is already filled.
+6. Save the edits.
+
+The first vertex lies on the railway itself, not near it: in our drawing it moved 9.4 m when it snapped (ledger L71).
+That is the difference between "touches" and "almost touches", which a later analysis will notice even if your eye
+does not. Our track of five vertices is 1,055 m long (ledger L71).
+
+**Tracing** goes further. With **Enable Tracing** on, click a vertex on a snapped feature, then another vertex on the
+same feature: QGIS draws the whole stretch between them along that feature. Use it when a new feature follows an
+existing one, such as a polygon whose edge is a desa boundary. Turn it off when you draw freely, as along an old
+track.
+
+![What was drawn: three places and one Decauville track on the 1944 sheet, with today's railway in black.](images/12-drawn.png){fig-alt="The 1944 sheet near Maguwoharjo at about 1:14,000. Red points labelled Nanggoelan, Kembang and Tandjoengtirto sit on the old place names. A red line runs south from the black modern railway along the dashed narrow-gauge track labelled Decauville. Thin desa outlines cross the sheet."}
+
+**Look before moving on.** Open the attribute table of both layers. Every row should have a `source`, an `added`
+time, and for places a `desa`. If one does not, its default was not set when you drew it.
+
+## 6. The mistake: free text
+
+What happens without a value map? Imagine five places typed by hand into a plain text field `kind`: `kampung`,
+`Kampung`, `plantation`, `kampung ` (with a space at the end) and `kampung`.
+
+![A categorized style of the typed values: four categories, three of them kampung.](images/12-mistake.png){fig-alt="The Symbology page set to Categorized by kind. Four categories: Kampung, kampung, kampung, plantation. The two kampung rows look the same; one of them ends in a space."}
+
+**Classify** finds four categories, not two (ledger L72). QGIS compares text exactly: a capital letter or a space at
+the end makes a different value. Two rows look identical here, and still they are separate. A count by `kind`, a filter
+`"kind" = 'kampung'` or a join would all go wrong the same way, without a warning.
+
+Cleaning such a table afterwards is possible, with the functions `trim()` and `lower()` in the field calculator
+(Chapter 6), but it is work, and it needs someone to notice first. A value map makes the mistake impossible.
+
+## Checkpoint
+
+You are ready for Part VI when all of these are true:
+
+1. `data/sheet_1944.gpkg` holds `places_1941` (points) and `decauville` (lines).
+2. A new place without `name_map` cannot be saved.
+3. `kind` and `estate` offer a list, and `desa`, `source`, `added` and `length_m` fill themselves in.
+4. Your Decauville track starts exactly on the railway.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| **Add Point Feature** is grey | The layer is not in edit mode, or another layer is selected | Select the layer, **Toggle Editing** |
+| **OK** in the form stays grey | A constraint is not met | Fill the field marked red |
+| `desa` stays NULL | The point lies outside every desa, or the layer is not called `desa` | Check the layer name in the expression |
+| `source` shows an error | The text has no single quotes | `'AMS 1944, sheet 47/XLII-B'` |
+| `length_m` is not updated after an edit | **Apply default value on update** is not ticked | Tick it on the Attributes Form page |
+| The pointer does not snap | Snapping is off, or the layer is not ticked in the snapping options | The magnet; **Project > Snapping Options…** |
+
+## What comes next
+
+Part V is done: you have made data of your own. Part VI analyses data: Chapter 13 fixes geometries, buffers, clips,
+dissolves and counts points in polygons, in metres and without counting a point twice.

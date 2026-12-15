@@ -1,0 +1,175 @@
+---
+title: "Bab 8: Seleksi dan ringkasan"
+glance:
+  build: "desa padat yang dipilih dengan ekspresi, desa tanpa rumah sakit yang dipilih berdasarkan lokasi, tabel penduduk per kecamatan, dan kepadatan yang benar untuk Sleman secara keseluruhan"
+  needs: "proyek `atlas-sleman` dari Bab 7, dengan penduduk yang sudah di-join ke `desa` dan field `kepadatan`"
+  time: "sekitar 45 menit"
+  level: "pemula"
+translated-from: e10c320b900e
+---
+
+# Bab 8: Seleksi dan ringkasan
+
+Tabel-tabelnya sudah siap; sekarang ajukan pertanyaan kepadanya. Desa mana yang padat? Mana yang tidak memiliki rumah
+sakit? Berapa banyak penduduk di setiap kecamatan? Setiap jawaban dimulai dengan **seleksi**, sekumpulan fitur yang
+dipilih berdasarkan suatu aturan, atau diakhiri dengan **ringkasan**, satu angka untuk banyak baris. Bab ini membuat
+keduanya, dan menunjukkan kesalahan paling umum dalam ringkasan: rata-rata dari sebuah rasio.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- memilih fitur berdasarkan ekspresi, dan berdasarkan letaknya terhadap layer lain;
+- membalik seleksi, dan menghapusnya;
+- membaca panel Statistics, untuk semua fitur atau hanya fitur yang terpilih;
+- meringkas field per kategori dengan Statistics by categories;
+- membedakan rata-rata dari rasio dengan rasio dari total, dan memilih yang tepat.
+
+**Sebelum menjalankan** bab ini, buka proyek `atlas.qgz`. `desa` seharusnya sudah memiliki field hasil join `pop_l`,
+`pop_p`, `pop_jml` dan field virtual `kepadatan` (Bab 7), dan proyek seharusnya memuat `facilities` dari
+`sleman_osm.gpkg` (Bab 2).
+
+## 1. Memilih berdasarkan ekspresi
+
+Desa mana yang memiliki lebih dari 3.000 jiwa per km²?
+
+1. Klik `desa` di panel **Layers**.
+2. Pilih **Edit > Select > Select Features by Expression…**.
+3. Ketik `"kepadatan" > 3000` di kotak ekspresi.
+4. Klik **Select Features**, lalu **Close**.
+
+![18 desa dengan lebih dari 3.000 jiwa per km², terpilih dengan warna kuning. Titik-titik biru adalah rumah sakit, yang dipakai di bagian 3.](images/08-crowded.png){fig-alt="Peta 86 desa di Sleman berwarna oranye pucat. 18 desa di selatan diisi kuning terang: sebuah sabuk dari barat daya melalui tengah-selatan hingga satu desa di tenggara. Titik-titik biru kecil, yaitu rumah sakit, tersebar, sebagian besar di dalam atau dekat sabuk kuning itu."}
+
+18 desa terpilih, di 7 kecamatan, semuanya di bagian selatan Sleman (ledger L54). Seleksi tampak kuning di peta; di
+tabel atribut, baris yang terpilih berwarna biru, dan **Show Selected Features** di kiri bawah tabel hanya menampilkan
+baris-baris itu.
+
+Seleksi bukan filter (Bab 6) dan bukan layer baru: seleksi adalah tanda pada beberapa fitur, yang bertahan sampai Anda
+mengubahnya. Sebagian besar alat bisa bekerja hanya pada fitur yang terpilih, seperti yang akan Anda lihat.
+
+## 2. Panel Statistics
+
+Berapa banyak penduduk yang tinggal di 18 desa itu?
+
+1. Klik tombol **Show Statistical Summary** di toolbar, atau pilih **View > Panels > Statistics**.
+2. Di panel itu, pilih layer `desa` dan field `kepadatan`.
+
+![Panel Statistics untuk kepadatan atas ke-86 desa: count, sum, mean, median, minimum, maksimum dan lainnya.](images/08-statistics.png){fig-alt="Panel Statistics. Layer desa, field kepadatan. Sebuah tabel: Count 86, Sum 183627, Mean 2135.2, Median 1843.57, St dev (pop) 1286.73, St dev (sample) 1294.28, Minimum 402.319, Maximum 8278.99, Range 7876.67, Minority 402.319, Majority 402.319, Variety 86. Di bagian bawah ada kotak Selected features only, tidak dicentang."}
+
+Panel ini menggambarkan seluruh field sekaligus: 86 desa, dari 402 sampai 8.279 jiwa per km², dengan rata-rata
+(mean) 2.135,2 dan median 1.843,57 (ledger L54). Sekarang:
+
+3. Pilih field `pop_jml`.
+4. Centang **Selected features only**.
+
+Nilai **Sum** adalah 397.754: ke-18 desa padat itu menampung 35,2% penduduk Sleman, di atas 17,7% luas wilayahnya
+(ledger L54). Hapus lagi centang **Selected features only**.
+
+Ada satu angka di panel ini yang mudah disalahartikan, seperti yang ditunjukkan bagian 5. Ingat rata-ratanya,
+2.135,2.
+
+## 3. Memilih berdasarkan lokasi: desa tanpa rumah sakit
+
+Seleksi berdasarkan lokasi memilih fitur berdasarkan letaknya, relatif terhadap fitur dari layer lain. Desa mana yang
+tidak memiliki rumah sakit?
+
+**Pertama, rumah sakitnya.** Klik `facilities`, pilih **Edit > Select > Select Features by Expression…**, lalu pilih
+`"amenity" = 'hospital'`. 55 fasilitas terpilih (ledger L55). Inilah tempat-tempat yang dipetakan OpenStreetMap
+sebagai rumah sakit, per 14 Desember 2026; Bab 3 membahas seberapa lengkap data semacam itu.
+
+**Kemudian, desanya.**
+
+1. Pilih **Processing > Toolbox**, cari `location`, lalu klik dua kali **Select by location** (grup **Vector
+   selection**).
+2. **Select features from**: `desa`.
+3. **Where the features (geometric predicate)**: centang hanya **contain**.
+4. **By comparing to the features from**: `facilities`, lalu centang **Selected features only**.
+5. **Modify current selection by**: **creating new selection**.
+6. Klik **Run**, lalu **Close**.
+
+![Select by location: desa yang memuat salah satu fasilitas yang terpilih.](images/08-select-location.png){fig-alt="Jendela Select by location. Select features from: desa. Where the features (geometric predicate): contain dicentang; intersect, touch, overlap, disjoint, are within, equal, cross tidak dicentang. By comparing to the features from: facilities, dengan Selected features only dicentang. Modify current selection by: creating new selection. Tombol Run dan Close."}
+
+28 desa memuat rumah sakit (ledger L55). Untuk melihat yang lain, balik seleksinya: buka tabel atribut `desa` lalu
+klik **Invert selection** (Ctrl+R), atau pilih **Edit > Select > Invert Feature Selection**.
+
+![58 desa tanpa rumah sakit, berwarna kuning, setelah seleksi dibalik.](images/08-no-hospital.png){fig-alt="Peta Sleman dengan sebagian besar desa berwarna kuning, seluruh bagian utara serta tepi barat dan timur. Desa yang tetap oranye pucat, yaitu yang memiliki rumah sakit, sebagian besar terletak di selatan dan di sepanjang garis ke arah timur laut; masing-masing memuat setidaknya satu titik biru."}
+
+58 desa tidak memiliki rumah sakit sendiri, dan 592.694 jiwa tinggal di desa-desa itu (ledger L55). Warna kuning
+menutupi bagian utara dan tepi-tepi kabupaten.
+
+**Lihat dulu sebelum lanjut.** Bacalah apa yang sebenarnya dikatakan sebuah seleksi. "Tidak ada rumah sakit di desa"
+tidak sama dengan "jauh dari rumah sakit": desa yang bersebelahan dengan desa yang memiliki rumah sakit tetap terlayani
+dengan baik. Jarak memerlukan alat lain, yaitu buffer dari Bab 4 yang dikerjakan dengan benar, di Bab 13. Dan jawaban
+ini hanya selengkap peta rumah sakitnya.
+
+Hapus seleksi: **Edit > Select > Deselect Features from All Layers**, atau klik **Deselect all features from the
+layer** di setiap tabel atribut.
+
+## 4. Meringkas per kecamatan
+
+Berapa banyak penduduk di setiap kecamatan, menurut data kependudukan (Dukcapil)? Desa mengetahui kecamatannya
+(`WADMKC`) dan penduduknya (`pop_jml`); jumlahkan per kecamatan:
+
+1. Di **Processing Toolbox** (kotak alat pemrosesan), cari `categories`, lalu klik dua kali **Statistics by
+   categories** (grup **Vector analysis**).
+2. **Input layer**: `desa`.
+3. **Field to calculate statistics on**: `pop_jml`.
+4. **Field(s) with categories**: klik tiga titik, centang `WADMKC`, lalu klik **OK**.
+5. Klik **Run**, lalu **Close**.
+
+Tabel baru, **Statistics by category**, muncul di panel **Layers**: satu baris per kecamatan, dengan jumlah desa,
+sum, mean, minimum, maksimum dan lainnya (ledger L56).
+
+![Penduduk per kecamatan menurut data kependudukan, diurutkan berdasarkan sum: Depok memiliki 127.343 jiwa di 3 desa.](images/08-by-kecamatan.png){fig-alt="Tabel atribut Statistics by category dengan kolom WADMKC, count, sum, mean, min dan max, diurutkan berdasarkan sum dari atas: Depok 3 127343; Ngaglik 6 104925; Gamping 5 97751; Mlati 5 96480; Kalasan 4 88373; Sleman 5 73255; Godean 7 72885; Ngemplak 5 67321."}
+
+Bandingkan kolom `sum` dengan `penduduk_bps` dari kecamatan (Bab 7). Data kependudukan mencatat lebih sedikit penduduk
+daripada BPS di setiap kecamatan dari ke-17 kecamatan, dari 26 lebih sedikit di Moyudan sampai 865 lebih sedikit di
+Ngaglik, paling banyak 0,8% (ledger L56). Dua sumber, dua metode (Bab 3), dan selisih yang kecil serta searah di
+mana-mana.
+
+## 5. Kesalahan: rata-rata dari sebuah rasio
+
+Berapa kepadatan Sleman? Panel Statistics memberikan rata-rata 2.135,2 jiwa per km² atas 86 desa. Jawaban yang benar
+adalah seluruh penduduk dibagi seluruh luas wilayah:
+
+1.129.730 jiwa / 573,75 km² = **1.969** jiwa per km² (ledger L53).
+
+Rata-rata desa itu 8,4% terlalu tinggi (ledger L57). Angka itu menjawab pertanyaan lain: seberapa padat *rata-rata per
+desa*, jika setiap desa dihitung satu kali? Minomartani, 1,54 km², dihitung sama besarnya dengan Purwobinangun,
+15,75 km². Di Sleman, desa yang kecil justru yang padat: 43 desa yang lebih kecil rata-rata 2.448 jiwa per km², 43
+desa yang lebih besar 1.823 (ledger L57). Jadi rata-rata biasa condong ke sisi yang padat.
+
+Aturannya: **untuk menggabungkan rasio, jumlahkan pembilang dan penyebutnya, lalu bagi.** Di sini, jumlah `pop_jml`
+dibagi jumlah `LUASWH`; kedua jumlah itu ada di panel Statistics. Ahli statistik menyebutnya rata-rata *tertimbang*:
+setiap desa berbobot sebesar luasnya.
+
+Hal yang sama berlaku untuk persentase. Persentase perempuan di Sleman adalah 570.335 / 1.129.730 = 50,48%. Di sini
+rata-rata biasa dari 86 desa memberikan hasil yang sama, 50,48% (ledger L57), karena persentasenya hampir tidak
+bervariasi, dari 49,40% sampai 51,80%. Jika sebuah rasio sangat bervariasi dari satu tempat ke tempat lain, dan
+bergantung pada ukuran tempatnya, kedua jawaban itu akan berbeda. Jangan mengandalkan keberuntungan: hitunglah rasio
+dari total.
+
+**Lihat dulu sebelum lanjut.** Rata-rata dari rasio, kepadatan atau persentase menjawab pertanyaan tentang rata-rata
+per tempat, bukan tentang keseluruhan. Sebelum Anda menulis "kepadatan Sleman", periksa mana yang Anda hitung.
+
+## Checkpoint
+
+Anda siap untuk Bagian IV jika semua hal berikut benar:
+
+1. Anda dapat memilih 18 desa dengan lebih dari 3.000 jiwa per km², dan membaca 397.754 penduduknya di panel
+   Statistics.
+2. Anda dapat memilih 28 desa yang memuat rumah sakit, dan membalik seleksi ke 58 desa lainnya.
+3. Proyek memiliki tabel **Statistics by category**, dengan 17 baris; sum untuk Depok adalah 127.343.
+4. Anda dapat menghitung kepadatan Sleman sebesar 1.969 jiwa per km², dan menjelaskan mengapa rata-rata desa, 2.135,
+   lebih tinggi.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Sebuah alat hanya berjalan pada beberapa fitur | **Selected features only** dicentang, atau masih ada seleksi dari sebelumnya | Hapus seleksi, atau hapus centang kotak itu |
+| Select by location tidak memilih apa pun | Predikat yang salah, atau **Selected features only** dicentang tanpa ada yang terpilih di layer lain | Periksa keduanya; pilih rumah sakit terlebih dahulu |
+| Panel Statistics menampilkan angka dari layer lain | Panel ini memiliki pilihan layer sendiri, bukan layer yang diklik di panel Layers | Pilih layer di panel itu sendiri |
+
+## Selanjutnya
+
+Angka-angkanya siap untuk dipetakan. Bagian IV menggambarkannya: Bab 9 mewarnai desa berdasarkan kepadatannya, dan
+menunjukkan bagaimana pilihan kelas mengubah apa yang dikatakan sebuah peta.

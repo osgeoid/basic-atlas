@@ -1,0 +1,4 @@
+layers before typing world: 1, after: 2
+World Map: 240 features, EPSG:4326
+World Map: 240 features, EPSG:4326
+layer menu entry: Show Feature &Count

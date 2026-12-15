@@ -1,0 +1,321 @@
+---
+title: "Chapter 2: A first project and spatial data"
+glance:
+  build: "a project folder for the atlas, with the boundaries, roads, facilities and heights of Sleman on one map, saved so that it still opens after the folder moves"
+  needs: "QGIS 4.4 with the profile of Chapter 1, and this repository downloaded"
+  time: "about 45 minutes"
+  level: "beginner"
+---
+
+# Chapter 2: A first project and spatial data
+
+In this chapter the atlas begins. You put the first data of Kabupaten Sleman on the map: its desa, its roads, its
+schools and health facilities, and the heights of the land from the plain to the top of Merapi. On the way you meet
+the two kinds of geographic data, vector and raster, and the file formats that hold them.
+
+Then you save the work as a project, and break it on purpose. A project that cannot find its data is the most
+common reason why a map that worked yesterday is empty today, or opens on your computer and not on a colleague's.
+
+**Learning objectives.** By the end of this chapter you will be able to:
+
+- keep a project and its data in one folder, and find that folder in the **Browser** panel;
+- add vector and raster layers to the map, and say what each kind stores;
+- look at one feature and at one cell with **Identify Features**;
+- save a project, and explain what the project file holds and what it does not;
+- move a project to another place without losing its layers;
+- say why this tutorial keeps its data in GeoPackage files and not in shapefiles.
+
+**Before running** this chapter, download the repository (on GitHub: **Code > Download ZIP**) and unzip it. You need
+three files from its folder `sample-data/`:
+
+| File in `sample-data/` | What it is |
+|---|---|
+| `sleman_boundaries.gpkg` | administrative boundaries of BIG, June 2026: the 86 desa of Sleman, its 17 kecamatan, and Sleman with the nine kabupaten and kota around it (ledger L12) |
+| `sleman_osm.gpkg` | roads, waterways, railways, place names, and health and education facilities of Sleman, from OpenStreetMap (ledger L21) |
+| `sleman_dem.tif` | the height of the land surface in metres, from the Copernicus DEM (ledger L17) |
+
+In the Special Region of Yogyakarta a desa is officially called *kalurahan* and a kecamatan *kapanewon*. The data of
+BIG uses the national words, desa and kecamatan, and so does this tutorial.
+
+## 1. A folder for the atlas
+
+Make one folder for the whole atlas, with a folder for data inside it:
+
+1. In your Documents folder, make a new folder named `atlas-sleman`.
+2. Inside it, make a folder named `data`.
+3. Copy the three files of the table above into `data`.
+
+```
+atlas-sleman/
+    data/
+        sleman_boundaries.gpkg
+        sleman_osm.gpkg
+        sleman_dem.tif
+```
+
+Copy the files; do not work in the unzipped repository itself. Everything you make in this tutorial goes into
+`atlas-sleman`, and section 6 shows why it matters that the project and its data live together.
+
+Use short names without spaces for folders and files, as here. Some tools still stumble over spaces and long paths.
+
+## 2. Find the data in the Browser panel
+
+Start QGIS with the profile `atlas` and click **New Empty Project**.
+
+1. In the **Browser** panel, open **Home**, and go down the folders to `atlas-sleman`.
+2. Click `atlas-sleman` with the right mouse button and choose **Add as a Favorite**. From now on the folder is at the
+   top of the panel, under **Favorites**.
+3. Open **Favorites**, then `atlas-sleman`, then `data`.
+4. Click the small arrow left of `sleman_boundaries.gpkg`.
+
+![The folder of the atlas in the Browser panel. The GeoPackage is open and shows its three layers.](images/02-browser.png){fig-alt="The Browser panel of QGIS. Under Favorites is the folder atlas-sleman, inside it the folder data, and inside that the file sleman_boundaries.gpkg, opened to show three layers with a polygon icon: desa, kabkota and kecamatan. Below it is the file sleman_dem.tif with a chequered raster icon."}
+
+The file opens like a folder and shows three layers: `desa`, `kabkota` and `kecamatan`. This is the first thing to
+know about a GeoPackage: **one file holds many layers**.
+
+## 3. Vector data
+
+Add the three boundary layers to the map. Drag each one from the **Browser** panel onto the map, in this order:
+
+1. `kabkota`
+2. `kecamatan`
+3. `desa`
+
+QGIS gives every new layer a colour by chance, so your map has other colours than the pictures here. Chapter 9 is
+about colours; leave them for now.
+
+Look at the **Layers** panel. The layer you added last is on top of the list, and QGIS draws the list from the bottom
+up: `kabkota` first, then `kecamatan` over it, then `desa` over both. Remove the tick of `desa`, and the kecamatan
+below appear. Put the tick back. You can drag a layer up or down in the list to change the order.
+
+Now open `sleman_osm.gpkg` in the **Browser** panel in the same way, and drag `roads` and then `facilities` onto the
+map.
+
+![Five vector layers of Sleman: polygons (kabkota, kecamatan, desa), lines (roads) and points (facilities). Boundaries: BIG, June 2026. Roads and facilities: © OpenStreetMap contributors.](images/02-vector.png){fig-alt="The QGIS window. The Layers panel lists five layers, from the top: facilities, roads, desa, kecamatan, kabkota. The map shows Kabupaten Sleman as a shape that is wide in the south and narrows to a point in the north, divided into small yellow areas with brown outlines. Thin red-brown lines of roads cover it, densest in the south, and blue dots are scattered over them. Around Sleman lie pale grey neighbouring areas."}
+
+These five layers are **vector data**. A vector layer is a list of things, called **features**, and every feature
+has two parts: a shape, and a row in a table. There are three kinds of shape, and one layer holds one kind:
+
+| Shape | Made of | In this project |
+|---|---|---|
+| **Point** | one position | `facilities`: a school, a clinic, a hospital |
+| **Line** | positions joined in a row | `roads` |
+| **Polygon** | a line that closes around an area | `desa`, `kecamatan`, `kabkota` |
+
+### Look at one feature
+
+1. Click the layer `desa` in the **Layers** panel, so that it is highlighted. Many tools work on the highlighted
+   layer only.
+2. Choose **View > Identify Features** (Ctrl+Shift+I).
+3. Click on any desa on the map.
+
+A panel named **Identify Results** opens and shows the row of that desa: its name in `WADMKD`, its kecamatan in
+`WADMKC`, its code in `KDEPUM`, and more than twenty other fields. The field names are those of BIG; the chapters
+explain them when they need them.
+
+To see all rows at once, choose **Layer > Open Attribute Table** (F6). The title of the table tells you the number
+of features. Close the table again; Chapter 6 is about it.
+
+**Look before moving on.** The attribute table of `desa` has 86 features, that of `kecamatan` 17, and that of
+`kabkota` 10 (ledger L12). If one of them shows another number, the file in `data` is not the one of this chapter.
+
+## 4. Raster data
+
+Drag `sleman_dem.tif` from the **Browser** panel onto the map. QGIS puts a new layer just above the one that is
+highlighted in the **Layers** panel (ledger L22), so the heights now cover every layer below that place. Drag
+`sleman_dem` to the bottom of the list. To see it through the boundaries, remove the ticks of `kabkota`, `kecamatan`,
+`roads` and `facilities`.
+
+The picture below also draws `desa` as outlines without a fill. You will learn how in Chapter 9; for now it is enough
+to switch `desa` off and on.
+
+![The heights of Sleman as a grey picture, with the outlines of the desa. Heights: Copernicus DEM. Boundaries: BIG, June 2026.](images/02-raster.png){fig-alt="The QGIS window. The map shows a square grey picture: black in the south, lighter grey towards the north, and a large white round area in the upper right, the cone of Merapi. The outlines of the desa of Sleman lie over it, with the northern tip of Sleman reaching into the white area. The Layers panel shows the layer sleman_dem with a legend from 78.299469, black, to 634.173035, white."}
+
+This layer is **raster data**. A raster is a grid of equal cells, like the pixels of a photo, and every cell holds
+one number. Here the number is the height of the land surface above sea level, in metres. The file has 1,369
+columns and 1,297 rows (ledger L17), and one cell is about 31 metres wide on the ground (ledger L22).
+
+Zoom in with the mouse wheel until the picture breaks into squares. The hills in the south-east corner of Sleman
+are a good place: the land is steep there, so neighbouring cells differ clearly.
+
+![The same layer, zoomed in until single cells show.](images/02-cells.png){fig-alt="The QGIS window, zoomed far into the height layer. The map is made of clearly visible grey squares in slightly different shades, with a lighter band running from top to bottom and darker squares on the right. Two outlines of desa cross the picture. The Scale box shows about 1 to 3,600."}
+
+Each square is one cell. Ask for its number in the same way as for a feature:
+
+1. Click `sleman_dem` in the **Layers** panel.
+2. With **Identify Features** active, click on a cell.
+
+**Identify Results** shows one row, **Band 1**, with one number. If it reads 431.2, the land in that cell is 431.2
+metres above sea level. A raster has no table of names. It knows a number for every place, and nothing else.
+
+### What the grey means
+
+Look at the legend of `sleman_dem` in the **Layers** panel: black is about 78, white about 634. QGIS has stretched
+the greys between these two heights (ledger L22). But Merapi is far higher than 634 metres: inside Sleman the
+heights run from 40 to 2,906 metres (ledger L18). Every cell above 634 metres is drawn in the same white, and so the
+whole cone of Merapi looks like a flat white disc.
+
+Nothing is wrong with the data. The numbers in the cells are all there, as **Identify Features** shows when you
+click near the top. QGIS chooses these two limits when it loads a raster, to give a picture with good contrast in
+the middle heights. This is a first example of a rule that returns in every chapter: **a map is a picture of the
+data, not the data itself**. Chapter 14 comes back to the heights and draws the mountain properly.
+
+### Vector and raster side by side
+
+| | Vector | Raster |
+|---|---|---|
+| Made of | features: points, lines or polygons | a grid of equal cells |
+| Each one holds | a row with many fields | one number |
+| Good for | things with an edge and a name: a desa, a road, a school | things that are everywhere: height, rain, land cover |
+| When you zoom in | the edges stay sharp | you see the squares |
+| In this project | `desa`, `kecamatan`, `kabkota`, `roads`, `facilities` | `sleman_dem` |
+
+Put the ticks of all layers back before you go on.
+
+## 5. Save the project
+
+1. Choose **Project > Save As…** (Ctrl+Shift+S).
+2. Go to the folder `atlas-sleman`. Not into `data`: the project sits next to it.
+3. Type the name `atlas` and click **Save**.
+
+QGIS writes one file, `atlas.qgz`. Your folder now looks like this:
+
+```
+atlas-sleman/
+    atlas.qgz
+    data/
+        sleman_boundaries.gpkg
+        sleman_osm.gpkg
+        sleman_dem.tif
+```
+
+Look at the size of `atlas.qgz` in the file manager of your computer: about 12 KB, while the folder `data`
+holds about 20 MB (ledger L23). **The project file does not contain your data.** It is a list: which
+layers, from which files, in which order, with which colours, at which zoom. The data stays in the files in `data`.
+
+This is useful, because many projects can use the same data, and a change in the data shows up in all of them. It is
+also the cause of the mistake of the next section.
+
+## 6. The mistake: a project that cannot find its data
+
+Try what happens when the project file travels alone:
+
+1. Close QGIS.
+2. Copy `atlas.qgz`, and only this file, to your Desktop.
+3. Open the copy on the Desktop with a double-click.
+
+![The window Handle Unavailable Layers, shown when a project cannot find its data.](images/02-unavailable.png){fig-alt="A window with a table of four rows. The columns are Layer name, Type, Provider, Auth config and Datasource. The rows list desa, kabkota and kecamatan as vector layers with the data source ./data/sleman_boundaries.gpkg and a layer name, and sleman_dem as a raster layer with ./data/sleman_dem.tif. Buttons at the bottom: Keep Unavailable Layers, Remove Unavailable Layers, Browse, Auto-Find and Apply Changes."}
+
+Instead of the map, QGIS shows a window named **Handle Unavailable Layers**, with all six layers in it. Read the
+column **Datasource**: `./data/sleman_boundaries.gpkg|layername=desa`. The dot at the start means "the folder where
+this project file is". The project does not remember where on your computer the data was. It remembers the way from
+itself to the data: one step down, into `data`. On the Desktop there is no folder `data`, so the way leads nowhere.
+
+Click **Keep Unavailable Layers**. The map is empty, and every layer in the **Layers** panel carries a warning sign.
+Close QGIS without saving, and delete the copy on the Desktop.
+
+We measured the four cases, with QGIS 4.4 (ledger L23):
+
+| What moved | Paths saved as **Relative** (the default) | Paths saved as **Absolute** |
+|---|---|---|
+| The whole folder `atlas-sleman`, to another place or another computer | all 6 layers open | 0 of 6 open |
+| The project file alone, while the data stays where it was | 0 of 6 open | all 6 open, on the same computer only |
+
+A **relative** path is the way from the project to the data. An **absolute** path is the full address on your
+computer, such as `C:\Users\you\Documents\atlas-sleman\data\sleman_dem.tif`. With absolute paths the project file can
+move around on your own computer, but nobody else can open it, and it breaks as soon as you rename a folder or work
+from another drive.
+
+The setting is in **Project > Properties…**, on the **General** page, in the list **Save paths**. New projects use
+**Relative**. Leave it so.
+
+![Project > Properties, General page. Save paths decides whether the project remembers the way to its data or the full address.](images/02-project-properties.png){fig-alt="The upper part of the Project Properties window, General page. Under General Settings: the project file ending in atlas-sleman, atlas.qgz, an empty project home and project title, the selection colour yellow, and the list Save paths set to Relative."}
+
+The rule for the whole tutorial follows from the table:
+
+- **Keep the project file and its data in one folder**, the data in a folder below the project.
+- **Move, copy or send the folder as a whole**, never the project file alone. To send it, make one zip file of the
+  folder `atlas-sleman`.
+
+Test it now: rename the folder `atlas-sleman` to `atlas-sleman-test`, open `atlas.qgz` inside it, and see all six
+layers appear. Then close QGIS and give the folder its old name back.
+
+If you ever get **Handle Unavailable Layers** on a real project, do not click **Remove Unavailable Layers**: it
+throws away the layers with all their styling. Close QGIS without saving, put the project file back next to its
+data, and open it again.
+
+## 7. GeoPackage and shapefile
+
+The data of this tutorial comes in GeoPackage files, with names ending in `.gpkg`. GeoPackage is an open standard,
+and it is the format QGIS itself uses for vector data unless you choose another one (ledger L24). You will also meet
+the **shapefile**, an older format that Esri described in 1998 and that is still one of the most used (ledger L24).
+You will get shapefiles from others for years to come. See what the format does to the desa:
+
+1. Click `desa` in the **Layers** panel.
+2. Choose **Layer > Save As…**.
+3. As **Format**, choose **ESRI Shapefile**.
+4. At **File name**, click the button with three dots, go to `atlas-sleman/data`, type `desa_test`, and click
+   **Save**.
+5. Click **OK**.
+
+Look into the folder `data` with the file manager. We measured the result (ledger L25):
+
+- **One layer became five files**: `desa_test.shp`, `.shx`, `.dbf`, `.prj` and `.cpg`. They belong together. If
+  one is missing when you copy or send them, the layer is damaged or has lost its coordinate system.
+  `sleman_boundaries.gpkg` is one file with three layers.
+- **A field name was cut**: `SHAPE_Length` became `SHAPE_Leng`. A shapefile allows only ten characters for the name
+  of a field. With names such as `penduduk_laki_laki` and `penduduk_perempuan`, two fields can end up with the same
+  first ten letters.
+- **Text fields were cut** to 254 characters, the most a shapefile can hold. The desa have no text that long, so
+  nothing was lost this time.
+
+The documentation of GDAL, the library that reads and writes these files for QGIS, lists more limits of the format
+(ledger L24): a date field holds a day but no time, a layer holds only one kind of shape, and files above 2 GB are
+not recommended.
+
+So the rule of this tutorial is: **open a shapefile when someone gives you one, and save your own work as
+GeoPackage**. Remove the test again: click `desa_test` in the **Layers** panel with the right mouse button, choose
+**Remove Layer…**, and delete the five `desa_test` files from `data`.
+
+Save the project with **Project > Save** (Ctrl+S).
+
+## Checkpoint
+
+You are ready for Chapter 3 when all of these are true:
+
+1. The folder `atlas-sleman` holds `atlas.qgz` and the folder `data`, and `data` holds exactly three files.
+2. The **Layers** panel lists six layers: `facilities`, `roads`, `desa`, `kecamatan`, `kabkota` and `sleman_dem`.
+3. The feature counts are these (click a layer with the right mouse button and choose **Show Feature Count**):
+
+   | Layer | Features |
+   |---|---|
+   | `desa` | 86 |
+   | `kecamatan` | 17 |
+   | `kabkota` | 10 |
+   | `roads` | 36,130 (ledger L21) |
+   | `facilities` | 1,156 |
+
+4. **Project > Properties… > General** shows **Save paths: Relative**.
+5. You renamed the folder, opened the project inside it, and all six layers appeared.
+
+If a count differs, you have another version of the sample data: download the repository again. If step 5 fails,
+the project file is not inside `atlas-sleman`, or the data is not in the folder `data` below it. Open
+**Layer > Layer Properties…** of one layer and read **Source** on the **Information** page: it shows where QGIS
+looks for the file.
+
+## Troubleshooting
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| The window **Handle Unavailable Layers** appears when the project opens | The project file is no longer next to its `data` folder, or the folder `data` was renamed | Close QGIS without saving, put `atlas.qgz` back into `atlas-sleman` beside `data`, open it again |
+| The map is empty and the layers carry a warning sign | **Keep Unavailable Layers** was chosen in that window | The same fix. Do not save the project in this state |
+| `atlas-sleman` is not in the **Browser** panel | The folder was made after QGIS started | Click the **Refresh** button at the top of the **Browser** panel |
+| A new layer hides the others | It is at the top of the **Layers** panel | Drag it down in the list |
+| **Identify Features** shows nothing, or a feature of another layer | Another layer is highlighted in the **Layers** panel | Click the layer you want first, then click on the map |
+| The map is white after a zoom | You zoomed away from the data | Click a layer with the right mouse button and choose **Zoom to Layer(s)** |
+| A shapefile from someone else does not open, or QGIS does not know its coordinate system | A file of the set is missing: `.shp`, `.shx` and `.dbf` are required, and `.prj` holds the coordinate system (ledger L24) | Ask for all files of the shapefile, best as one zip file |
+
+## What comes next
+
+Your project has its first six layers, and it survives a move. In Chapter 3 you learn where these data come from,
+how to get them for another kabupaten, and what the licence of each source lets you do.

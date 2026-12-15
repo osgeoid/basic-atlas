@@ -1,0 +1,223 @@
+---
+title: "Bab 4: Sistem referensi koordinat"
+glance:
+  build: "proyek atlas yang dialihkan dari derajat ke meter, buffer 500 meter di sekitar Sleman, dan pemahaman mengapa percobaan pertama buffer itu menutupi seluruh Bumi"
+  needs: "proyek `atlas-sleman` dari Bab 2 dan 3"
+  time: "sekitar 40 menit"
+  level: "pemula"
+translated-from: 4027e8a9b962
+---
+
+# Bab 4: Sistem referensi koordinat
+
+Setiap layer atlas menyimpan bentuknya sebagai angka: dua angka untuk setiap sudut setiap desa. Bab ini membahas
+arti angka-angka tersebut. Sudut yang sama dapat ditulis sebagai derajat lintang dan bujur, atau sebagai meter ke
+timur dan ke utara dari suatu titik yang dipilih. QGIS dapat menggambar keduanya berdampingan, dan justru karena
+itulah perbedaannya mudah terlewat, sampai sebuah alat bekerja dengan satuan yang salah.
+
+Aturan yang mengubah dua angka menjadi sebuah tempat di Bumi disebut **sistem referensi koordinat**, atau **CRS**.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- membaca posisi dalam derajat, dan mengubah derajat dan menit menjadi derajat desimal;
+- menyebutkan berapa panjang satu derajat di Sleman;
+- menjelaskan mengapa setiap peta datar mendistorsi Bumi, dan proyeksi mana yang menjaga luas tetap benar;
+- membedakan CRS geografis (derajat) dari CRS terproyeksi (meter), dan menyebut masing-masing dengan kode EPSG-nya;
+- mengubah CRS proyek, dan menjelaskan mengapa layer dalam sistem lain tetap tampak pas;
+- mengenali alat yang bekerja dalam derajat, dan memproyeksikan ulang layer sebelum mengukur dengannya.
+
+**Sebelum menjalankan** bab ini, buka proyek `atlas.qgz` dari Bab 2.
+
+## 1. Sebuah tempat dalam dua angka
+
+Gerakkan mouse di atas Sleman dan perhatikan kotak **Coordinate** di bilah status (Bab 1). Dengan proyek dalam
+EPSG:4326, kotak itu menampilkan dua angka seperti `-7.7605°, 110.378°`.
+
+![Sleman dengan proyek dalam EPSG:4326. Bilah status menampilkan posisi di bawah mouse dalam derajat, lintang lebih dulu.](images/04-sleman-degrees.png){fig-alt="Jendela QGIS dengan desa-desa Sleman sebagai area kuning bergaris tepi cokelat. Di bilah status, kotak Coordinate menampilkan -7.7605°, 110.378° dan tombol CRS di sebelah kanan menampilkan EPSG:4326."}
+
+- Angka pertama adalah **lintang**: seberapa jauh ke selatan atau utara dari khatulistiwa, dari 0° di khatulistiwa sampai 90°
+  di kutub. Selatan bernilai negatif: Sleman terletak sekitar 7,7° di selatan.
+- Angka kedua adalah **bujur**: seberapa jauh ke timur atau barat dari meridian Greenwich, dari 0° sampai 180°.
+  Timur bernilai positif: Sleman terletak sekitar 110,4° di timur.
+
+QGIS menulis lintang lebih dulu dalam sistem ini (ledger L36). Banyak program dan file lain menulis bujur lebih
+dulu. Saat Anda menyalin koordinat dari suatu tempat, periksa urutannya: sebagai bujur dan lintang, Sleman adalah
+`110.378, -7.7605`; jika dibaca terbalik, `-7.7605, 110.378` bukanlah tempat mana pun, karena tidak ada lintang yang
+lebih besar dari 90°.
+
+Buku dan peta lama menulis derajat dengan **menit** dan **detik**: satu derajat terdiri dari 60 menit, satu menit
+60 detik. Buku *Statistik Daerah Kabupaten Sleman 2026* dari BPS menempatkan Sleman antara 7°34' dan 7°47' lintang
+selatan (ledger L32). Untuk mengubahnya menjadi derajat desimal, bagi menitnya dengan 60:
+
+- 7°34' LS = 7 + 34/60 = 7,5667° LS
+- 7°47' LS = 7 + 47/60 = 7,7833° LS
+
+Sekarang bandingkan dengan datanya. Sudut paling utara dari batas wilayah BIG berada di 7°32'28" LS, yang paling
+selatan di 7°50'12" LS (ledger L33): Sleman menjangkau sekitar 2 menit lebih jauh ke utara dan 3 menit lebih jauh ke
+selatan daripada yang disebut buku itu. Teks singkat adalah gambaran kasar; file batas wilayah adalah hasil
+pengukurannya.
+
+## 2. Berapa panjang satu derajat?
+
+Di Sleman, satu derajat lintang sama dengan 110,6 km dan satu derajat bujur 110,3 km di permukaan tanah (ledger L34).
+Sleman sendiri berukuran 32,7 km dari utara ke selatan, kurang dari sepertiga derajat.
+
+Kedua angka itu hampir sama di sini, karena Sleman dekat dengan khatulistiwa. Garis-garis bujur bertemu di kutub,
+sehingga satu derajat bujur makin pendek makin jauh Anda dari khatulistiwa, sampai nol di kutub. Derajat adalah sudut,
+bukan panjang: derajat cocok untuk menyatakan *di mana* sesuatu berada, dan buruk untuk menyatakan *seberapa besar*
+sesuatu itu.
+
+## 3. Satu Bumi, banyak peta datar
+
+Bumi itu bulat, sedangkan layar atau selembar kertas itu datar. Mengubah yang satu menjadi yang lain disebut
+**proyeksi**, dan setiap proyeksi meregangkan sesuatu. Berikut World Map dari Bab 1 dalam tiga proyeksi, dengan
+Greenland dan Indonesia diberi warna:
+
+::: {layout-ncol=1}
+![EPSG:4326: derajat digambar seolah-olah berupa persegi yang sama besar.](images/04-world-4326.png){fig-alt="Peta dunia tempat garis lintang dan bujur membentuk persegi yang sama besar, sehingga benua-benua tampak teregang dari timur ke barat ke arah atas dan bawah. Greenland berwarna oranye, Indonesia biru."}
+
+![EPSG:3857, Web Mercator, proyeksi tile peta web seperti tile OpenStreetMap. Greenland digambar 16 kali lebih besar dari aslinya.](images/04-world-3857.png){fig-alt="Peta dunia dalam proyeksi Mercator. Greenland yang berwarna oranye sangat besar, kira-kira sebesar tampilan Afrika, sedangkan Indonesia yang berwarna biru di dekat khatulistiwa panjang dan sempit."}
+
+![EPSG:8857, Equal Earth. Setiap negara menempati luas yang sebenarnya.](images/04-world-8857.png){fig-alt="Peta dunia dengan sisi melengkung, tempat Greenland yang berwarna oranye jelas lebih kecil daripada Indonesia yang berwarna biru."}
+:::
+
+Kami mengukur luasnya (ledger L35):
+
+| | Di Bumi | Digambar dalam Web Mercator | Digambar dalam Equal Earth |
+|---|---|---|---|
+| Greenland | 2.153.293 km² | 35.171.895 km² | 2.153.364 km² |
+| Indonesia | 1.878.085 km² | 1.899.800 km² | 1.877.527 km² |
+
+Pada peta Web Mercator, Greenland tampak jauh lebih besar daripada Indonesia; padahal Indonesia tidak jauh lebih
+kecil. Web Mercator adalah sistem yang dipakai QGIS untuk menampilkan tile OpenStreetMap di Bab 10 (ledger L36).
+Proyeksi ini meregangkan segala sesuatu yang jauh dari khatulistiwa; di dekat khatulistiwa, tempat Indonesia berada, proyeksi
+ini menggambar Indonesia hanya 1,2% terlalu besar, sehingga tampak tidak berbahaya jika Anda hanya melihat Indonesia.
+
+Tidak ada peta datar tanpa distorsi. Anda memilih jenis distorsi yang dapat Anda terima, misalnya luas yang benar
+atau bentuk yang benar. Untuk sebuah kabupaten pilihannya mudah, seperti yang ditunjukkan bagian berikutnya.
+
+## 4. Sistem geografis dan terproyeksi
+
+Setiap CRS memiliki nomor dalam sebuah register publik, yaitu **kode EPSG** ([epsg.org](https://epsg.org)). Dua kode
+sudah cukup untuk bab ini:
+
+| | EPSG:4326 | EPSG:32749 |
+|---|---|---|
+| Nama | WGS 84 | WGS 84 / UTM zone 49S |
+| Jenis | **geografis**: posisi di Bumi yang bulat | **terproyeksi**: posisi di peta datar |
+| Satuan | derajat | meter |
+| Cakupan | seluruh Bumi | 108° sampai 114° BT, di selatan khatulistiwa (ledger L38) |
+| Sudut sebuah desa | 110,3075, -7,7897 | 423642, 9138887,5 (ledger L37) |
+
+**UTM** (Universal Transverse Mercator) membagi Bumi menjadi 60 zona sempit, masing-masing selebar 6° bujur, dan
+memproyeksikan setiap zona secara terpisah. Di dalam satu zona yang sempit, regangannya kecil: luas Sleman dalam UTM
+berbeda dari luasnya di Bumi sebesar 0,07% (ledger L14). Sleman terletak di zona 49, yang membentang dari 108°
+sampai 114° BT; huruf S berarti bagian di selatan khatulistiwa (ledger L38).
+
+Angka-angka dalam zona UTM adalah meter dari dua garis:
+
+- **Easting**: garis tengah zona, 111° BT, memiliki easting 500.000. Sudut di atas memiliki easting 423.642,
+  jadi letaknya sekitar 76 km di sebelah barat garis itu.
+- **Northing**: di zona-zona selatan, khatulistiwa memiliki northing 10.000.000. Sudut di atas bernilai 9.138.887, jadi
+  terletak sekitar 861 km di selatan khatulistiwa.
+
+### Alihkan proyek ke meter
+
+1. Klik tombol CRS di ujung kanan bilah status, yang menampilkan `EPSG:4326`. Jendela **Project Properties** terbuka
+   pada halaman **CRS**.
+2. Di kotak **Filter**, ketik `32749`.
+3. Di daftar **Predefined Coordinate Reference Systems**, klik **WGS 84 / UTM zone 49S**. Peta kecil di bawahnya
+   menampilkan zona itu sebagai jalur sempit dari khatulistiwa ke selatan.
+4. Klik **OK**.
+
+![Project Properties > CRS dengan WGS 84 / UTM zone 49S terpilih: satuan meter, zonanya berupa jalur sempit di peta kecil.](images/04-project-crs.png){fig-alt="Halaman CRS dari jendela Project Properties. Di daftar sistem yang telah ditentukan, WGS 84 / UTM zone 49S dengan authority ID EPSG:32749 terpilih. Di bawahnya, propertinya menyebut Units: meters, dan sebuah peta dunia kecil menampilkan jalur vertikal merah yang sempit membentang ke selatan dari khatulistiwa melalui Australia bagian barat, dengan tanda silang di lokasi Sleman."}
+
+Gerakkan mouse di atas Sleman lagi. Kotak **Coordinate** sekarang menampilkan dua bilangan bulat besar seperti
+`431800, 9141800`: easting lebih dulu, lalu northing, dalam meter (ledger L36). Tombol CRS menampilkan `EPSG:32749`.
+
+![Proyek yang sama dalam EPSG:32749. Petanya tampak hampir sama; bilah status sekarang menghitung meter.](images/04-sleman-metres.png){fig-alt="Jendela QGIS dengan desa-desa Sleman, tampak hampir sama seperti sebelumnya. Kotak Coordinate di bilah status menampilkan 431800, 9141800 dan tombol CRS menampilkan EPSG:32749."}
+
+Petanya hampir tidak berubah. Di dekat khatulistiwa kedua sistem menggambar Sleman hampir sama, sehingga Anda tidak dapat
+membedakannya hanya dengan melihat.
+
+## 5. Layer mempertahankan sistemnya sendiri
+
+Anda mengubah CRS **proyek**: sistem yang dipakai QGIS untuk menggambar peta. Anda tidak mengubah layernya. Buka
+halaman **Information** dari `desa` (Bab 3): CRS-nya masih EPSG:4326. Sudut-sudutnya masih tersimpan dalam derajat.
+
+QGIS mengonversi setiap layer ke sistem proyek setiap kali menggambar peta. Ini disebut **on-the-fly reprojection**
+(proyeksi ulang seketika), dan karena itulah layer dari sumber berbeda, dalam sistem berbeda, tampak pas di satu peta
+tanpa kerja apa pun dari Anda.
+
+Hal ini juga menyembunyikan jebakan. Gambarnya dalam meter, tetapi setiap layer tetap menyimpan angkanya sendiri, dan
+banyak alat bekerja dengan angka-angka itu, bukan dengan gambarnya.
+
+## 6. Kesalahan: buffer 500 derajat
+
+**Buffer** adalah area di sekitar suatu bentuk, pada jarak tertentu. Untuk atlas, cobalah membuat pita 500 meter di
+sekitar desa:
+
+1. Pilih **Vector > Geoprocessing Tools > Buffer…**.
+2. Sebagai **Input layer**, pilih `desa`. Daftarnya menyebut `desa [EPSG:4326]`.
+3. Perhatikan **Distance**: kotaknya menawarkan `10.000000`, dan di sebelahnya tertera satuan **degrees**, dengan
+   tanda peringatan kuning.
+
+![Alat Buffer pada layer dalam derajat: satuan Distance adalah derajat, dan ada tanda peringatan di sebelahnya.](images/04-buffer.png){fig-alt="Jendela Buffer dari Processing. Input layer: desa [EPSG:4326]. Distance: 10.000000, diikuti kata degrees dan segitiga kuning bertanda seru. Di bawahnya: Segments 5, End cap style Round, Join style Round, Miter limit 2, dan Dissolve result yang tidak dicentang. Di sebelah kanan ada teks bantuan tentang algoritmenya."}
+
+Arahkan mouse ke tanda peringatan itu. Bunyinya: *Distance is in geographic degrees. Consider reprojecting to a
+projected local coordinate system for accurate results* (ledger L37).
+
+Alat itu mengambil satuan **layer**, bukan satuan peta. Ketik `500`, centang **Dissolve result**, dan klik **Run**.
+Perkecil tampilan (klik kanan layer baru `Buffered`, **Zoom to Layer(s)**): buffer itu menjangkau dari 390° barat
+sampai 611° timur (ledger L37). Buffer itu menutupi seluruh Bumi, beberapa kali lipat. Pada proyek dalam meter,
+inilah kesalahannya: peta menyebut meter, layer menyebut derajat, dan alat itu menuruti layer.
+
+Hapus layer `Buffered` dan tutup jendela Buffer. Sekarang lakukan dengan benar:
+
+1. Pilih **Vector > Data Management Tools > Reproject Layer…**.
+2. **Input layer**: `desa`. **Target CRS**: klik tombol bola dunia, ketik `32749` di filter, lalu pilih **WGS 84
+   / UTM zone 49S**. Klik **OK**.
+3. Klik **Run**, lalu **Close**. Layer baru `Reprojected` muncul. Ganti namanya menjadi `desa_utm` (klik kanan,
+   **Rename Layer**).
+4. Buka lagi **Vector > Geoprocessing Tools > Buffer…**, dengan `desa_utm` sebagai input. Satuan di sebelah
+   **Distance** sekarang **meters**, tanpa peringatan.
+5. Ketik `500`, centang **Dissolve result**, dan klik **Run**.
+
+Pita di sekitar Sleman sekarang selebar 500 meter. Bersama Sleman, pita itu mencakup 648,1 km², dibandingkan
+573,4 km² untuk Sleman saja (ledger L37).
+
+Layer `Reprojected` dan `Buffered` bersifat **sementara**: keduanya hanya ada di memori, dan hilang saat Anda
+menutup proyek. Bab 13 menyimpan hasil seperti ini ke dalam GeoPackage. Untuk sekarang, hapus keduanya, dan biarkan
+proyek tetap dalam EPSG:32749. Simpan proyek (Ctrl+S).
+
+**Lihat dulu sebelum lanjut.** Sebelum memakai alat apa pun yang meminta jarak atau luas, baca satuan di sebelah
+kotaknya. Jika tertulis degrees, proyeksikan ulang layernya terlebih dahulu.
+
+## Checkpoint
+
+Anda siap untuk Bab 5 jika semua hal berikut benar:
+
+1. Anda dapat mengubah 7°47' LS menjadi derajat desimal: 7,7833° LS.
+2. Bilah status menampilkan `EPSG:32749`, dan kotak **Coordinate** menampilkan meter saat mouse berada di atas Sleman.
+3. Halaman **Information** dari `desa` masih menampilkan EPSG:4326, dan Anda dapat menjelaskan mengapa layer itu
+   tetap tampak pas.
+4. Anda dapat menjelaskan mengapa Greenland tampak lebih besar daripada Indonesia di sebagian besar peta web.
+5. Buffer 500 meter Anda di sekitar `desa_utm` mencakup sekitar 648 km², dan Anda tahu mengapa percobaan pertama
+   menutupi seluruh Bumi.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Kotak Coordinate menampilkan angka seperti `431800, 9141800` padahal Anda mengharapkan derajat | Proyek berada dalam CRS terproyeksi | Itu benar setelah bagian 4; klik tombol CRS untuk melihat sistemnya |
+| Buffer, atau jarak, sangat besar | Layer dalam derajat, dan alat memakai satuan layer | Proyeksikan ulang layer ke EPSG:32749 terlebih dahulu (bagian 6) |
+| Buffer terlalu tipis untuk terlihat | Jarak yang dimaksudkan untuk derajat, seperti 0,005, diketik pada layer dalam meter | Baca satuan di sebelah Distance sebelum menjalankan |
+| Filter tidak menemukan apa pun untuk `32749` | Ada spasi atau huruf di kotak | Ketik angkanya saja |
+| Titik-titik dari CSV jatuh di laut | Lintang dan bujur tertukar | Periksa kolom mana yang berisi apa; Bab 7 menunjukkan cara memilihnya |
+| Layer baru `Reprojected` hilang setelah proyek dibuka kembali | Layer sementara tidak disimpan | Simpan sebagai GeoPackage, seperti yang ditunjukkan Bab 13 |
+
+## Selanjutnya
+
+WGS 84 adalah sistem dunia. Indonesia memiliki sistemnya sendiri, dan data lama datang dalam sistem lain lagi.
+Bab 5 menunjukkan sistem apa saja yang Anda temui dalam data Indonesia, dan apa yang salah pada luas dan zona UTM
+jika Anda memilih sistem yang keliru.

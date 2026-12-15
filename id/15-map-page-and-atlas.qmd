@@ -1,0 +1,209 @@
+---
+title: "Bab 15: Halaman peta dan atlas Sleman"
+glance:
+  build: "satu halaman peta yang selesai, diulang oleh atlas untuk ke-17 kecamatan di Sleman pada satu skala, diekspor sebagai PDF, serta satu paket data untuk orang lain"
+  needs: "proyek `atlas-sleman` dengan peta kepadatan `desa` (Bab 9), serta `kecamatan` dan `roads` yang sudah diberi gaya di Bab 10"
+  time: "sekitar 60 menit"
+  level: "pemula"
+translated-from: 5eb30ac1622a
+---
+
+# Bab 15: Halaman peta dan atlas Sleman
+
+Setiap bab sejauh ini menggambar di jendela peta, dan jendela peta bukanlah peta. Peta yang dibaca orang lain memiliki
+judul, legenda, skala, panah utara, dan keterangan sumber datanya, pada halaman berukuran tertentu. Bab ini membuat
+halaman itu sekali, lalu membiarkan **atlas** QGIS menggambarnya lagi untuk setiap kecamatan di Sleman: 17 halaman
+dari satu desain.
+
+**Tujuan pembelajaran.** Setelah menyelesaikan bab ini, Anda akan dapat:
+
+- menyusun halaman peta dengan judul, legenda, skala batang, panah utara, dan keterangan sumber;
+- mengubah halaman itu menjadi atlas yang digerakkan oleh sebuah layer;
+- menggunakan ekspresi yang berubah dari halaman ke halaman;
+- mempertahankan satu skala di setiap halaman atlas;
+- mengekspor atlas, dan mengemas data untuk orang lain.
+
+**Sebelum menjalankan** bab ini, buka proyek `atlas.qgz`. `desa` menampilkan jiwa per km² (Bab 9); `kecamatan` diberi
+garis batas dan label, dan `roads` digambar dengan aturan (Bab 10). Atur CRS proyek ke EPSG:9489,
+SRGI2013 / UTM zone 49S (**Project > Properties > CRS**, Bab 5): halaman akan mengukur dalam meter.
+
+## 1. Halaman baru
+
+1. **Project > New Print Layout…**. Beri nama `Atlas of Sleman` lalu klik **OK**.
+
+Jendela kedua terbuka, yaitu perancang layout (layout designer). Halamannya A4 mendatar (landscape), 297 x 210 mm
+(ledger L84). Semua yang diletakkan di atasnya adalah sebuah **item**; panel **Items** mendaftarnya, dan **Item
+Properties** menampilkan pengaturan item yang sedang dipilih.
+
+2. **Add Item > Add Map**, lalu seret sebuah bingkai di halaman. Di **Item Properties**, buka **Position and Size** dan
+   ketik X 10, Y 20, Width 190, Height 180 (mm).
+
+Bingkai peta menampilkan jendela peta apa adanya: layer yang sama, gaya yang sama.
+
+## 2. Judul, legenda, skala, arah utara, dan keterangan sumber
+
+1. **Add Item > Add Label**, seret sebuah kotak di atas peta. Untuk sementara ketik `Atlas of Sleman`; bagian 3
+   membuatnya berubah.
+2. **Add Item > Add Legend**, seret ke sebelah kanan peta. Di **Item Properties**, **Title**: `Atlas of Sleman`. Di
+   bawah **Legend Items**, atur daftarnya ke **Manual**; pilih `population_2025`, sebuah tabel tanpa peta, lalu klik
+   tanda minus merah; klik dua kali `desa` dan ganti namanya menjadi `People per km² (2025)`. Centang **Only show items
+   inside linked maps** jika Anda ingin legenda menghilangkan apa yang tidak ditampilkan suatu halaman.
+3. **Add Item > Add Scale Bar**, seret ke bawah legenda. **Scalebar units**: **Kilometers**; **Label for units**:
+   `km`. Di bawah **Segments**: kiri 0, kanan 2, **Fixed width** 1 satuan.
+4. **Add Item > Add North Arrow**, letakkan di samping skala batang.
+5. **Add Item > Add Label** sekali lagi, berukuran kecil, di bawah skala batang, berisi keterangan setiap sumber pada
+   halaman:
+
+   > Boundaries: BIG, June 2026. Population 2025: Geoportal DIY.
+   > Roads: © OpenStreetMap contributors, ODbL. Projection: SRGI2013 / UTM zone 49S (EPSG:9489).
+
+   Teks di atas sama dengan halaman berbahasa Inggris pada gambar; di halaman Anda sendiri, Anda boleh menuliskannya
+   dalam bahasa Indonesia: Batas wilayah: BIG, Juni 2026. Penduduk 2025: Geoportal DIY. Jalan: © kontributor
+   OpenStreetMap, ODbL. Proyeksi: SRGI2013 / UTM zone 49S (EPSG:9489).
+
+![Skala batang di Item Properties: kilometer, dua segmen 1 km.](images/15-scalebar-props.png){fig-alt="Item Properties dari skala batang. Main Properties: Map 1, Style Single Box. Units: Scalebar units Kilometers, Label unit multiplier 1, Label for units km, Number format Customize, Method Average Top, Middle and Bottom Scales. Segments: kiri 0, kanan 2, Fixed width 1.000000 units terpilih, Fit segment width tidak terpilih, Height 3.00 mm."}
+
+Keterangan sumber bukanlah hiasan. BIG, geoportal DIY, dan OpenStreetMap masing-masing meminta untuk disebutkan (Bab 3,
+ledger L29); halaman tanpa keterangan itu melanggar ketentuan yang berlaku saat Anda memperoleh datanya.
+
+**Lihat dulu sebelum lanjut.** Skala batang yang baru mengukur dalam meter, bahkan ketika petanya dalam derajat
+(ledger L84). Jika proyek masih dalam EPSG:4326, satuan pertama yang ditawarkan di **Scalebar units** adalah **Map
+Units (degrees)** (ledger L84). Pilih itu, dan skala batang akan menghitung derajat: satu satuan kira-kira 110 km pada
+lintang Sleman (ledger L34), skala yang tidak dapat digunakan oleh pembaca mana pun.
+
+## 3. Atlas
+
+Atlas mengulang halaman sekali untuk setiap fitur dari sebuah layer, yaitu **coverage layer** (layer cakupan).
+
+1. **Atlas > Atlas Settings**. Centang **Generate an atlas**.
+2. **Coverage layer**: `kecamatan`. **Page name**: `WADMKC`.
+3. **Output filename expression**: `'atlas_' || "WADMKC"`. Bawaannya, `'output_'||@atlas_featurenumber`, akan
+   menamai file menurut nomor (ledger L86).
+
+![Panel Atlas: satu halaman untuk setiap kecamatan, dinamai menurut WADMKC.](images/15-atlas-panel.png){fig-alt="Panel Atlas pada perancang layout. Generate an atlas dicentang. Configuration: Coverage layer kecamatan; Only render current feature on coverage layer dan Hidden coverage layer tidak dicentang; Page name WADMKC; Filter with dan Sort by tidak dicentang. Output: Output filename expression 'atlas_' || \"WADMKC\"; Single file export when possible dicentang; Image export format png."}
+
+4. Pilih peta. Di **Item Properties**, centang **Controlled by Atlas**. Untuk sementara biarkan **Margin around
+   feature** pada 10%.
+5. Pilih label judul dan ganti teksnya dengan sebuah ekspresi: `[% 'Kecamatan ' || @atlas_pagename %]`. Teks di
+   antara `[%` dan `%]` dihitung untuk setiap halaman.
+6. Tambahkan satu label lagi untuk nomor halaman: `[% @atlas_featurenumber || ' / ' || @atlas_totalfeatures %]`.
+7. **Atlas > Preview Atlas**. Halaman kini menampilkan kecamatan pertama, dan tombol panah di toolbar menelusurinya
+   satu per satu.
+
+![Item Properties peta: Controlled by Atlas, dengan margin di sekeliling fitur.](images/15-map-props.png){fig-alt="Item Properties dari Map 1. Main Properties: Scale, Map rotation 0, CRS Use Project CRS, Draw map canvas items dicentang. Di bawahnya, bagian Controlled by Atlas dicentang dan terbuka, dengan pilihan Margin around feature, Predefined scale (best fit) dan Fixed scale."}
+
+Satu sentuhan lagi membuat halaman menyatakan kecamatan mana yang dibahasnya. Kembali ke jendela utama, buka
+**Symbology** dari `kecamatan`, pilih **Rule-based**, dan buat dua aturan: `This kecamatan`, filter
+`@atlas_featureid = $id`, garis batas hitam 1,2 mm; `Other kecamatan`, filter
+`@atlas_featureid <> $id OR @atlas_featureid IS NULL`, garis batas abu-abu tipis seperti sebelumnya.
+`@atlas_featureid` adalah fitur dari halaman yang sedang aktif; di jendela peta, di luar atlas, nilainya kosong, dan
+paruh kedua filter kedua mengakomodasi hal itu.
+
+![Halaman yang sudah jadi di perancang layout, menampilkan pratinjau kecamatan pertama, Gamping.](images/15-designer.png){fig-alt="Perancang layout QGIS. Di halaman A4: judul Kecamatan Gamping; peta desa menurut kepadatan dengan Gamping bergaris batas hitam tebal dan kecamatan tetangga diberi label; di kanan, legenda Atlas of Sleman dengan kecamatan, roads dan People per km² (2025) dalam lima kelas, skala batang 0, 1, 2 km, panah utara, keterangan sumber dalam huruf kecil, dan nomor halaman 1 / 17. Toolbar menampilkan 1: Gamping; panel Items mendaftar label-label, gambar, skala batang, legenda, dan Map 1."}
+
+## 4. Kesalahan: skala yang berbeda di setiap halaman
+
+Telusuri halaman-halamannya dan perhatikan skala batang. Dengan **Margin around feature**, QGIS memperbesar setiap
+halaman agar pas dengan kecamatannya: Minggir, bingkai terkecil, pada 1:42.209, dan Pakem, yang memanjang dari Merapi
+sampai dataran, pada 1:108.692. Halaman-halaman lainnya berada di antaranya (ledger L85).
+
+::: {layout-ncol=2}
+![Minggir dengan margin di sekeliling fitur: 1:42.209.](images/15-auto-minggir.png){fig-alt="Halaman atlas Kecamatan Minggir. Kecamatan itu memenuhi bingkai peta, bergaris batas hitam tebal, dengan sebagian Tempel, Seyegan, Godean dan Moyudan di sekelilingnya. Skala batang berbunyi 0, 1, 2 km dan panjang."}
+
+![Pakem dengan margin di sekeliling fitur: 1:108.692.](images/15-auto-pakem.png){fig-alt="Halaman atlas Kecamatan Pakem. Sebuah kecamatan yang panjang dan sempit dari puncak Merapi turun sampai Ngaglik, bergaris batas hitam tebal, di antara Turi dan Cangkringan. Skala batang berbunyi 0, 1, 2 km dan pendek."}
+:::
+
+Jika diletakkan berdampingan, kedua kecamatan itu tampak kurang lebih sama besar. Padahal tidak: bingkai Pakem 2,6 kali
+lebih lebar di lapangan. Pembaca yang membalik halaman membandingkan bentuk, bukan skala batang, dan setiap
+perbandingannya keliru.
+
+Solusinya adalah satu skala untuk semua halaman.
+
+1. Pilih peta. Di bawah **Controlled by Atlas**, pilih **Fixed scale**.
+2. Di **Main Properties**, **Scale**: `110000`.
+
+1:110.000 adalah skala bulat terkecil yang membuat bingkai terbesar, Pakem dengan sisa ruang 10%, muat di dalam peta
+berukuran 190 x 180 mm (ledger L85). Kini setiap halaman menampilkan kecamatannya pada 1:110.000, di tengah, dan skala
+batangnya sama panjang di semua halaman.
+
+![Minggir pada skala tetap 1:110.000: kecil, tetapi dapat dibandingkan dengan setiap halaman lain.](images/15-fixed-minggir.png){fig-alt="Halaman atlas Kecamatan Minggir pada 1:110.000. Minggir, bergaris batas hitam tebal, tampak kecil di bagian barat bingkai; sebagian besar Sleman bagian barat terlihat di sekelilingnya, dari Tempel dan Sleman sampai Gamping. Skala batang berbunyi 0, 1, 2 km dan pendek, sama seperti pada halaman Pakem."}
+
+Kecamatan kecil tampak kecil, karena memang kecil. **Predefined scale (best fit)** adalah jalan tengah: untuk setiap
+halaman, opsi ini memilih yang terbaik dari daftar **Project Predefined Scales** di **Project > Properties > View
+Settings**; halaman-halaman masih berbeda, tetapi hanya dalam langkah-langkah bulat.
+
+## 5. Ekspor
+
+1. **Atlas > Export Atlas as PDF…**. Beri nama `atlas_sleman.pdf` di folder proyek.
+2. Dengan **Single file export when possible** dicentang di panel Atlas, semua halaman masuk ke dalam satu file.
+
+PDF itu berisi 17 halaman, satu untuk setiap kecamatan, sekitar 17 MB (ledger L86). **Atlas > Export Atlas as
+Images…** sebaliknya menulis 17 file PNG, yang dinamai menurut ekspresi nama file: `atlas_Berbah.png`,
+`atlas_Cangkringan.png`, dan seterusnya (ledger L86).
+
+Simpan juga proyeknya: layout tersimpan di dalam `atlas.qgz`, dan **Project > Layout Manager…** membukanya lagi nanti.
+
+## 6. Paket untuk orang lain
+
+Proyek ini menunjuk ke file-file di `data` dengan path relatif (Bab 2, ledger L23), jadi cara paling sederhana
+untuk meneruskannya adalah dengan membuat zip seluruh folder `atlas-sleman`. Ketika seseorang membutuhkan data dan
+gayanya tetapi tidak membutuhkan proyeknya:
+
+1. Buka **Package layers** (Processing Toolbox, grup *Database*).
+2. **Input layers**: centang `desa`, `kecamatan` dan `roads`.
+3. **Destination GeoPackage**: `atlas_package.gpkg`. Biarkan **Save layer styles into GeoPackage** tetap dicentang.
+
+![Package layers: tiga layer beserta gayanya ke dalam satu GeoPackage.](images/15-package.png){fig-alt="Dialog Package layers. Input layers: 3 inputs selected. Destination GeoPackage. Kotak centang: Overwrite existing GeoPackage dicentang, Save layer styles into GeoPackage dicentang, Save layer metadata into GeoPackage dicentang, Save only selected features tidak dicentang, Export related layers following relations defined in the project tidak dicentang."}
+
+Paket itu menyimpan apa yang Anda lihat. `desa` memuat 30 field, di antaranya `pop_jml` dari join di Bab 7 dan
+`kepadatan` dari field virtual di Bab 9, kini sebagai field biasa; gayanya tersimpan di dalam GeoPackage (ledger L87).
+Field-field itu tidak lagi diperbarui: ubah CSV-nya dan paket itu tidak ikut berubah. Alat ini hanya menerima layer
+vektor; kirimkan raster sebagai file terpisah di sampingnya.
+
+## 7. Sebelum Anda membagikan atlas
+
+Setiap bab memperlihatkan sebuah kesalahan. Periksa atlas Anda terhadap kesalahan-kesalahan yang dapat muncul di
+halamannya:
+
+| Bab | Periksa |
+|---|---|
+| 2 | Proyek dapat dibuka dari folder lain: path relatif |
+| 3 | Setiap sumber pada halaman memiliki keterangan sumber dan tanggalnya |
+| 4, 5 | Luas, jarak, dan skala batang dalam meter, bukan derajat |
+| 7 | Setiap desa memiliki data penduduknya: tidak ada join yang kosong karena angka nol yang hilang |
+| 8 | Total dan rata-rata memberi bobot pada setiap desa menurut jumlah penduduknya, bukan satu desa satu suara |
+| 9 | Peta menampilkan rasio, jiwa per km², bukan jumlah |
+| 10 | Label tidak menutupi data; peta dasar, jika ada, disebutkan sumbernya |
+| 13 | Tidak ada rumah sakit yang terhitung dua kali, tidak ada orang yang terhitung lima kali |
+| 14 | Kelas tidak pernah di-resampling dengan Bilinear |
+| 15 | Satu skala di setiap halaman |
+
+## Checkpoint
+
+Anda telah menyelesaikan tutorial ini jika semua hal berikut terpenuhi:
+
+1. `atlas_sleman.pdf` berisi 17 halaman, masing-masing berjudul nama kecamatannya.
+2. Setiap halaman berskala 1:110.000, dan skala batangnya dalam kilometer.
+3. Setiap halaman memuat keterangan sumber dari BIG, geoportal DIY, dan OpenStreetMap.
+4. `atlas_package.gpkg` dapat dibuka di proyek baru dengan gaya dari proyek ini.
+
+## Pemecahan masalah
+
+| Gejala | Penyebab | Solusi |
+|---|---|---|
+| Judul menampilkan `[% 'Kecamatan ' ...` sebagai teks | Ekspresi diketik tanpa tanda kurungnya, atau atlas tidak aktif | Periksa `[%` dan `%]`; centang **Generate an atlas** |
+| Setiap halaman menampilkan tempat yang sama | Peta tidak **Controlled by Atlas** | Centang opsi itu di **Item Properties** peta |
+| Legenda mendaftar sebuah tabel tanpa simbol | Item legenda disinkronkan dengan semua layer | Atur **Legend Items** ke **Manual** dan hapus tabel itu |
+| Skala batang menunjukkan derajat | Peta dalam EPSG:4326 dan skala batang dalam satuan peta | Atur proyek ke EPSG:9489, atau skala batang ke **Kilometers** |
+| Satu garis batas tidak pernah tebal | Aturan menggunakan `@atlas_featureid` tetapi pratinjau tidak aktif | **Atlas > Preview Atlas** |
+| Ekspor menghasilkan 17 file PDF | **Single file export when possible** tidak dicentang | Centang opsi itu di panel Atlas |
+
+## Selanjutnya
+
+Inilah akhir dari *Dasar QGIS*. Anda memulai dengan jendela QGIS yang kosong dan mengakhirinya dengan sebuah atlas:
+batas wilayah dari badan pemetaan nasional, data penduduk dari data kependudukan (Dukcapil), jalan dan rumah sakit dari
+OpenStreetMap, peta tahun 1944 yang ditempatkan di atas peta masa kini, dan medan dari model ketinggian satelit,
+masing-masing dengan sumber dan keterbatasannya.
+
+Tutorial berikutnya dalam seri ini, *QGIS Menengah: Akses Layanan Kesehatan di Sumba*, dimulai dari sini: waktu
+tempuh ke layanan kesehatan untuk setiap desa, pada musim kemarau dan musim hujan.
