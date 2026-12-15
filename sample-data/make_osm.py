@@ -39,7 +39,7 @@ import pandas as pd
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "sleman_osm.gpkg"
-OSGEO4W = Path(os.environ.get("OSGEO4W_ROOT", r"C:\Users\benny\AppData\Local\Programs\OSGeo4W"))
+OSGEO4W = Path(os.environ.get("OSGEO4W_ROOT", Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "OSGeo4W"))
 BOX = ["110.19", "-7.86", "110.57", "-7.50"]                    # west, south, east, north: as in make_rasters.py
 ROADS = ["motorway", "trunk", "primary", "secondary", "tertiary", "unclassified", "residential"]
 ROADS += [f"{kind}_link" for kind in ROADS[:5]]

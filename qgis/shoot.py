@@ -18,7 +18,7 @@ import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OSGEO4W = Path(os.environ.get("OSGEO4W_ROOT", r"C:\Users\benny\AppData\Local\Programs\OSGeo4W"))
+OSGEO4W = Path(os.environ.get("OSGEO4W_ROOT", Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "OSGeo4W"))
 QGIS = OSGEO4W / "bin" / "qgis-bin.exe"
 
 SEED = """[browser]

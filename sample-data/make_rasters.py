@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-OSGEO4W = Path(os.environ.get("OSGEO4W_ROOT", r"C:\Users\benny\AppData\Local\Programs\OSGeo4W"))
+OSGEO4W = Path(os.environ.get("OSGEO4W_ROOT", Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "OSGeo4W"))
 WEST, NORTH, EAST, SOUTH = 110.19, -7.50, 110.57, -7.86          # Sleman is 110.2159 to 110.5467 E, 7.8367 to 7.5412 S
 FILES = [                                                          # download, result, predictor (2 whole numbers, 3 decimals)
     ("copdem_S08_E110.tif", "sleman_dem.tif", 3),
