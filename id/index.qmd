@@ -1,10 +1,10 @@
 ---
-title: "Dasar QGIS: Memetakan Kabupaten"
+title: "QGIS Tingkat Dasar: Memetakan Kabupaten"
 description: "Kursus pertama SIG dengan QGIS: membuat atlas Kabupaten Sleman, dari memasang QGIS sampai seri peta siap cetak."
 toc: false
 ---
 
-# Dasar QGIS: Memetakan Kabupaten
+# QGIS Tingkat Dasar: Memetakan Kabupaten
 
 ::: {.lead}
 Kursus pertama SIG dengan QGIS

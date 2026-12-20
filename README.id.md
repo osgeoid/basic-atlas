@@ -1,4 +1,4 @@
-# Dasar QGIS: Memetakan Kabupaten
+# QGIS Tingkat Dasar: Memetakan Kabupaten
 
 Tutorial dari [OSGeo Indonesia](https://osgeo.id/): kursus pertama SIG yang lengkap dengan QGIS. Pembaca mulai dari
 komputer yang kosong dan berakhir dengan atlas **Kabupaten Sleman** (D.I. Yogyakarta), satu halaman untuk setiap

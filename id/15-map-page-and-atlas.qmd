@@ -200,7 +200,7 @@ Anda telah menyelesaikan tutorial ini jika semua hal berikut terpenuhi:
 
 ## Selanjutnya
 
-Inilah akhir dari *Dasar QGIS*. Anda memulai dengan jendela QGIS yang kosong dan mengakhirinya dengan sebuah atlas:
+Inilah akhir dari *QGIS Tingkat Dasar*. Anda memulai dengan jendela QGIS yang kosong dan mengakhirinya dengan sebuah atlas:
 batas wilayah dari badan pemetaan nasional, data penduduk dari data kependudukan (Dukcapil), jalan dan rumah sakit dari
 OpenStreetMap, peta tahun 1944 yang ditempatkan di atas peta masa kini, dan medan dari model ketinggian satelit,
 masing-masing dengan sumber dan keterbatasannya.
